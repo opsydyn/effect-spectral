@@ -43,3 +43,19 @@ async function narrowLayout({ page }: PlaywrightTestArgs) {
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375)
 }
 test("a narrow viewport supports refresh and readable findings", narrowLayout)
+
+async function coverage({ page }: PlaywrightTestArgs) {
+  await page.goto("/docs/quality?tab=Summaries&q=tracks")
+  const panel = page.getByRole("region", { name: "Documentation coverage" })
+  await expect(panel.getByRole("progressbar", { name: "Operation summaries" })).toHaveAttribute(
+    "value",
+    "1",
+  )
+  await expect(panel.getByRole("progressbar", { name: "Operation descriptions" })).toHaveAttribute(
+    "max",
+    "3",
+  )
+  await expect(panel.getByText("N/A")).toHaveCount(2)
+  await expect(page.locator("details")).toHaveCount(1)
+}
+test("filtering the list preserves contract-wide coverage", coverage)

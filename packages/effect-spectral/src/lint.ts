@@ -1,3 +1,4 @@
+import { coverage, methods } from "./coverage.js"
 import {
   Spectral,
   type ISpectralDiagnostic,
@@ -11,7 +12,6 @@ class GenerationError extends Data.TaggedError("GenerationError")<{ readonly cau
 class RulesetError extends Data.TaggedError("RulesetError")<{ readonly cause: unknown }> {}
 class ExecutionError extends Data.TaggedError("ExecutionError")<{ readonly cause: unknown }> {}
 
-const methods = ["get", "put", "post", "delete", "options", "head", "patch", "trace"] as const
 const operations = `$.paths[*][${methods.join(",")}]`
 // Spectral decodes rule-result segments before locating the original document node.
 const encodeSegment = (part: string | number) =>
@@ -62,16 +62,32 @@ const operationDetails = (
     Match.orElse(() => ({})),
   )
 }
+const guidance = Match.type<string>().pipe(
+  Match.when("info-description", () => "Describe the API with OpenApi.Description on HttpApi."),
+  Match.when(
+    "operation-description",
+    () => "Add OpenApi.Description to the endpoint to describe what it returns.",
+  ),
+  Match.when(
+    "effect-operation-summary",
+    () => "Add OpenApi.Summary to the endpoint with a short action label.",
+  ),
+  Match.orElse(() => "Review the generated OpenAPI document."),
+)
 const normalize = (spec: OpenApi.OpenAPISpec) => (diagnostic: ISpectralDiagnostic) => ({
   code: String(diagnostic.code),
   message: diagnostic.message,
+  recommendation: guidance(String(diagnostic.code)),
   severity: levels[diagnostic.severity],
   pointer: diagnostic.path.map(escapeSegment).join(""),
   ...operationDetails(spec, diagnostic.path),
 })
 
 type Finding = Readonly<ReturnType<ReturnType<typeof normalize>>>
-export type Report = { readonly findings: ReadonlyArray<Finding> }
+export type Report = {
+  readonly coverage: ReturnType<typeof coverage>
+  readonly findings: ReadonlyArray<Finding>
+}
 export const lint = <Id extends string, Groups extends HttpApiGroup.Constraint>(
   api: HttpApi.HttpApi<Id, Groups>,
 ) => {
@@ -88,7 +104,7 @@ export const lint = <Id extends string, Groups extends HttpApiGroup.Constraint>(
       try: () => engine.run({ ...spec }),
       catch: (cause) => new ExecutionError({ cause }),
     })
-    const report: Report = { findings: diagnostics.map(normalize(spec)) }
+    const report: Report = { coverage: coverage(spec), findings: diagnostics.map(normalize(spec)) }
     return report
   }
   return Effect.gen(inspectContract)

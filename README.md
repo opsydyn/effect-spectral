@@ -29,6 +29,22 @@ await Effect.runPromise(HttpApiSpectral.check(api, { failOn: "warn" }))
 
 Findings include a JSON Pointer to the closest existing node. Operation findings also include method, path and the generated operation ID. The rules target the eight standard OpenAPI 3.1 path methods. External documents are not fetched. Full OpenAPI validation and custom policies remain future work.
 
+## Read coverage and recommendations
+
+Each finding includes a `recommendation` with the Effect annotation to review. The dashboard displays this same text. Coverage describes the whole generated document even when you filter the findings. It never changes the policy result.
+
+`report.coverage` contains five pairs of `documented` and `total` counts. A zero denominator appears as N/A. Count text only if at least one character remains after trimming.
+
+| Field        | Eligible entries                                     | What counts as documented                                    |
+| ------------ | ---------------------------------------------------- | ------------------------------------------------------------ |
+| summaries    | Published path and method pairs                      | Operation summary                                            |
+| descriptions | The same operations                                  | Operation description                                        |
+| groups       | Entries in the top-level tags array                  | Tag description                                              |
+| schemas      | Named entries in components.schemas, once per key    | Component description                                        |
+| errors       | Each explicit numeric 400–599 response per operation | Response description other than the generic `Error` fallback |
+
+These are presence checks. A generated identifier used as a response description can count. Inspect the actual text before release. Inline schemas, default responses, range keys and excluded operations do not enlarge their respective denominators. The API overview description has a lint rule of its own.
+
 ## Run the documentation demo
 
 ```sh

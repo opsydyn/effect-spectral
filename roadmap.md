@@ -31,7 +31,9 @@ The reference implementation lives in `apps/dev-app`. Mount Scalar, the generate
 
 ## P3 · Actionable guidance and governance
 
-Map findings to concrete Effect annotations. Document coverage denominators for groups, operations, schemas and errors. Support custom policy, snapshot and JSON outputs. Assess Bruno export separately. Exercise CI exit status against clean and broken fixtures. Keep file writers out of the core library.
+**First slice verified locally** — The report and dashboard share Effect recommendations and [coverage definitions](README.md#read-coverage-and-recommendations). See [coverage evidence](docs/evidence/p3-coverage.json).
+
+Remaining work includes configurable policy, snapshot and JSON file outputs. Assess Bruno export separately. Exercise CI exit status against clean and broken fixtures. Keep file writers out of the core library.
 
 **Exit** — Human-reviewed recommendations apply to real contracts, CI distinguishes policy failure from tool failure, and consumers can adopt rules incrementally. Publish migration guidance and baseline timings before release.
 

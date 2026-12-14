@@ -11,23 +11,11 @@ const escape = (value: string) =>
     .replaceAll(">", "&gt;")
     .replaceAll('"', "&quot;")
     .replaceAll("'", "&#39;")
-const guidance = Match.type<string>().pipe(
-  Match.when("info-description", () => "Describe the API with OpenApi.Description on HttpApi."),
-  Match.when(
-    "operation-description",
-    () => "Add OpenApi.Description to the endpoint to describe what it returns.",
-  ),
-  Match.when(
-    "effect-operation-summary",
-    () => "Add OpenApi.Summary to the endpoint with a short action label.",
-  ),
-  Match.orElse(() => "Review the generated OpenAPI document."),
-)
 const row = (f: Finding) => `<details><summary>
 <span class="route"><b>${escape(f.method ?? "API")}</b> ${escape(f.path ?? "Overview")}</span>
 <span><strong>${escape(f.message)}</strong><small>${escape(f.code)}</small></span>
 <span class="severity">${escape(f.severity)}</span><span class="arrow" aria-hidden="true">⌄</span></summary>
-<section><p>${guidance(f.code)}</p><code>${escape(f.operationId ?? "API metadata")} · ${escape(f.pointer)}</code></section></details>`
+<section><p>${escape(f.recommendation)}</p><code>${escape(f.operationId ?? "API metadata")} · ${escape(f.pointer)}</code></section></details>`
 
 const status = (snapshot: Snapshot, count: number) =>
   Match.value(snapshot.state).pipe(
@@ -70,6 +58,25 @@ const time = Match.type<number | null>().pipe(
   Match.when(null, () => "No successful run"),
   Match.orElse((ms) => clock.format(ms) + " UTC"),
 )
+const metric = (label: string, { documented, total }: Report["coverage"]["groups"]) => {
+  const value = Match.value(total).pipe(
+    Match.when(0, () => '<span title="No eligible items">N/A</span>'),
+    Match.orElse(
+      () =>
+        `<strong>${documented} / ${total}</strong><progress aria-label="${label}" value="${documented}" max="${total}"></progress>`,
+    ),
+  )
+  return `<div><dt>${label}</dt><dd>${value}</dd></div>`
+}
+const coveragePanel = Match.type<Snapshot["report"]>().pipe(
+  Match.when(null, () => ""),
+  Match.orElse(
+    ({ coverage }) => `<section aria-label="Documentation coverage" class="coverage">
+ <h2>Coverage</h2><dl>${metric("Operation summaries", coverage.summaries)}
+ ${metric("Operation descriptions", coverage.descriptions)}
+ ${metric("Groups", coverage.groups)}${metric("Schemas", coverage.schemas)}${metric("Error responses", coverage.errors)}</dl></section>`,
+  ),
+)
 export const render = (snapshot: Snapshot, path: string, query: URLSearchParams) => {
   const term = query.get("q")?.trim() ?? ""
   const tab = tabs.find((label) => label === query.get("tab")) ?? "All"
@@ -87,6 +94,7 @@ export const render = (snapshot: Snapshot, path: string, query: URLSearchParams)
  <form method="post" action="${escape(path)}"><button>↻ &nbsp; Re-run</button></form></div>
  <aside data-state="${snapshot.state}" role="status"><div><strong>${title}</strong><small>Run #${snapshot.attempt} · Last success &nbsp;${time(snapshot.completedAt)}</small></div>
  <a href="${escape(path)}.json">JSON report ↗</a></aside>
+ ${coveragePanel(snapshot.report)}
  <div class="tools"><h2>Findings <span>${results.length}</span></h2>
  <form role="search"><input type="hidden" name="tab" value="${tab}"><input aria-label="Search findings" type="search" placeholder="Route, operation or rule" name="q" value="${escape(term)}"><button>Search</button></form></div>
  <div class="filters">${links}<a href="${escape(path)}">Reset</a></div>

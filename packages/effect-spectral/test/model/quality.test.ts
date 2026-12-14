@@ -25,7 +25,11 @@ const model = createMachine({
     failed: { on: { read: { target: "failed" }, refresh: { target: "running" } } },
   },
 })
-const report = { findings: [] }
+const empty = { documented: 0, total: 0 }
+const report = {
+  findings: [],
+  coverage: { groups: empty, summaries: empty, descriptions: empty, schemas: empty, errors: empty },
+}
 function* sharedRead() {
   const started = yield* Deferred.make<void>()
   const release = yield* Deferred.make<void>()
