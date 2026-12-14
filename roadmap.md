@@ -39,7 +39,7 @@ The reference implementation lives in `apps/dev-app`. Mount Scalar, the generate
 
 ## P4 · Contract evolution
 
-Trial breaking-change detection against versioned documents. Require a reviewed baseline, explicit exceptions and examples of compatible changes. Consider Effect 3 only with a separate consumer matrix.
+**Local trial** — [Compare versioned snapshots](docs/compatibility.md) for removed operations and lost required response fields. The CLI checks a pinned baseline and exact exceptions. See [local evidence](docs/evidence/p4-trial.json). Independent review of a real baseline and qualification against broader changes remain open. Consider Effect 3 only with a separate consumer matrix.
 
 ## Assurance work alongside each milestone
 

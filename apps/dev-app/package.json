@@ -3,6 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "compare": "bun src/cli/compare.ts",
     "audit": "bun src/audit.ts",
     "audit:clean": "bun test/cli/clean.ts",
     "audit:invalid": "bun test/cli/invalid.ts",

@@ -79,6 +79,10 @@ Provide the merged routes to the same router as the API. The path defaults to `/
 
 See [ADR 0002](docs/adr/0002-serve-quality.md) and the [local P2 evidence](docs/evidence/p2.json).
 
+## Compare contract versions
+
+Run the [compatibility trial](docs/compatibility.md) separately from documentation checks to catch removed operations and lost required response fields.
+
 ## Verification
 
 ```sh

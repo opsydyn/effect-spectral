@@ -1,3 +1,4 @@
+import { compare } from "./compatibility.js"
 import { policySchema, type Options } from "./policy.js"
 import { render } from "./dashboard.js"
 import { Effect, Match } from "effect"
@@ -59,4 +60,4 @@ const layer = <Id extends string, Groups extends HttpApiGroup.Constraint>(
   }
   return HttpRouter.use(register)
 }
-export const HttpApiSpectral = { Policy: policySchema, audit, lint, check, layer }
+export const HttpApiSpectral = { Policy: policySchema, compare, audit, lint, check, layer }

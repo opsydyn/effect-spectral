@@ -17,3 +17,9 @@ tasks:
     options:
       cache: false
       runInCI: false
+  compare:
+    command: "bun run compare"
+    deps: ["^:build"]
+    options:
+      cache: false
+      runInCI: false

@@ -1,0 +1,77 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-14",
+  "baseline": "fbeff6d",
+  "scope": "local macOS, Effect 4.2.1, Bun 1.4.4",
+  "check": {
+    "command": "bun install --frozen-lockfile && bun run check",
+    "tasksPassed": 11,
+    "durationMs": 6535,
+    "examples": 28,
+    "properties": 5,
+    "modelTests": 6,
+    "playwright": 20
+  },
+  "compatibilityProperty": {
+    "seed": 808,
+    "runs": 100,
+    "file": "packages/effect-spectral/test/properties/compatibility.test.ts"
+  },
+  "demo": {
+    "source": "apps/dev-app/src/api.ts",
+    "baseline": "1.0.0",
+    "baselineEqualsFixture": true,
+    "strictFindings": 6,
+    "independentVariants": [
+      {
+        "version": "1.0.1",
+        "change": "add GET /tracks summary",
+        "strictFindings": 5,
+        "passed": true
+      },
+      {
+        "version": "2.0.0",
+        "change": "remove GET /tracks",
+        "strictFindings": 4,
+        "passed": false,
+        "code": "operation-removed"
+      },
+      {
+        "version": "2.0.1",
+        "change": "make artist optional on GET /tracks response items",
+        "strictFindings": 6,
+        "passed": false,
+        "code": "response-required-removed"
+      }
+    ]
+  },
+  "processExits": {
+    "unchanged": 0,
+    "removed": 1,
+    "waived": 0,
+    "partialWaiver": 1,
+    "stale": 2,
+    "duplicate": 2,
+    "digestMismatch": 2,
+    "blankReview": 2,
+    "invalidDocument": 2
+  },
+  "mutation": {
+    "tool": "mutant-cafe 0.2.0",
+    "command": "cd packages/effect-spectral && bun run mutant-cafe --file src/compatibility.ts --jobs 2",
+    "durationMs": 19770,
+    "selected": 21,
+    "run": 21,
+    "caught": 21,
+    "survivors": [],
+    "notMutated": 13,
+    "timeouts": 0,
+    "scoreAmongExecuted": 1
+  },
+  "gaps": [
+    "Fixture review only. No human-approved consumer baseline",
+    "CLI outside mutation scope",
+    "No hosted CI run",
+    "Limited inline JSON schema comparison. See docs/compatibility.md"
+  ]
+}
