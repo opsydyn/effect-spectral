@@ -1,0 +1,37 @@
+# Effect Spectral
+
+**Give the author of an Effect HTTP API a useful answer to “what is missing from my docs?”** Run the same checks in a test, in CI and beside Scalar or Swagger. A finding should name the operation, point into the published document and show which Effect annotation to change.
+
+## First user journey
+
+A developer adds `GET /tracks` to the `tracks` group. The API compiles and the endpoint appears in Scalar. A documentation check flags the missing operation summary and descriptions. The developer adds `OpenApi.Summary` and `OpenApi.Description`, runs the check again and gets a clean report. No listening server, database or handlers should be necessary.
+
+The initial assessment used Effect 4.2.1 and the [Elysia reference](https://github.com/opsydyn/elysia-spectral) at 116fbf8. Its recommended preset produced three warnings for the incomplete API and zero after annotation. That was a source-level experiment. The Elysia runtime expects an application instance and its advice refers to Elysia route options. Keep the reference project independent.
+
+## Product contract
+
+- Generate OpenAPI from the same `HttpApi` value and options as the documentation. Compare against the served JSON in an integration test before promising parity. Raw routers without a contract need a separate document input.
+- Separate inspection from enforcement. Lint returns findings even when policy fails. Check fails at or above the selected severity. Distinguish generation, ruleset and execution failures from a valid report with findings.
+- Preserve rule code, message, severity and JSON Pointer. Resolve method, path and operation ID from the generated document when present. Handle root findings, escaped paths, overrides and excluded endpoints. Avoid invented TypeScript line numbers.
+- Start with missing summaries and descriptions. Later add group and schema guidance, security and error documentation where evidence exists. Avoid duplicating guarantees already provided by Effect.
+- Keep policy configurable. Recommended should suit local development. Strict publication checks should make their additional requirements explicit. Support custom rulesets only with a documented trust boundary.
+- Offer opt-in routes for `/docs/quality` and `/docs/quality.json` alongside `/docs` and `/openapi.json`. Keep diagnostics private by default. Avoid linting on ordinary requests. Show the last successful run separately from refresh failures.
+
+## Engineering standard
+
+Use Bun workspaces and Moon projects with Proto pins. Prefer strict TypeScript, immutable data, schemas at untrusted boundaries, tagged errors and Effect Layers for dependencies with lifetimes. Use the in-house [Oxlint plugin](https://github.com/opsydyn/oxlint-effect), Oxfmt and Fallow. Keep a single formatter. See [roadmap](roadmap.md) for implementation status.
+
+### Triangle of Trust
+
+| Discipline | Evidence that matters here                                                                                                                                   |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Specify    | Generate contracts and severity combinations. Assert stable findings, threshold monotonicity and valid pointers. Model refresh states when a runtime exists. |
+| Verify     | Compare known clean and incomplete APIs, direct and served documents, CI exits and browser journeys.                                                         |
+| Attack     | Inject invalid rulesets, interrupted work and late completions. Replay races with recorded seeds.                                                            |
+| Mutate     | Prefer [Mutant Café](https://github.com/joelhooks/mutant-cafe). Challenge assertions across all three disciplines. Review surviving changes individually.    |
+
+Keep the product’s **API quality report** separate from the **engineering trust report**. The latter records independent test evidence, replay details and gaps. Neither justifies a single trust score. Human review of behaviour, counterexamples and survivors remains required.
+
+## Scope
+
+Target Effect 4 first. Qualify Node and Bun runtimes separately. Defer a shared engine until both adapters demonstrate the same behaviour on fixtures. A separate search demo, a generic testing framework and a second documentation renderer are outside this initial repository.

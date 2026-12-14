@@ -1,0 +1,5 @@
+{
+  "semi": false,
+  "printWidth": 100,
+  "ignorePatterns": ["**/dist/**", "**/coverage/**", "**/reports/**", ".moon/cache/**"]
+}

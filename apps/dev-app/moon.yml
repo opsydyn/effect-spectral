@@ -1,0 +1,13 @@
+id: dev-app
+dependsOn: ["effect-spectral"]
+tags: ["docs-demo"]
+tasks:
+  dev:
+    command: "bun src/server.ts"
+    env:
+      NODE_ENV: development
+    deps: ["^:build"]
+    options:
+      cache: false
+      persistent: true
+      runInCI: false

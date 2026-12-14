@@ -1,0 +1,115 @@
+import { HttpApi, HttpApiEndpoint, HttpApiGroup, OpenApi } from "effect/http-api"
+import { HttpRouter } from "effect/http"
+import { Spectral } from "@stoplight/spectral-core"
+import { expect, it, vi, afterEach } from "vitest"
+import { HttpApiSpectral } from "../../src/index.js"
+
+const group = HttpApiGroup.make("tracks").add(HttpApiEndpoint.get("list", "/tracks"))
+const api = HttpApi.make("Library").add(group)
+const open = () => HttpRouter.toWebHandler(HttpApiSpectral.layer(api), { disableLogger: true })
+const request = (method = "GET") => new Request("http://localhost/docs/quality.json", { method })
+afterEach(() => {
+  vi.restoreAllMocks()
+})
+async function lifecycle({ onTestFinished }: import("vitest").TestContext) {
+  const app = open()
+  onTestFinished(app.dispose)
+  const run = vi.spyOn(Spectral.prototype, "run")
+  const first = await app.handler(request())
+  expect(first.status).toBe(200)
+  expect(first.headers.get("cache-control")).toContain("no-store")
+  const latest = await first.json()
+  expect(latest).toMatchObject({
+    state: "ready",
+    attempt: 1,
+    report: { findings: expect.any(Array) },
+  })
+  expect(await (await app.handler(request())).json()).toEqual(latest)
+  expect(run).toHaveBeenCalledTimes(1)
+  expect(run.mock.calls[0]?.[0]).toEqual(OpenApi.fromApi(api))
+  run.mockRejectedValueOnce(new Error("private/secret.key"))
+  const failure = await app.handler(request("POST"))
+  expect(failure.status).toBe(503)
+  const body = await failure.json()
+  expect(body).toEqual({ ...latest, state: "failed", attempt: 2 })
+  expect((await app.handler(request())).status).toBe(503)
+  const retry = await app.handler(request("POST"))
+  expect(await retry.json()).toMatchObject({ state: "ready", attempt: 3, report: latest.report })
+  expect(run).toHaveBeenCalledTimes(3)
+}
+it("retains the previous report on failed refresh until explicit retry", lifecycle)
+
+async function page({ onTestFinished }: import("vitest").TestContext) {
+  const app = open()
+  onTestFinished(app.dispose)
+  const url = new URL("http://localhost/docs/quality")
+  const res = await app.handler(new Request(url.href + "?q=%3Cscript%3E"))
+  expect(res.headers.get("content-type")).toContain("text/html")
+  const html = await res.text()
+  expect(html).toContain("No matching findings")
+  expect(html).not.toContain("<script>")
+  expect(html).toContain("&lt;script&gt;")
+  const forbidden = await app.handler(
+    new Request(url, { method: "POST", headers: { "sec-fetch-site": "cross-site" } }),
+  )
+  expect(forbidden.status).toBe(403)
+  const retry = await app.handler(new Request(url, { method: "POST" }))
+  expect(retry.status).toBe(303)
+  expect(await (await app.handler(request())).json()).toMatchObject({ attempt: 2 })
+}
+it("escapes search values, rejects cross-site refreshes and redirects after rerun", page)
+
+async function initialFailure({ onTestFinished }: import("vitest").TestContext) {
+  const app = open()
+  onTestFinished(app.dispose)
+  vi.spyOn(Spectral.prototype, "run").mockRejectedValueOnce(new Error("private/secret.key"))
+  const first = await app.handler(request())
+  expect(first.status).toBe(503)
+  expect(await first.json()).toEqual({
+    state: "failed",
+    attempt: 1,
+    report: null,
+    completedAt: null,
+  })
+  const dashboard = await app.handler(new Request("http://localhost/docs/quality"))
+  const body = await dashboard.text()
+  expect(body).not.toContain("secret.key")
+  expect(body).toContain("Inspection failed")
+  expect(await (await app.handler(request("POST"))).json()).toMatchObject({
+    state: "ready",
+    attempt: 2,
+  })
+}
+it("redacts a failed initial run and recovers on POST", initialFailure)
+
+async function filterFindings({ onTestFinished }: import("vitest").TestContext) {
+  const app = open()
+  onTestFinished(app.dispose)
+  const page = await app.handler(
+    new Request("http://localhost/docs/quality?tab=Summaries&q=TrAcKs"),
+  )
+  expect(page.status).toBe(200)
+  const body = await page.text()
+  expect(body).toContain("Documentation needs attention")
+  expect(body).toContain("effect-operation-summary")
+  expect(body).toContain("OpenApi.Summary")
+  expect(body).toContain("tracks.list")
+  expect(body).not.toContain("operation-description")
+  expect(body).not.toContain("info-description")
+  expect(body).toContain("?tab=Descriptions&amp;q=TrAcKs")
+  expect(body).toContain("Descriptions <span>1</span>")
+}
+it("keeps the term in tab links and limits visible rows to the selected rule", filterFindings)
+async function cleanDashboard({ onTestFinished }: import("vitest").TestContext) {
+  const documented = HttpApi.make("Health").annotate(OpenApi.Description, "Health checks")
+  const routes = HttpApiSpectral.layer(documented, { path: "/quality" })
+  const app = HttpRouter.toWebHandler(routes, { disableLogger: true })
+  onTestFinished(app.dispose)
+  const page = await app.handler(new Request("http://localhost/quality"))
+  expect(page.status).toBe(200)
+  expect(await page.text()).toContain("All documentation checks passed")
+  expect((await app.handler(request())).status).toBe(404)
+  const data = await app.handler(new Request("http://localhost/quality.json"))
+  expect(await data.json()).toMatchObject({ state: "ready", report: { findings: [] } })
+}
+it("reports clean documentation at a custom mount point", cleanDashboard)

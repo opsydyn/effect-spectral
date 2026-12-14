@@ -1,0 +1,30 @@
+tasks:
+  lint:
+    command: "bun run lint"
+    options:
+      cache: false
+  format:
+    command: "bun run format:check"
+    options:
+      cache: false
+  quality:
+    command: "bun run quality"
+    options:
+      cache: false
+  check:
+    command: noop
+    deps:
+      [
+        "lint",
+        "format",
+        "quality",
+        "effect-spectral:typecheck",
+        "effect-spectral:build",
+        "effect-spectral:test",
+        "effect-spectral:test-properties",
+        "effect-spectral:test-model",
+        "dev-app:typecheck",
+        "dev-app:test-e2e",
+      ]
+    options:
+      cache: false

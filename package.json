@@ -1,0 +1,26 @@
+{
+  "name": "@opsydyn/effect-spectral-workspace",
+  "private": true,
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "type": "module",
+  "scripts": {
+    "check": "moon run root:check",
+    "lint": "oxlint --deny-warnings .",
+    "format": "oxfmt --write .",
+    "format:check": "oxfmt --check .",
+    "quality": "fallow --fail-on-issues --fail-on-parse-error"
+  },
+  "devDependencies": {
+    "@moonrepo/cli": "2.6.10",
+    "@opsydyn/oxlint-effect": "2.7.0",
+    "@types/node": "24.19.2",
+    "fallow": "3.58.0",
+    "oxfmt": "0.83.0",
+    "oxlint": "1.98.0",
+    "typescript": "7.0.2"
+  },
+  "packageManager": "bun@1.4.4"
+}

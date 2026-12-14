@@ -1,0 +1,61 @@
+# Effect Spectral roadmap
+
+The [project brief](project.md) defines the product. Each milestone below has an observable exit condition. A checked box records local evidence only unless stated otherwise.
+
+## P0 · Reproducible workspace
+
+- [x] Initialise a private Bun workspace, pin Node, Bun and Moon in Proto, and run the Moon quality graph.
+- [x] Load the Effect 4 rules from @opsydyn/oxlint-effect including strict DDD. Run Oxfmt and Fallow.
+- [x] Record the contract boundary in [ADR 0001](docs/adr/0001-lint-effect-contracts.md).
+- [ ] Independently review the expected diagnostics.
+- [ ] Verify a frozen install in a clean checkout on CI. Record tool versions, wall time and logs.
+
+## P1 · Lint a contract without a server
+
+**Local exit verified** — The [packed consumer and mutation results](docs/evidence/p1.json) cover the initial documentation rules. Ruleset and engine failure tests use injected faults. Full Elysia fixture parity remains open before any shared extraction.
+
+1. Start with a failing Effect-native test for a missing summary. Generate the document with `OpenApi.fromApi` and run Spectral on the object.
+2. Check a clean fixture and a broken fixture covering API and operation descriptions. Preserve operation IDs, including overrides, and escape JSON Pointer segments.
+3. Keep `lint` report-only. Introduce `check` for configurable severity thresholds including a report-only mode. Test generation failures, invalid rulesets and lint engine failures separately.
+4. Compare fixtures with Elysia before deciding whether to extract any shared code. No Elysia peer dependency.
+
+**Exit** — A consumer imports the package, reproduces the missing-docs findings, fixes them with Effect annotations and sees a clean result. Verify installed package behaviour on Node and Bun separately.
+
+## P2 · Serve quality beside documentation
+
+**Local exit verified** — [ADR 0002](docs/adr/0002-serve-quality.md) and [local evidence](docs/evidence/p2.json) cover the dev service, HTML and JSON routes, cache lifecycle and Chromium journeys. Hosted CI and independent review remain open.
+
+The reference implementation lives in `apps/dev-app`. Mount Scalar, the generated JSON and opt-in HTML and JSON quality routes. Share one run between concurrent readers. Explicitly handle invalidation, cancellation and refresh failure. Never serve raw local files or secrets.
+
+**Exit** — Compare served OpenAPI to lint input. Playwright exercises filtering, navigation and reruns. Test that default production configuration exposes no diagnostics. Model idle, running, success and failed refreshes before building caching.
+
+## P3 · Actionable guidance and governance
+
+Map findings to concrete Effect annotations. Document coverage denominators for groups, operations, schemas and errors. Support custom policy, snapshot and JSON outputs. Assess Bruno export separately. Exercise CI exit status against clean and broken fixtures. Keep file writers out of the core library.
+
+**Exit** — Human-reviewed recommendations apply to real contracts, CI distinguishes policy failure from tool failure, and consumers can adopt rules incrementally. Publish migration guidance and baseline timings before release.
+
+## P4 · Contract evolution
+
+Trial breaking-change detection against versioned documents. Require a reviewed baseline, explicit exceptions and examples of compatible changes. Consider Effect 3 only with a separate consumer matrix.
+
+## Assurance work alongside each milestone
+
+Use inherited Moon tasks scoped to participating projects. This table is the target schedule. Only tasks present in Moon configuration are executable. Leave caching off until lockfiles, toolchains, configs, seeds and all source inputs are hashed. Never cache fresh exploration.
+
+| Task                 | Tool and adoption                                              | Trigger                              | Deliberate fault to demonstrate                          |
+| -------------------- | -------------------------------------------------------------- | ------------------------------------ | -------------------------------------------------------- |
+| test                 | Vitest and @effect/vitest                                      | PR                                   | Drop a finding or swallow a generation failure           |
+| test-properties      | fast-check                                                     | PR                                   | Reverse threshold comparison or corrupt pointer escaping |
+| test-model           | [XState 6 beta and @xstate/test](docs/evidence/xstate-v6.json) | PR                                   | Accept an illegal refresh transition                     |
+| test-e2e             | Playwright                                                     | PR                                   | Break navigation or filter results                       |
+| test-explore         | Bombadil trial                                                 | Nightly                              | Deadlock controls after reruns                           |
+| test-simulation      | Tear trial                                                     | Bounded PR and nightly               | Late completion overwrites latest result                 |
+| test-mutation-effect | Mutant Café first                                              | Changed code and weekly              | Suppress a typed error, then weaken its assertion        |
+| test-mutation        | Stryker trial for uncovered operators                          | Changed code and weekly if justified | Alter a comparison missed by the Effect trial            |
+
+Treat these fault detections as hypotheses until demonstrated. Check current releases, source, platform and peer requirements before enabling each integration. Separate candidate enumeration from executed mutations. Record unsupported cases without substituting a passing placeholder.
+
+### Trust report acceptance
+
+Store a versioned JSON artifact with revision, tool versions, durations, example results, property counts and seeds, model states and transitions, exploration and simulation runs, mutation counts and scores with denominators, survivors, failure traces, replay tokens and known gaps. Distinguish skipped, unsupported, failed and passed. Reproduce a deliberate failure from the artifact before gating merges. Shrink failures, retain regression cases and obtain human review.

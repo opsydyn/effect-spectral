@@ -1,0 +1,14 @@
+node_modules/
+.moon/cache/
+.moon/docker/
+.moon/outputs/
+.fallow/
+dist/
+coverage/
+reports/
+.DS_Store
+
+mutants.out*/
+
+test-results/
+playwright-report/

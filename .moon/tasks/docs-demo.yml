@@ -1,0 +1,13 @@
+inheritedBy:
+  tags: ["docs-demo"]
+tasks:
+  typecheck:
+    command: "bun run tsc -p tsconfig.json"
+    deps: ["^:build"]
+    options:
+      cache: false
+  test-e2e:
+    command: "bun run test:e2e"
+    deps: ["^:build"]
+    options:
+      cache: false

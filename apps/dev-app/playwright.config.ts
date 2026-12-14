@@ -1,0 +1,18 @@
+import { defineConfig } from "@playwright/test"
+export default defineConfig({
+  testDir: "./test",
+  workers: 1,
+  use: { baseURL: "http://127.0.0.1:43981", trace: "retain-on-failure" },
+  webServer: [
+    {
+      command: "bun src/server.ts",
+      url: "http://127.0.0.1:43981/openapi.json",
+      env: { NODE_ENV: "development", PORT: "43981" },
+    },
+    {
+      command: "bun src/server.ts",
+      url: "http://127.0.0.1:43982/openapi.json",
+      env: { NODE_ENV: "production", PORT: "43982" },
+    },
+  ],
+})

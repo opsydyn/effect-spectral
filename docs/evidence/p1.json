@@ -1,0 +1,80 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-14",
+  "scope": "local macOS, uncommitted P1 snapshot",
+  "sourceSha256": "9fb6780468f3019e35a834aa3e71fe06d432f700d5f585a1659d5cec1911f09e",
+  "tools": {
+    "node": "24.15.0",
+    "bun": "1.4.4",
+    "moon": "2.6.10",
+    "typescript": "7.0.2",
+    "effect": "4.2.1",
+    "spectralCore": "1.24.1",
+    "vitest": "5.1.2",
+    "fastCheck": "4.11.0"
+  },
+  "check": {
+    "command": "bun run check",
+    "tasksPassed": 8,
+    "durationMs": 982,
+    "examplesPassed": 12,
+    "properties": [
+      {
+        "file": "annotations.test.ts",
+        "seed": 808,
+        "runs": 100,
+        "passed": true
+      },
+      {
+        "file": "pointers.test.ts",
+        "seed": 808,
+        "runs": 32,
+        "passed": true,
+        "priorFailure": {
+          "path": "6:1:0",
+          "counterexample": "~0~",
+          "trace": "Spectral decoded literal ~0 before looking up the document path. The diagnostic collapsed to /paths. Rule results now encode segments first."
+        }
+      }
+    ]
+  },
+  "mutation": {
+    "command": "bun moon run effect-spectral:test-mutation-effect",
+    "tool": "mutant-cafe",
+    "version": "0.2.0",
+    "typescript": "6.0.2",
+    "run": 36,
+    "caught": 36,
+    "survivors": [],
+    "timeout": 0,
+    "unreliable": 0,
+    "untested": 0,
+    "unviable": 0,
+    "notMutated": {
+      "callbacks": 7,
+      "unsynthesizableReturns": 8
+    },
+    "durationMs": 18270,
+    "score": {
+      "numerator": 36,
+      "denominator": 36
+    },
+    "caughtThresholdRecovery": "6287eaccfd5412046bde4037"
+  },
+  "consumer": {
+    "tarballSha1": "a5109af46cbcf0020f2e89bdf5fe2b9b38444fb2",
+    "runtimes": ["node", "bun"],
+    "incomplete": 3,
+    "annotated": 0,
+    "accepted": ["error", "never"],
+    "rejected": ["warn", "info", "hint"]
+  },
+  "stateCoverage": "no runtime state machine",
+  "exploration": "not run",
+  "simulation": "not run",
+  "gaps": [
+    "No hosted CI or independent review",
+    "Fault injection used for ruleset and engine errors",
+    "No served-document comparison or nonstandard QUERY operation coverage"
+  ]
+}

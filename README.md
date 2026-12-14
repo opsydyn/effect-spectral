@@ -1,0 +1,83 @@
+# Effect Spectral
+
+Run three documentation checks against an Effect 4 HTTP contract before starting a server. The private workspace package checks API descriptions, operation descriptions and summaries. It rejects blank text. See the [project brief](project.md), [decision](docs/adr/0001-lint-effect-contracts.md) and [roadmap](roadmap.md).
+
+## Try it
+
+Use the versions in `.prototools` and follow the [verification steps](#verification) below, including the Chromium install. The check builds the ESM entry point and declarations. From a workspace consumer with Effect and the package installed, use the same contract you pass to Scalar or Swagger.
+
+```ts
+import { HttpApiSpectral } from "@opsydyn/effect-spectral"
+import { Effect } from "effect"
+import { HttpApi, HttpApiEndpoint, HttpApiGroup, OpenApi } from "effect/http-api"
+
+const list = HttpApiEndpoint.get("list", "/tracks")
+const tracks = HttpApiGroup.make("tracks")
+const library = HttpApi.make("Library")
+const incomplete = library.add(tracks.add(list))
+const report = await Effect.runPromise(HttpApiSpectral.lint(incomplete))
+console.log(report.findings) // Three warnings, including tracks.list
+
+const documented = list
+  .annotate(OpenApi.Summary, "List tracks")
+  .annotate(OpenApi.Description, "Returns all tracks in the library.")
+const api = library.add(tracks.add(documented)).annotate(OpenApi.Description, "Browse music.")
+await Effect.runPromise(HttpApiSpectral.check(api, { failOn: "warn" }))
+```
+
+`lint` returns a report. `check` returns the same report on success and fails with `ThresholdError` carrying the report and threshold when any finding meets or exceeds it. The default is `error`. Use `warn` to enforce the three built-in documentation rules. The remaining choices are `info`, `hint` and `never`. Even with `never`, generation, rule setup and engine failures remain typed as `GenerationError`, `RulesetError` and `ExecutionError`.
+
+Findings include a JSON Pointer to the closest existing node. Operation findings also include method, path and the generated operation ID. The rules target the eight standard OpenAPI 3.1 path methods. External documents are not fetched. Full OpenAPI validation and custom policies remain future work.
+
+## Run the documentation demo
+
+```sh
+bun moon run dev-app:dev
+```
+
+Visit the [quality dashboard](http://127.0.0.1:43980/docs/quality), [Scalar](http://127.0.0.1:43980/docs), [OpenAPI document](http://127.0.0.1:43980/openapi.json) or [JSON report](http://127.0.0.1:43980/docs/quality.json). The loopback demo intentionally leaves five gaps across the library API, tracks, artists and albums. Set PORT to change the port.
+
+![Quality dashboard](docs/screenshots/dashboard.png)
+
+Search by route or operation, select a rule category and expand a result for the Effect annotation and JSON Pointer. The dashboard uses native controls and server-rendered HTML. [Mobile preview](docs/screenshots/mobile.png).
+
+### Integrate the layer
+
+```ts
+import { Layer } from "effect"
+import { HttpApiScalar } from "effect/http-api"
+
+// Use the same api as HttpApiBuilder.layer(api, { openapiPath: "/openapi.json" }).
+const developmentDocs = Layer.mergeAll(
+  HttpApiScalar.layer(api),
+  HttpApiSpectral.layer(api, { path: "/docs/quality" }),
+)
+```
+
+Provide the merged routes to the same router as the API. The path defaults to `/docs/quality`. The JSON route appends `.json`. Navigation assumes Scalar at `/docs` and the contract at `/openapi.json`. Mount only where appropriate. The layer has no built-in authentication. The demo mounts it only under `NODE_ENV=development`, which the Moon dev task explicitly sets.
+
+- GET starts the first inspection, shares work in progress and reuses the settled report. Ordinary API and Scalar requests never trigger inspection.
+- POST to the JSON route refreshes and returns the new snapshot. POST to the HTML route redirects back to GET. Browser requests marked cross-site or same-site cannot refresh.
+- A snapshot includes `state`, `attempt`, `completedAt` (last successful time in Unix milliseconds) and `report`. On failure GET and JSON POST return 503 with the last successful report or null. POST again to retry. Exception details stay private.
+- Disconnecting one reader leaves other readers running. Layer disposal interrupts the Effect fiber. An already started Spectral promise can still finish. Rebuild the layer when the contract changes.
+
+See [ADR 0002](docs/adr/0002-serve-quality.md) and the [local P2 evidence](docs/evidence/p2.json).
+
+## Verification
+
+```sh
+bun run check
+bun moon run effect-spectral:test
+bun moon run effect-spectral:test-properties
+bun moon run effect-spectral:test-mutation-effect
+```
+
+The aggregate check covers strict Oxlint, Oxfmt, Fallow, TypeScript, build, Vitest, XState and Playwright. Mutation testing runs separately. Use `bun run format` to apply formatting. Caching is disabled during qualification.
+
+The [initial P1 snapshot](docs/evidence/p1.json) records 12 examples and two properties. The pointer property found a regression on a literal `~0` in a route. The fixed version passes the same seed. The [original P2 snapshot](docs/evidence/p2.json) records the earlier v5 run.
+
+The current cache tests follow [Stately’s XState v6 model-based testing guide](https://stately.ai/docs/xstate/v6/model-based-testing). Each path uses a fresh Effect scope and compares the live cache state with the model after each event. The suite checks all ten edges, replays concurrent refresh and retry, and exercises all 32 transition pairs across 100 generated sequences at seed 808. See [v6 evidence and peer compatibility](docs/evidence/xstate-v6.json). Both beta dependencies are test-only and pinned.
+
+In P1, [Mutant Café](https://github.com/joelhooks/mutant-cafe) caught 36 of 36 selected mutations. It skipped 15 locations and used TypeScript 6.0.2 internally, while the workspace compiler was 7.0.2. Inspect the local `packages/effect-spectral/mutants.out` directory after a run for individual diffs.
+
+To reproduce the consumer check, run `bun pm pack` in the package directory. Install the tarball and Effect 4.2.1 in an empty ESM project. Run the example under Node and Bun. Check the incomplete contract with each threshold. Only error and never should succeed. Hosted CI and independent review remain outstanding.

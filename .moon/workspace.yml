@@ -1,0 +1,4 @@
+projects:
+  globs: ["packages/*", "apps/*"]
+  sources:
+    root: "."

@@ -1,0 +1,30 @@
+inheritedBy:
+  tags: ["effect-library"]
+tasks:
+  typecheck:
+    command: "bun run tsc --project tsconfig.json"
+    options:
+      cache: false
+  test:
+    command: "bun run vitest run test/examples"
+    options:
+      cache: false
+  test-properties:
+    command: "bun run vitest run test/properties"
+    options:
+      cache: false
+
+  test-mutation-effect:
+    command: "bun run test:mutation"
+    options:
+      cache: false
+
+  build:
+    command: "bun run build"
+    options:
+      cache: false
+
+  test-model:
+    command: "bun run vitest run test/model"
+    options:
+      cache: false

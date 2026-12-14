@@ -1,0 +1,100 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-14",
+  "scope": "local macOS, uncommitted P2 workspace",
+  "tools": {
+    "xstate": "5.33.5",
+    "playwright": "1.66.0",
+    "chromium": "160.0.8195.19",
+    "effect": "4.2.1",
+    "node": "24.15.0",
+    "bun": "1.4.4",
+    "moon": "2.6.10",
+    "typescript": "7.0.2"
+  },
+  "check": {
+    "command": "bun install --frozen-lockfile && bun run check",
+    "environment": "fresh copy excluding ignored files, installed browser",
+    "durationMs": 10334,
+    "tasksPassed": 11,
+    "examplesPassed": 17,
+    "properties": [
+      {
+        "name": "annotations",
+        "runs": 100,
+        "seed": 808
+      },
+      {
+        "name": "pointers",
+        "runs": 32,
+        "seed": 808
+      }
+    ]
+  },
+  "model": {
+    "command": "bun moon run effect-spectral:test-model",
+    "testsPassed": 10,
+    "shortestPaths": 6,
+    "extraPath": ["refresh", "refresh", "failure", "refresh", "success"],
+    "statesReached": ["idle", "running", "ready", "failed"],
+    "exercisedEvents": {
+      "idle": ["read", "refresh"],
+      "running": ["read", "refresh", "success", "failure"],
+      "ready": ["read", "refresh"],
+      "failed": ["read", "refresh"]
+    },
+    "transitionCount": 10
+  },
+  "playwright": {
+    "command": "bun moon run dev-app:test-e2e",
+    "passed": 4,
+    "priorFailure": "Scalar introduced a fragment after navigation. Assert the docs URL with optional introduction fragment and require the rendered library heading.",
+    "traces": "Retain on failure under apps/dev-app/test-results"
+  },
+  "mutation": {
+    "command": "bun moon run effect-spectral:test-mutation-effect",
+    "tool": "mutant-cafe",
+    "version": "0.2.0",
+    "typescript": "6.0.2",
+    "firstRun": {
+      "selected": 78,
+      "caught": 67,
+      "missed": [
+        "47b11ca025fffbf94f7e17bf",
+        "bccba17e91124d86e58d8869",
+        "85312cc77d70ad63ff9ca1b5",
+        "81f515193b92a5617babc100",
+        "bb1b0ecec2d886e08c047652",
+        "faa8814d88fa6c8ff264db90",
+        "1365b87369f8362462301074",
+        "382f1c7dc90fd58a35c97a17",
+        "52f0e3e5f5fc37958acf2ff0",
+        "5a2a8340f44eb5924750e8f9",
+        "97248605ac2a5ebf09720c83"
+      ],
+      "analysis": "Ten dashboard survivors prompted filtered and clean HTML assertions. An equivalent report identity replacement was removed by using Effect identity, removing two callback candidates."
+    },
+    "finalRun": {
+      "selected": 76,
+      "run": 76,
+      "caught": 76,
+      "notMutated": 65,
+      "survivors": [],
+      "timeouts": 0,
+      "unreliable": 0,
+      "score": {
+        "numerator": 76,
+        "denominator": 76
+      },
+      "durationMs": 75370
+    }
+  },
+  "exploration": "not run",
+  "simulation": "not run",
+  "gaps": [
+    "No hosted CI or independent review",
+    "Chromium only",
+    "Mutation runner targets library Vitest tests only",
+    "Layer interruption does not abort a Spectral promise already in progress"
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-14",
+  "scope": "Local macOS cache model migration. The earlier P2 snapshot is historical.",
+  "tools": {
+    "xstate": "6.0.0-beta.12",
+    "@xstate/test": "2.0.0-beta.7",
+    "fast-check": "4.11.0",
+    "vitest": "5.1.2",
+    "effect": "4.2.1"
+  },
+  "command": "bun moon run effect-spectral:test-model",
+  "testPaths": {
+    "pathGenerator": "edges",
+    "states": ["idle", "running", "ready", "failed"],
+    "stateNodesIncludingRoot": 5,
+    "transitions": 10,
+    "retry": ["refresh", "refresh", "failure", "refresh", "success"]
+  },
+  "propertyTest": {
+    "seed": 808,
+    "numRuns": 100,
+    "maxCommands": 24,
+    "transitionPairs": { "covered": 32, "total": 32 }
+  },
+  "negativeControl": {
+    "fault": "Temporary driver sent refresh to cache.read",
+    "expected": "running",
+    "observed": "ready",
+    "seed": 808,
+    "path": "0:7",
+    "replayPath": "BAAAABBNC:VF",
+    "shrinks": 1,
+    "events": ["refresh", "success", "refresh"],
+    "regression": "refresh starts a new run after success"
+  },
+  "mutation": {
+    "command": "cd packages/effect-spectral && bun run mutant-cafe --file src/quality.ts --jobs 2",
+    "durationMs": 17450,
+    "selected": 11,
+    "caught": 11,
+    "survivors": [],
+    "notMutated": 23,
+    "scope": "Cache only, before adding explicit shrunk regression"
+  },
+  "gaps": [
+    "The beta declares Vitest 3 or 4 as an optional peer. Only the core APIs were verified under Vitest 5, without the optional Vitest integration.",
+    "The runner marks the serialized state domain unknown. Tests assert the four concrete states separately from strict state-node and transition coverage.",
+    "Hosted CI not run."
+  ]
+}
