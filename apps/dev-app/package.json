@@ -3,6 +3,9 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "audit": "bun src/audit.ts",
+    "audit:clean": "bun test/cli/clean.ts",
+    "audit:invalid": "bun test/cli/invalid.ts",
     "dev": "bun src/server.ts",
     "test:e2e": "playwright test"
   },

@@ -1,0 +1,101 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-14",
+  "baseline": "4aae388",
+  "scope": "P3 publication policy and reference writer, local macOS",
+  "tools": {
+    "bun": "1.4.4",
+    "node": "24.15.0",
+    "effect": "4.2.1",
+    "vitest": "5.1.2",
+    "fast-check": "4.11.0",
+    "xstate": "6.0.0-beta.12",
+    "@xstate/test": "2.0.0-beta.7",
+    "playwright": "1.66.0",
+    "mutant-cafe": "0.2.0"
+  },
+  "check": {
+    "command": "bun install --frozen-lockfile && bun run check",
+    "tasksPassed": 11,
+    "durationMs": 5966,
+    "examples": 24,
+    "properties": 4,
+    "modelTests": 6,
+    "playwright": 11,
+    "propertiesPassed": {
+      "seed": 808,
+      "coverage": 64,
+      "pointers": 32,
+      "annotations": 100,
+      "exhaustivePolicyCases": 25
+    },
+    "model": {
+      "states": ["idle", "running", "ready", "failed"],
+      "transitions": 10,
+      "transitionPairs": 32,
+      "seed": 808,
+      "runs": 100
+    },
+    "processExit": {
+      "clean": 0,
+      "strictDemo": 1,
+      "recommendedOverride": 0,
+      "invalidPolicy": 2,
+      "generationFailure": 2,
+      "outputFailure": 2
+    },
+    "exportMatchesServedDocument": true
+  },
+  "mutation": {
+    "command": "bun moon run effect-spectral:test-mutation-effect",
+    "scope": "library",
+    "initial": {
+      "durationMs": 80210,
+      "caught": 96,
+      "run": 98,
+      "survivors": ["62da2aeb260e22acefbc1639", "ca697c2586e4c2a4ca14954e"]
+    },
+    "regression": "Both constant replacements of dashboard.location survived. The HTTP test now requires the Group label for the tag finding.",
+    "rerun": {
+      "durationMs": 88760,
+      "selected": 98,
+      "run": 98,
+      "caught": 98,
+      "survivors": [],
+      "timeouts": 0,
+      "notMutated": 102,
+      "scoreAmongExecuted": 1
+    }
+  },
+  "warmAuditMs": {
+    "command": "See docs/publication.md",
+    "operations": 3,
+    "warmups": 5,
+    "samplesPerPreset": 50,
+    "recommended": { "median": 1.399, "p95": 3.209 },
+    "strict": { "median": 0.854, "p95": 5.32 }
+  },
+  "packedConsumer": {
+    "runtimes": ["Bun", "Node"],
+    "recommendedBefore": 3,
+    "recommendedAfter": 0,
+    "thresholds": 5,
+    "strictBefore": 4
+  },
+  "bruno": {
+    "converter": "@usebruno/converters@0.18.1",
+    "format": "OpenCollection 1.0.0",
+    "fixtures": 2,
+    "getRequests": 4,
+    "identicalOnRepeat": true
+  },
+  "exploration": "skipped",
+  "simulation": "skipped",
+  "gaps": [
+    "Independent human review of recommendations on a consumer contract pending",
+    "Hosted CI unverified",
+    "CLI process tests outside mutation scope",
+    "Bruno desktop import and execution unverified",
+    "Timing sample limited to one small demo"
+  ]
+}

@@ -11,3 +11,9 @@ tasks:
       cache: false
       persistent: true
       runInCI: false
+  audit:
+    command: "bun run audit"
+    deps: ["^:build"]
+    options:
+      cache: false
+      runInCI: false

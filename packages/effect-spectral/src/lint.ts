@@ -1,3 +1,4 @@
+import { levels, resolvePolicy, decodePolicy, type Policy, type Options } from "./policy.js"
 import { coverage, methods } from "./coverage.js"
 import {
   Spectral,
@@ -29,26 +30,65 @@ const missingText = (input: unknown, _options: unknown, context: RulesetFunction
       },
     ]),
   )
-const required = (given: string, field: string) => ({
+const errorText = (input: unknown, options: unknown, context: RulesetFunctionContext) => {
+  const status = String(context.path.at(-2))
+  const meaningful = Match.value(input).pipe(
+    Match.when(Match.string, (text) => text.trim().replace(/^Error$/, "")),
+    Match.orElse(() => undefined),
+  )
+  return Match.value(status).pipe(
+    Match.when(
+      (code: string) => /^[45]\d\d$/.test(code),
+      () => missingText(meaningful, options, context),
+    ),
+    Match.orElse(() => []),
+  )
+}
+const required = (
+  given: string,
+  field: string,
+  severity: Policy["rules"][keyof Policy["rules"]],
+  validate = missingText,
+) => ({
   given,
-  severity: "warn" as const,
+  severity,
   resolved: false,
-  then: { field, function: missingText },
+  then: { field, function: validate },
 })
-const createEngine = () => {
+const createEngine = ({ rules }: Policy) => {
   const engine = new Spectral({ resolver: new Resolver() })
   engine.setRuleset({
     rules: {
-      "info-description": required("$.info", "description"),
-      "operation-description": required(operations, "description"),
-      "effect-operation-summary": required(operations, "summary"),
+      "info-description": required("$.info", "description", rules["info-description"]),
+      "operation-description": required(operations, "description", rules["operation-description"]),
+      "effect-operation-summary": required(
+        operations,
+        "summary",
+        rules["effect-operation-summary"],
+      ),
+      "effect-group-description": required(
+        "$.tags[*]",
+        "description",
+        rules["effect-group-description"],
+      ),
+      "effect-schema-description": required(
+        "$.components.schemas[*]",
+        "description",
+        rules["effect-schema-description"],
+      ),
+      "effect-error-description": required(
+        `${operations}.responses[*]`,
+        "description",
+        rules["effect-error-description"],
+        errorText,
+      ),
     },
   })
   return engine
 }
 
 const escapeSegment = (part: string | number) => "/" + encodeSegment(part)
-const levels = ["error", "warn", "info", "hint"] as const
+
 const operationDetails = (
   spec: OpenApi.OpenAPISpec,
   [root, path, method]: ISpectralDiagnostic["path"],
@@ -72,6 +112,18 @@ const guidance = Match.type<string>().pipe(
     "effect-operation-summary",
     () => "Add OpenApi.Summary to the endpoint with a short action label.",
   ),
+  Match.when(
+    "effect-group-description",
+    () => "Add OpenApi.Description to the HttpApiGroup for this tag.",
+  ),
+  Match.when(
+    "effect-schema-description",
+    () => "Add a description annotation to the named Schema with .annotate({ description: ... }).",
+  ),
+  Match.when(
+    "effect-error-description",
+    () => "Describe this status on the error Schema with .annotate({ description: ... }).",
+  ),
   Match.orElse(() => "Review the generated OpenAPI document."),
 )
 const normalize = (spec: OpenApi.OpenAPISpec) => (diagnostic: ISpectralDiagnostic) => ({
@@ -85,30 +137,45 @@ const normalize = (spec: OpenApi.OpenAPISpec) => (diagnostic: ISpectralDiagnosti
 
 type Finding = Readonly<ReturnType<ReturnType<typeof normalize>>>
 export type Report = {
+  readonly policy: Policy
+  readonly passed: boolean
   readonly coverage: ReturnType<typeof coverage>
   readonly findings: ReadonlyArray<Finding>
 }
-export const lint = <Id extends string, Groups extends HttpApiGroup.Constraint>(
+export const audit = <Id extends string, Groups extends HttpApiGroup.Constraint>(
   api: HttpApi.HttpApi<Id, Groups>,
+  options: Options = {},
 ) => {
   function* inspectContract() {
+    const policy = yield* decodePolicy(options).pipe(
+      Effect.map(resolvePolicy),
+      Effect.mapError((cause) => new RulesetError({ cause })),
+    )
     const spec = yield* Effect.try({
       try: () => OpenApi.fromApi(api),
       catch: (cause) => new GenerationError({ cause }),
     })
     const engine = yield* Effect.try({
-      try: createEngine,
+      try: () => createEngine(policy),
       catch: (cause) => new RulesetError({ cause }),
     })
     const diagnostics = yield* Effect.tryPromise({
       try: () => engine.run({ ...spec }),
       catch: (cause) => new ExecutionError({ cause }),
     })
-    const report: Report = { coverage: coverage(spec), findings: diagnostics.map(normalize(spec)) }
-    return report
+    const findings = diagnostics.map(normalize(spec))
+    const limit = { error: 0, warn: 1, info: 2, hint: 3, never: -1 }[policy.failOn]
+    const passed = findings.every((finding) => levels.indexOf(finding.severity) > limit)
+    const report: Report = { policy, passed, coverage: coverage(spec), findings }
+    return { document: spec, report } as const
   }
   return Effect.gen(inspectContract)
 }
+
+export const lint = <Id extends string, Groups extends HttpApiGroup.Constraint>(
+  api: HttpApi.HttpApi<Id, Groups>,
+  options: Options = {},
+) => audit(api, options).pipe(Effect.map((result) => result.report))
 
 type Threshold = (typeof levels)[number] | "never"
 class ThresholdError extends Data.TaggedError("ThresholdError")<{
@@ -117,13 +184,11 @@ class ThresholdError extends Data.TaggedError("ThresholdError")<{
 }> {}
 export const check = <Id extends string, Groups extends HttpApiGroup.Constraint>(
   api: HttpApi.HttpApi<Id, Groups>,
-  options: { readonly failOn?: Threshold } = {},
-) => {
-  const threshold = options.failOn ?? "error"
-  const limit = { error: 0, warn: 1, info: 2, hint: 3, never: -1 }[threshold]
-  const passes = (report: Report) =>
-    report.findings.every((finding) => levels.indexOf(finding.severity) > limit)
-  return lint(api).pipe(
-    Effect.filterOrFail(passes, (report) => new ThresholdError({ report, threshold })),
+  options: Options = {},
+) =>
+  lint(api, options).pipe(
+    Effect.filterOrFail(
+      (report) => report.passed,
+      (report) => new ThresholdError({ report, threshold: report.policy.failOn }),
+    ),
   )
-}

@@ -116,3 +116,24 @@ async function cleanDashboard({ onTestFinished }: import("vitest").TestContext) 
   expect(await data.json()).toMatchObject({ state: "ready", report: { findings: [] } })
 }
 it("reports clean documentation at a custom mount point", cleanDashboard)
+
+async function publication({ onTestFinished }: import("vitest").TestContext) {
+  const routes = HttpApiSpectral.layer(api, {
+    preset: "strict",
+    rules: { "info-description": "off" },
+  })
+  const app = HttpRouter.toWebHandler(routes, { disableLogger: true })
+  onTestFinished(app.dispose)
+  const snapshot = await (await app.handler(request())).json()
+  expect(snapshot).not.toHaveProperty("document")
+  expect(snapshot.report).not.toHaveProperty("document")
+  expect(snapshot.report.passed).toBeFalsy()
+  expect(snapshot.report.findings).toHaveLength(3)
+  const html = await (await app.handler(new Request("http://localhost/docs/quality"))).text()
+  expect(html).toContain("strict · 5 active rules")
+  expect(html).toContain("Policy failed")
+  expect(html).toContain("HttpApiGroup")
+  expect(html).toContain("<b>API</b> Group")
+  expect(html).not.toContain("info-description")
+}
+it("shows policy status separately from inspection health", publication)

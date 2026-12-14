@@ -11,10 +11,22 @@ const escape = (value: string) =>
     .replaceAll(">", "&gt;")
     .replaceAll('"', "&quot;")
     .replaceAll("'", "&#39;")
+const location = (f: Finding) =>
+  Match.value(f.pointer).pipe(
+    Match.when(
+      (p) => p.startsWith("/tags/"),
+      () => "Group",
+    ),
+    Match.when(
+      (p) => p.startsWith("/components/schemas/"),
+      () => "Schema",
+    ),
+    Match.orElse(() => "Overview"),
+  )
 const row = (f: Finding) => `<details><summary>
-<span class="route"><b>${escape(f.method ?? "API")}</b> ${escape(f.path ?? "Overview")}</span>
+<span class="route"><b>${escape(f.method ?? "API")}</b> ${escape(f.path ?? location(f))}</span>
 <span><strong>${escape(f.message)}</strong><small>${escape(f.code)}</small></span>
-<span class="severity">${escape(f.severity)}</span><span class="arrow" aria-hidden="true">⌄</span></summary>
+<span class="severity" data-level="${f.severity}">${escape(f.severity)}</span><span class="arrow" aria-hidden="true">⌄</span></summary>
 <section><p>${escape(f.recommendation)}</p><code>${escape(f.operationId ?? "API metadata")} · ${escape(f.pointer)}</code></section></details>`
 
 const status = (snapshot: Snapshot, count: number) =>
@@ -77,6 +89,20 @@ const coveragePanel = Match.type<Snapshot["report"]>().pipe(
  ${metric("Groups", coverage.groups)}${metric("Schemas", coverage.schemas)}${metric("Error responses", coverage.errors)}</dl></section>`,
   ),
 )
+const active = Match.type<string>().pipe(
+  Match.when("off", () => false),
+  Match.orElse(() => true),
+)
+function describePolicy(report: Report) {
+  const { policy, passed } = report
+  const count = Object.values(policy.rules).filter(active).length
+  const outcome = (passed && "Policy passed") || "Policy failed"
+  return `${outcome} · ${policy.preset} · ${count} active rules · fail on ${policy.failOn}`
+}
+const policyLine = Match.type<Snapshot["report"]>().pipe(
+  Match.when(null, () => ""),
+  Match.orElse(describePolicy),
+)
 export const render = (snapshot: Snapshot, path: string, query: URLSearchParams) => {
   const term = query.get("q")?.trim() ?? ""
   const tab = tabs.find((label) => label === query.get("tab")) ?? "All"
@@ -92,12 +118,12 @@ export const render = (snapshot: Snapshot, path: string, query: URLSearchParams)
  <body><header><nav><a class="brand" href="${escape(path)}"><i aria-hidden="true"></i>Effect Spectral</a><a href="/docs">API docs ↗</a><a href="/openapi.json">OpenAPI ↗</a></nav></header>
  <main><div class="heading"><div><small>OPENAPI &nbsp; / &nbsp; DOCUMENTATION</small><h1>API quality</h1></div>
  <form method="post" action="${escape(path)}"><button>↻ &nbsp; Re-run</button></form></div>
- <aside data-state="${snapshot.state}" role="status"><div><strong>${title}</strong><small>Run #${snapshot.attempt} · Last success &nbsp;${time(snapshot.completedAt)}</small></div>
+ <aside data-state="${snapshot.state}" role="status"><div><strong>${title}</strong><small>${policyLine(snapshot.report)}</small><small>Run #${snapshot.attempt} · Last success &nbsp;${time(snapshot.completedAt)}</small></div>
  <a href="${escape(path)}.json">JSON report ↗</a></aside>
  ${coveragePanel(snapshot.report)}
  <div class="tools"><h2>Findings <span>${results.length}</span></h2>
  <form role="search"><input type="hidden" name="tab" value="${tab}"><input aria-label="Search findings" type="search" placeholder="Route, operation or rule" name="q" value="${escape(term)}"><button>Search</button></form></div>
  <div class="filters">${links}<a href="${escape(path)}">Reset</a></div>
  <article>${results.map(row).join("") || `<p class="empty">${empty}</p>`}</article>
- <footer>Effect Spectral &nbsp; / &nbsp; 3 documentation rules</footer></main></body></html>`
+ <footer>Effect Spectral &nbsp; / &nbsp; OpenAPI 3.1</footer></main></body></html>`
 }

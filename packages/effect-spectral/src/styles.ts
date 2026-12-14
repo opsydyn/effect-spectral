@@ -19,4 +19,5 @@ summary::-webkit-details-marker{display:none}summary:hover,details[open]{backgro
 .coverage dt{font-size:13px;color:#4b536b}.coverage dd{margin:5px 0 0;font-size:18px;font-variant-numeric:tabular-nums}.coverage dd span{color:#656c82;font-size:15px}
 .coverage progress{display:block;accent-color:#5640c9;width:100%;height:9px;margin-top:5px}
 @media(max-width:900px){.coverage dl{grid-template-columns:repeat(2,minmax(0,1fr));padding:14px;gap:12px}.coverage dt{font-size:12px}}
+.severity[data-level=error]{background:#ffe4e3;color:#9b1b12}.severity[data-level=info],.severity[data-level=hint]{background:#e9ecff;color:#434597}
 `

@@ -1,6 +1,6 @@
 # Effect Spectral
 
-Run three documentation checks against an Effect 4 HTTP contract before starting a server. The private workspace package checks API descriptions, operation descriptions and summaries. It rejects blank text. See the [project brief](project.md), [decision](docs/adr/0001-lint-effect-contracts.md) and [roadmap](roadmap.md).
+Run documentation checks against an Effect 4 HTTP contract before starting a server. The private workspace package checks API descriptions, operation descriptions and summaries. It rejects blank text. See the [project brief](project.md), [decision](docs/adr/0001-lint-effect-contracts.md) and [roadmap](roadmap.md).
 
 ## Try it
 
@@ -27,7 +27,7 @@ await Effect.runPromise(HttpApiSpectral.check(api, { failOn: "warn" }))
 
 `lint` returns a report. `check` returns the same report on success and fails with `ThresholdError` carrying the report and threshold when any finding meets or exceeds it. The default is `error`. Use `warn` to enforce the three built-in documentation rules. The remaining choices are `info`, `hint` and `never`. Even with `never`, generation, rule setup and engine failures remain typed as `GenerationError`, `RulesetError` and `ExecutionError`.
 
-Findings include a JSON Pointer to the closest existing node. Operation findings also include method, path and the generated operation ID. The rules target the eight standard OpenAPI 3.1 path methods. External documents are not fetched. Full OpenAPI validation and custom policies remain future work.
+Findings include a JSON Pointer to the closest existing node. Operation findings also include method, path and the generated operation ID. The rules target the eight standard OpenAPI 3.1 path methods. External documents are not fetched. For group, schema and error descriptions, enable the strict preset. See [publication policy, migration and CI exports](docs/publication.md). Full OpenAPI validation remains out of scope.
 
 ## Read coverage and recommendations
 

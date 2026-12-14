@@ -1,3 +1,4 @@
+import { resolvePolicy } from "../../src/policy.js"
 import { Deferred, Effect, Fiber, Queue, Scope, Exit } from "effect"
 import { it, expect } from "@effect/vitest"
 import { createMachine, types } from "xstate"
@@ -28,6 +29,8 @@ const model = createMachine({
 const empty = { documented: 0, total: 0 }
 const report = {
   findings: [],
+  policy: resolvePolicy({}),
+  passed: true,
   coverage: { groups: empty, summaries: empty, descriptions: empty, schemas: empty, errors: empty },
 }
 function* sharedRead() {

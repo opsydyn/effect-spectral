@@ -31,9 +31,9 @@ The reference implementation lives in `apps/dev-app`. Mount Scalar, the generate
 
 ## P3 · Actionable guidance and governance
 
-**First slice verified locally** — The report and dashboard share Effect recommendations and [coverage definitions](README.md#read-coverage-and-recommendations). See [coverage evidence](docs/evidence/p3-coverage.json).
+**Implementation verified locally** — The report and dashboard share Effect recommendations and [coverage definitions](README.md#read-coverage-and-recommendations). See [coverage evidence](docs/evidence/p3-coverage.json).
 
-Remaining work includes configurable policy, snapshot and JSON file outputs. Assess Bruno export separately. Exercise CI exit status against clean and broken fixtures. Keep file writers out of the core library.
+[ADR 0003](docs/adr/0003-publication-policy.md) covers presets, overrides and the consumer-owned artifact writer. See the [migration guide and Bruno assessment](docs/publication.md) and [policy evidence](docs/evidence/p3-policy.json). Independent review of recommendations against a consumer contract and hosted CI verification remain open.
 
 **Exit** — Human-reviewed recommendations apply to real contracts, CI distinguishes policy failure from tool failure, and consumers can adopt rules incrementally. Publish migration guidance and baseline timings before release.
 
