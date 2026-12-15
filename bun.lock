@@ -14,6 +14,18 @@
         "typescript": "7.0.2",
       },
     },
+    "apps/compat-api": {
+      "name": "@opsydyn/effect-spectral-compat-api",
+      "dependencies": {
+        "@effect/platform-bun": "4.2.1",
+        "@opsydyn/effect-spectral": "workspace:*",
+        "effect": "4.2.1",
+      },
+      "devDependencies": {
+        "@playwright/test": "1.66.0",
+        "@types/bun": "1.4.5",
+      },
+    },
     "apps/dev-app": {
       "name": "@opsydyn/effect-spectral-dev-app",
       "dependencies": {
@@ -28,7 +40,7 @@
     },
     "packages/effect-spectral": {
       "name": "@opsydyn/effect-spectral",
-      "version": "0.0.0",
+      "version": "0.1.0-rc.1",
       "dependencies": {
         "@stoplight/spectral-core": "1.24.1",
         "@stoplight/spectral-ref-resolver": "1.0.5",
@@ -102,6 +114,8 @@
     "@moonrepo/core-windows-x64-msvc": ["@moonrepo/core-windows-x64-msvc@2.6.10", "", { "os": "win32", "cpu": "x64" }, "sha512-OoiCFWHJb9jycjZBO3TQG/b2AhW1fZyAFMmIUAfZYfFwx7wdTPV3t/U0b55uOwdjy8QMCmuaM/wS+ahh+Eqp6A=="],
 
     "@opsydyn/effect-spectral": ["@opsydyn/effect-spectral@workspace:packages/effect-spectral"],
+
+    "@opsydyn/effect-spectral-compat-api": ["@opsydyn/effect-spectral-compat-api@workspace:apps/compat-api"],
 
     "@opsydyn/effect-spectral-dev-app": ["@opsydyn/effect-spectral-dev-app@workspace:apps/dev-app"],
 

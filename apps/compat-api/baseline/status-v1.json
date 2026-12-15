@@ -1,0 +1,83 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Effect Spectral Status",
+    "version": "1.0.0",
+    "description": "Health and readiness for the compatibility example."
+  },
+  "paths": {
+    "/v1/health": {
+      "get": {
+        "tags": ["status"],
+        "operationId": "status.health",
+        "parameters": [],
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": { "type": "string", "enum": ["ok"] },
+                    "version": { "type": "string" }
+                  },
+                  "required": ["status", "version"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "description": "Return the running API version.",
+        "summary": "Check health"
+      }
+    },
+    "/v1/ready": {
+      "get": {
+        "tags": ["status"],
+        "operationId": "status.ready",
+        "parameters": [],
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": { "ready": { "type": "boolean" } },
+                  "required": ["ready"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service cannot accept requests yet.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ready": { "type": "boolean", "enum": [false] },
+                    "reason": { "type": "string" }
+                  },
+                  "required": ["ready", "reason"],
+                  "additionalProperties": false,
+                  "description": "Service cannot accept requests yet."
+                }
+              }
+            }
+          }
+        },
+        "description": "Check whether the service accepts requests.",
+        "summary": "Check readiness"
+      }
+    }
+  },
+  "components": { "schemas": {}, "securitySchemes": {} },
+  "security": [],
+  "tags": [{ "name": "status", "description": "Service availability." }]
+}

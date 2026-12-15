@@ -43,7 +43,7 @@ The reference implementation lives in `apps/dev-app`. Mount Scalar, the generate
 
 ## P5 · Consumer adoption and release qualification
 
-**Local package checks passed.** P6 addresses the original composition gap. The [consumer guide](docs/consumer-qualification.md) and [evidence](docs/evidence/p5.json) cover Rosterium status handlers and the Mleko OpenSubsonic contract. Run `bun moon run root:qualify` with both pinned repositories available.
+**Local package checks passed.** P6 addresses the original composition gap. The [original P5 trial](docs/evidence/p5.json) covered Rosterium and Mleko. P7 moves the primary check into this workspace.
 
 - [x] Install the tarball outside the workspace, verify build parity and typecheck the consumer.
 - [x] Exercise handler isolation, Scalar, OpenAPI parity, refresh and a deliberate removal.
@@ -54,6 +54,16 @@ The reference implementation lives in `apps/dev-app`. Mount Scalar, the generate
 ## P6 · Composed schemas
 
 **Local comparison and consumer checks** — [Composition rules](docs/compatibility.md#composed-schemas) cover allOf, anyOf and oneOf, including nested references and branch reordering. [P6 evidence](docs/evidence/p6.json) records the OpenSubsonic regression and a deliberate change to a shared response. Logical equivalence of arbitrary JSON schemas remains outside scope.
+
+## P7 · Private release candidate
+
+- [x] Prepare the [private candidate](docs/release.md) with standalone documentation, a changelog and an explicit distribution status.
+- [x] Check the installed archive, its declarations and README examples on Bun and Node without private consumer checkouts.
+- [x] Compare the live status app with a pinned v1 fixture and verify that dropping 503 blocks the candidate. Record the [local qualification evidence](docs/evidence/p7.json).
+- [x] Add optional [Postcodes.io migration and OpenSubsonic probes](docs/consumer-qualification.md).
+- [x] Include the MIT licence and verify attribution to Alan P Currie in the packed archive.
+- [ ] Confirm repository ownership, review the readiness failure contract and obtain independent baseline approval.
+- [ ] Verify hosted CI and obtain human authorisation before distribution.
 
 ## Assurance work alongside each milestone
 

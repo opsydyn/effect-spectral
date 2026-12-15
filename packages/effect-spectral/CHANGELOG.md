@@ -1,0 +1,12 @@
+# Changelog
+
+## 0.1.0-rc.1 · 2026-12-15
+
+First private release candidate for Effect 4.
+
+- Inspect an HttpApi with recommended or strict documentation checks and per-rule severity overrides.
+- Return the inspected OpenAPI document, findings, annotation guidance and coverage from one audit.
+- Mount optional HTML and JSON routes with shared refresh and last-successful report recovery.
+- Compare OpenAPI 3.1 snapshots for changes to operations, request inputs, response guarantees and composed schemas.
+
+The comparison checks a subset of JSON Schema. Review composition changes before blocking a release.

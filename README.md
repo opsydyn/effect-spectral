@@ -2,6 +2,8 @@
 
 Run documentation checks against an Effect 4 HTTP contract before starting a server. The private workspace package checks API descriptions, operation descriptions and summaries. It rejects blank text. See the [project brief](project.md), [decision](docs/adr/0001-lint-effect-contracts.md) and [roadmap](roadmap.md).
 
+See the [private release candidate](docs/release.md) for package checks, consumer review and outstanding publication gates.
+
 ## Try it
 
 Use the versions in `.prototools` and follow the [verification steps](#verification) below, including the Chromium install. The check builds the ESM entry point and declarations. From a workspace consumer with Effect and the package installed, use the same contract you pass to Scalar or Swagger.
@@ -85,11 +87,15 @@ Run the [compatibility trial](docs/compatibility.md) separately from documentati
 
 ## Consumer qualification
 
-Run `bun moon run root:qualify` with the [two pinned consumer checkouts](docs/consumer-qualification.md). The task verifies the private tarball on Bun and Node. The OpenSubsonic probe checks documentation and verifies that widening a composed response flags both affected operations.
+Run `bun moon run compat-api:dev` and open [Scalar](http://127.0.0.1:43984/docs) or [quality](http://127.0.0.1:43984/docs/quality). The [status app](apps/compat-api/src/api.ts) serves health and readiness. Set `READY=false` to exercise its documented 503.
+
+Run `bun moon run root:qualify` to install the private tarball in isolation and check the app against its pinned contract. No sibling repository is required. The [consumer guide](docs/consumer-qualification.md) explains the optional Postcodes.io and OpenSubsonic checks.
 
 ## Verification
 
 ```sh
+bun install --frozen-lockfile
+(cd apps/dev-app && bun run playwright install chromium --only-shell)
 bun run check
 bun moon run effect-spectral:test
 bun moon run effect-spectral:test-properties

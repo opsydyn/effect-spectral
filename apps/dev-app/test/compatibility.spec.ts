@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test"
+import { test, expect, type PlaywrightTestArgs } from "@playwright/test"
 import { run, reviewFile } from "./cli/artifacts.js"
 import { Schema } from "effect"
 const parse = Schema.decodeUnknownSync(Schema.fromJsonString(Schema.Unknown))
@@ -72,3 +72,11 @@ function queryCandidate() {
   expect(runQuery(pinned.replace("91b4", "0000")).status).toBe(2)
 }
 test("new rule exceptions require the matching candidate digest", queryCandidate)
+async function servedLibrary({ request }: PlaywrightTestArgs) {
+  const response = await request.get("/openapi.json")
+  expect(response.status()).toBe(200)
+  const candidate = reviewFile(test.info().outputPath("served.json"), await response.text())
+  const result = compare(review(), candidate)
+  expect(result.status, result.stdout + result.stderr).toBe(0)
+}
+test("the served library contract passes the pinned v1 comparison", servedLibrary)

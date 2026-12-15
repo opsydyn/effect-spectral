@@ -1,0 +1,33 @@
+# Private release candidate
+
+`@opsydyn/effect-spectral@0.1.0-rc.1` is a private evaluation build. See the [shipped README](../packages/effect-spectral/README.md), [changelog](../packages/effect-spectral/CHANGELOG.md) and [local evidence](evidence/p7.json).
+
+## Reproduce the candidate
+
+Use Node 24.15.0 and Bun 1.4.4 from the repository pins. Install Chromium as described in the [workspace instructions](../README.md#verification).
+
+```sh
+bun install --frozen-lockfile
+bun run check
+bun moon run root:package-check
+```
+
+The last command prints the temporary consumer directory and archive digest. It checks the exact archive contents, ESM and declaration entry points, dependency boundary, version and private flag. It installs from a frozen lockfile in an isolated cache, compares the installed dist directory against the build and executes the bundled README examples under strict TypeScript, Bun and Node. The [CI workflow](../.github/workflows/check.yml) runs these checks without either sibling checkout. It has no publication step.
+
+## Status API review
+
+Run `bun moon run root:qualify` to repeat the package checks and exercise the [in-repo service](../apps/compat-api/src/api.ts) using the installed release candidate. The CI workflow runs this task. See [consumer qualification](consumer-qualification.md) for the optional external trials.
+
+Review [the v1 fixture](../apps/compat-api/baseline/status-v1.json) against the intended client contract. GET /v1/health returns status and version. GET /v1/ready declares both a 200 readiness result and a 503 JSON failure with a reason. The tests check both states and deliberately remove the failure response in a copy.
+
+The [fixture review file](../apps/compat-api/baseline/review.json) only exercises the digest gate. Keep a real approval reference, digest and exceptions under independent control as described in the [comparison guide](compatibility.md).
+
+## Release gates
+
+- The private candidate carries the [MIT licence](../packages/effect-spectral/LICENSE), copyright © 2026 Alan P Currie.
+- Confirm the intended repository and registry ownership. Add verified repository and issue links once available.
+- Obtain consumer review of the baseline. Repeat qualification against the intended release runtime.
+- Verify the exact revision on hosted CI and retain the successful run and package digest.
+- Require human release approval. Publishing requires a separate decision and a new review of the private flag and archive checks.
+
+When any packed byte changes, follow the [lockfile refresh instructions](consumer-qualification.md#refresh-a-reviewed-build). For a new version, update the package manifest, archive check, tarball reference in qualification/consumer.json, changelog, installation instructions and both lockfiles. Rerun the checks before sharing the new digest.

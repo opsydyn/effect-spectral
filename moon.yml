@@ -25,11 +25,27 @@ tasks:
         "effect-spectral:test-model",
         "dev-app:typecheck",
         "dev-app:test-e2e",
+        "compat-api:typecheck",
+        "compat-api:test-e2e",
       ]
     options:
       cache: false
   qualify:
     command: "bash qualification/run.sh"
+    options:
+      cache: false
+      runInCI: false
+  package-check:
+    command: "bash qualification/run.sh --package-only"
+    options:
+      cache: false
+  qualify-music:
+    command: "bash qualification/run.sh --music"
+    options:
+      cache: false
+      runInCI: false
+  qualify-postcodes:
+    command: "bash qualification/run.sh --postcodes"
     options:
       cache: false
       runInCI: false

@@ -1,11 +1,26 @@
 {
   "name": "@opsydyn/effect-spectral",
-  "version": "0.0.0",
+  "version": "0.1.0-rc.1",
   "private": true,
+  "description": "Lint Effect HTTP API documentation, serve a private quality dashboard and compare OpenAPI snapshots.",
+  "keywords": [
+    "effect",
+    "http-api",
+    "openapi",
+    "spectral",
+    "typescript"
+  ],
+  "license": "MIT",
+  "author": "Alan P Currie",
   "files": [
-    "dist"
+    "dist",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md"
   ],
   "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
   "exports": {
     "types": "./dist/index.d.ts",
     "import": "./dist/index.js"

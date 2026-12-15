@@ -1,0 +1,13 @@
+id: compat-api
+dependsOn: ["effect-spectral"]
+tags: ["docs-demo"]
+tasks:
+  dev:
+    command: "bun src/server.ts"
+    deps: ["^:build"]
+    env:
+      NODE_ENV: development
+    options:
+      cache: false
+      persistent: true
+      runInCI: false

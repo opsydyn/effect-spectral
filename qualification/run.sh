@@ -11,20 +11,6 @@ echo "Isolated consumer $stage"
 mkdir -p "$stage/cli"
 cp qualification/consumer.json "$stage/package.json"
 cp qualification/bun.lock "$stage/"
-for name in music status; do
-  cp "qualification/cli/$name.test.ts.in" "$stage/cli/$name.test.ts"
-done
-
-music=6c6278e94126b90d0321e86503416ea3e5b3be2b
-status=3a2c87392796adba94b56753270c2096da656d62
-git -C "${MLEKO_ROOT:-../widmo}" show "$music:packages/opensubsonic-effect/src/generated/httpapi.ts" > "$stage/httpapi.ts"
-for file in http httpContract; do
-  git -C "${ROSTERIUM_ROOT:-../40k-builder}" show "$status:apps/mcp/src/$file.ts" > "$stage/$file.ts"
-done
-# Expose the service's private contract and enable the built-in OpenAPI route only in this copy.
-sed 's/HttpApiBuilder.layer(api)/HttpApiBuilder.layer(api, { openapiPath: "\/openapi.json" })/' "$stage/http.ts" > "$stage/routes.ts"
-printf '\nexport { api }\n' >> "$stage/routes.ts"
-mv "$stage/routes.ts" "$stage/http.ts"
 (cd packages/effect-spectral && bun pm pack --destination "$stage")
 cd "$stage"
 node --version
@@ -33,15 +19,56 @@ bun --version
   echo "Use Node 24.15.0 and Bun 1.4.4 from .prototools" >&2
   exit 2
 }
-shasum -a 256 *.tgz httpapi.ts http.ts httpContract.ts
+bash "$root/qualification/check-archive.sh" ./*.tgz "$root/packages/effect-spectral"
+shasum -a 256 *.tgz
 # A local tarball can change without a version change. Never reuse a prior installation.
 bun install --ignore-scripts --frozen-lockfile --cache-dir "$work/cache"
 diff -qr "$root/packages/effect-spectral/dist" node_modules/@opsydyn/effect-spectral/dist
+# Execute the exact examples shipped to consumers, without workspace resolution.
+awk '/^```ts$/ { code=1; next } /^```$/ { code=0 } code' node_modules/@opsydyn/effect-spectral/README.md > example.ts
+cat >> example.ts <<'EOF'
+import assert from "node:assert/strict"
+assert.equal(report.findings.length, 3)
+assert.equal(checked.passed, true)
+assert.equal(checked.findings.length, 0)
+assert.equal(publication.findings.length, 1)
+assert.equal(publication.findings[0]?.code, "effect-group-description")
+assert.equal(publication.passed, true)
+assert.ok(qualityRoutes)
+const comparison = await Effect.runPromise(HttpApiSpectral.compare(document, structuredClone(document)))
+assert.deepEqual(comparison.changes, [])
+EOF
+bun run tsc --module nodenext --target es2024 --strict --noEmit example.ts
+bun example.ts
+node example.ts
+echo "Packed README passed on Bun and Node"
+if [[ ${1:-} == --package-only ]]; then
+  exit 0
+fi
+
+cp "$root/qualification/cli/status.test.ts.in" cli/status.test.ts
+cp "$root/apps/compat-api/src/api.ts" http.ts
+cp "$root/apps/compat-api/baseline/status-v1.json" baseline.json
+shasum -a 256 baseline.json
+case ${1:-} in
+  --music)
+    cp "$root/qualification/cli/music.test.ts.in" cli/music.test.ts
+    git -C "${MLEKO_ROOT:-$root/../widmo}" show "6c6278e94126b90d0321e86503416ea3e5b3be2b:packages/opensubsonic-effect/src/generated/httpapi.ts" > httpapi.ts
+    ;;
+  --postcodes)
+    cp "$root/qualification/cli/postcodes.test.ts.in" cli/postcodes.test.ts
+    bash "$root/qualification/postcodes.sh" "${POSTCODES_ROOT:-$root/../postcodesio-effect-client}" "$work/beta"
+    ;;
+  "") ;;
+  *) exit 2 ;;
+esac
 "$root/node_modules/.bin/oxlint" --config "$root/oxlint.config.ts" --deny-warnings cli
 "$root/node_modules/.bin/oxfmt" --config "$root/.oxfmtrc.json" --check cli
 "$root/node_modules/.bin/fallow" dead-code cli --fail-on-issues --fail-on-parse-error
 "$root/node_modules/.bin/fallow" dead-code --unused-deps --unlisted-deps --fail-on-issues --fail-on-parse-error
 bun run tsc --module preserve --moduleResolution bundler --target es2024 --strict --noEmit --allowImportingTsExtensions cli/*.ts
 bun run status
-bun run music
-node cli/music.test.ts
+case ${1:-} in
+  --music) bun run music; node cli/music.test.ts ;;
+  --postcodes) bun cli/postcodes.test.ts ;;
+esac

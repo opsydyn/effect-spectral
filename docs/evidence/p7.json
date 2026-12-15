@@ -1,0 +1,94 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-15",
+  "scope": "Local macOS working tree based on dce2e25",
+  "candidate": {
+    "name": "@opsydyn/effect-spectral",
+    "version": "0.1.0-rc.1",
+    "private": true,
+    "license": "MIT",
+    "files": 22,
+    "sha256": "c9981f0058edd4722cbd4430756edb1829d92f7ad0a78ce7883072c8a9ba6680",
+    "copyright": "2026 Alan P Currie"
+  },
+  "tools": {
+    "node": "24.15.0",
+    "bun": "1.4.4",
+    "typescript": "7.0.2",
+    "effect": "4.2.1"
+  },
+  "cleanCopy": {
+    "command": "bun install --frozen-lockfile && bun run check",
+    "durationMs": 11168,
+    "tasksPassed": 13,
+    "examples": 48,
+    "properties": 7,
+    "modelTests": 6,
+    "playwright": 26
+  },
+  "packageOnly": {
+    "command": "bun moon run root:package-check",
+    "durationMs": 4186,
+    "consumerReposAvailable": false,
+    "archiveAllowlist": "passed",
+    "installedDistMatches": true,
+    "readmeExamples": ["strict TypeScript", "Node", "Bun"]
+  },
+  "qualification": {
+    "command": "bun moon run root:qualify",
+    "cleanRunMs": 15998,
+    "reproducedPackageDigest": true,
+    "consumerReposAvailable": false,
+    "strictFindings": 0,
+    "removalControl": {
+      "exitCode": 1,
+      "code": "response-removed",
+      "pointer": "/paths/~1v1~1ready/get/responses/503"
+    }
+  },
+  "baseline": {
+    "source": "apps/compat-api/baseline/status-v1.json",
+    "sha256": "662df8fd98b3ce23964098798eb20e2b9db5da97b8a5db948d9ab733d1f10f9d",
+    "review": "Fixture only. Independent review pending.",
+    "operation": "GET /v1/ready",
+    "declared": [200, 503],
+    "observed": [200, 503],
+    "failureMediaType": "application/json"
+  },
+  "gaps": [
+    "No native beta support or live Postcodes.io requests tested",
+    "No independent baseline or release approval",
+    "No configured remote or hosted CI run",
+    "No publication",
+    "No new mutation run. Previous evidence is from P6."
+  ],
+  "optionalTrials": {
+    "postcodes": {
+      "command": "bun moon run root:qualify-postcodes",
+      "durationMs": 5879,
+      "commit": "dbaf17e32c19e94acd63d2f1c9f7f5958ada5f7b",
+      "originalEffect": "4.0.0-beta.101",
+      "originalSha256": "951280b7493911fa7538df0110c322a3c1784ecc959ad9756caa136f65b0aabf",
+      "adapter": "qualification/postcodes.sh",
+      "targetEffect": "4.2.1",
+      "paths": 4,
+      "recommendedFindings": 9,
+      "strictFindings": 13,
+      "strictPassed": false,
+      "identityChanges": 0,
+      "migrationChanges": {
+        "response-anyOf-changed": 4,
+        "response-oneOf-changed": 2
+      },
+      "review": "Required. Includes integer bounds on nullable fields."
+    },
+    "openSubsonic": {
+      "command": "bun moon run root:qualify-music",
+      "durationMs": 9789,
+      "commit": "6c6278e94126b90d0321e86503416ea3e5b3be2b",
+      "strictFindings": 78,
+      "compositionChanges": 2,
+      "runtimes": ["Bun", "Node"]
+    }
+  }
+}

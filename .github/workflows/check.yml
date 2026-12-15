@@ -20,3 +20,5 @@ jobs:
       - run: bun run playwright install --with-deps chromium --only-shell
         working-directory: apps/dev-app
       - run: bun run check
+      - name: Check the private tarball, README and status service
+        run: bun moon run root:qualify

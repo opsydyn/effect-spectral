@@ -1,0 +1,26 @@
+import { test, expect } from "@playwright/test"
+test("readiness failure is declared by the HTTP contract", async ({ request }) => {
+  const failure = await request.get("http://127.0.0.1:43986/v1/ready")
+  expect(failure.status()).toBe(503)
+  expect(await failure.json()).toEqual({ ready: false, reason: "Service unavailable" })
+  const spec = await (await request.get("/openapi.json")).json()
+  expect(spec.paths["/v1/ready"].get.responses).toHaveProperty("503")
+})
+test("the healthy app serves the audited spec beside Scalar", async ({ request }) => {
+  const health = await request.get("/v1/health")
+  expect(health.status()).toBe(200)
+  expect(await health.json()).toEqual({ status: "ok", version: "1.0.0" })
+  const ready = await request.get("/v1/ready")
+  expect(ready.status()).toBe(200)
+  expect(await ready.json()).toEqual({ ready: true })
+  expect((await request.get("/docs")).status()).toBe(200)
+  const quality = await request.get("/docs/quality.json")
+  expect(await quality.json()).toMatchObject({
+    state: "ready",
+    attempt: 1,
+    report: { passed: true, findings: [], policy: { preset: "strict" } },
+  })
+  const refreshed = await request.post("/docs/quality.json")
+  expect(await refreshed.json()).toMatchObject({ attempt: 2, state: "ready" })
+  expect((await request.get("http://127.0.0.1:43986/docs/quality.json")).status()).toBe(404)
+})
