@@ -73,8 +73,10 @@ The reference implementation lives in `apps/dev-app`. Mount Scalar, the generate
 - [x] Package a [standalone CLI](packages/effect-spectral/README.md#standalone-cli) for linting and comparison outside the workspace.
 - [x] [Investigate Postcodes.io](docs/postcodes-compatibility.md) on both pinned runtimes and reproduce the strict decoder failure.
 - [x] Close the four lookup response shapes and replay single and bulk results against the strict beta decoder locally.
-- [ ] Review the six remaining response findings and bulk request handling with the consumer owner.
-- [ ] Run Mutant Café and review survivors before hosted CI and release review.
+- [x] Isolate the seven remaining findings and verify bulk forwarding with a local Fetch recorder.
+- [ ] Obtain consumer review of the exact candidate, response bounds and bulk accept-and-ignore behaviour.
+- [x] Ignore redundant object intersections and equivalent singleton unions. Recheck the five remaining Postcodes.io findings and the OpenSubsonic regression.
+- [x] Run Mutant Café and [review survivors](docs/evidence/p8-mutation.json). Keep unviable and skipped cases visible before hosted CI and release review.
 
 ## Assurance work alongside each milestone
 

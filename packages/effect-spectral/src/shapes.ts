@@ -45,6 +45,18 @@ const shape = Schema.Struct({
   $ref: Schema.optionalKey(localRef),
 }).check(Schema.makeFilter((s) => s.$ref === undefined || Object.keys(s).length === 1))
 const decode = Schema.decodeUnknownEffect(shape)
+// Inspect the raw conjunct so an unrecognised keyword cannot become a tautology.
+const objectType = Schema.Literal("object")
+const openObject = Schema.decodeUnknownOption(
+  Schema.Struct({
+    type: objectType,
+    additionalProperties: Schema.optionalKey(
+      Schema.Union([Schema.Literal(true), Schema.Record(Schema.String, Schema.Never)]),
+    ),
+  }),
+  { onExcessProperty: "error" },
+)
+const isObjectType = Schema.is(objectType)
 const checkSize = (limit: number) =>
   Schema.decodeUnknownEffect(
     Schema.Struct({
@@ -147,7 +159,13 @@ export function walker(
         )
         return parts.map(signature)
       }
-      const allOf = HashSet.fromIterable(yield* signatures(node.allOf))
+      // Charge even redundant branches against the traversal budget.
+      const intersections = yield* signatures(node.allOf)
+      const allOf = HashSet.fromIterable(
+        intersections.filter(
+          (_, index) => !isObjectType(node.type) || Option.isNone(openObject(node.allOf?.[index])),
+        ),
+      )
       const anyOf = HashSet.fromIterable(yield* signatures(node.anyOf))
       const exclusive = yield* signatures(node.oneOf)
       const oneOf = exclusive.reduce(tally, HashMap.empty<Branch, number>())

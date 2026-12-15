@@ -105,6 +105,11 @@ The checker compares decoded branches at each use of a schema. It ignores branch
 | `anyOf` | Loss of an accepted alternative                 | A new possible alternative                      |
 | `oneOf` | Any change to branch membership or multiplicity | Any change to branch membership or multiplicity |
 
+Two narrow rewrites avoid spurious findings.
+
+- When a schema explicitly declares `type: "object"`, an inline `allOf` member containing only `type: "object"` and optionally `additionalProperties: true` or `{}` adds no constraint. The walker still visits the branch. Extra keywords, closed objects and typed dictionaries retain their own branches.
+- A single `oneOf` alternative and a single `anyOf` alternative impose the same match requirement when their decoded branch signatures agree. This rule applies at the compared node only when neither side also declares the other union keyword. Duplicate exclusive branches, competing alternatives and changes to supported constraints still trigger review.
+
 For example, adding a null alternative to the OpenSubsonic search response produces `response-anyOf-changed` at both GET and POST uses of the shared response. The pointer ends at the composition keyword, so branch order has no effect on exception identity. Each waiver needs the candidate digest.
 
 An absent `anyOf` imposes no alternative restriction. Adding the first restriction can narrow accepted inputs. Removing the last restriction can widen outputs. A duplicate `oneOf` branch matters because a value matching two alternatives fails the exactly-one requirement. Replacing one branch with a different shape can trigger review even when the new shape is logically equivalent. The checker compares structure without proving set inclusion between arbitrary JSON schemas.

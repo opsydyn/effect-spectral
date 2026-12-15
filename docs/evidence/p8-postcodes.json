@@ -120,6 +120,170 @@
       "sha256": "951280b7493911fa7538df0110c322a3c1784ecc959ad9756caa136f65b0aabf",
       "exceptions": [],
       "candidateSha256": "848a2a30372c51a38a961244fda4284053a4a02ee23618a03a4f50e18c6f4742"
+    },
+    "clientCommit": "f0a7667b72c6c264fdec9f14099f5455b416dfb4",
+    "investigation": {
+      "scope": "One-off local probes, separate from the Moon qualification task",
+      "integerCodecChecks": {
+        "effects": ["4.0.0-beta.101", "4.2.1"],
+        "operations": ["is", "encodeUnknownSync", "decodeUnknownSync"],
+        "postcodeAndBulk": [
+          "eastings",
+          "northings",
+          "index_of_multiple_deprivation",
+          "senedd_constituency_no",
+          "quality"
+        ],
+        "place": [
+          "eastings",
+          "northings",
+          "min_eastings",
+          "max_eastings",
+          "min_northings",
+          "max_northings"
+        ],
+        "accepted": ["MIN_SAFE_INTEGER", 0, "MAX_SAFE_INTEGER"],
+        "rejected": ["MIN_SAFE_INTEGER - 1", "MAX_SAFE_INTEGER + 1", 1.5, "1"],
+        "differencesObserved": 0
+      },
+      "diagnosticCopies": [
+        {
+          "cumulativeEdit": "Unchanged closed candidate",
+          "remaining": 7
+        },
+        {
+          "cumulativeEdit": "Remove safe integer bounds from postcode and nested bulk postcode",
+          "remaining": 2
+        },
+        {
+          "cumulativeEdit": "Rename outcode anyOf to oneOf",
+          "remaining": 2
+        },
+        {
+          "cumulativeEdit": "Remove redundant open object allOf inside outcode",
+          "remaining": 1
+        },
+        {
+          "cumulativeEdit": "Remove redundant open object allOf on BulkLookupRequest, still open",
+          "remaining": 0
+        }
+      ],
+      "localHttp": {
+        "method": "POST",
+        "path": "/postcodes",
+        "transport": "HttpRouter.toWebHandler with stubbed fetch",
+        "extraField": {
+          "future": "field"
+        },
+        "cases": [
+          {
+            "count": 0,
+            "status": 400,
+            "forwardedKeys": []
+          },
+          {
+            "count": 1,
+            "status": 200,
+            "forwardedKeys": ["postcodes"]
+          },
+          {
+            "count": 100,
+            "status": 200,
+            "forwardedKeys": ["postcodes"]
+          },
+          {
+            "count": 101,
+            "status": 400,
+            "forwardedKeys": []
+          }
+        ],
+        "providerRequests": 0
+      }
+    }
+  },
+  "previousComparator": "ea6d03a",
+  "currentComparator": {
+    "archiveSha256": "37c99e979a28db647152914cc2adcb17f7113284fe8951f9e943c8a2f5000a8d",
+    "controlChanges": 5,
+    "original": {
+      "from": "0.0.1",
+      "to": "0.0.1",
+      "passed": false,
+      "changes": [
+        {
+          "code": "response-object-opened",
+          "pointer": "/paths/~1postcodes~1{postcode}/get/responses/200/content/application~1json/schema/additionalProperties"
+        },
+        {
+          "code": "response-anyOf-changed",
+          "pointer": "/paths/~1postcodes~1{postcode}/get/responses/200/content/application~1json/schema/properties/eastings/anyOf"
+        },
+        {
+          "code": "response-anyOf-changed",
+          "pointer": "/paths/~1postcodes~1{postcode}/get/responses/200/content/application~1json/schema/properties/northings/anyOf"
+        },
+        {
+          "code": "response-anyOf-changed",
+          "pointer": "/paths/~1postcodes~1{postcode}/get/responses/200/content/application~1json/schema/properties/index_of_multiple_deprivation/anyOf"
+        },
+        {
+          "code": "response-anyOf-changed",
+          "pointer": "/paths/~1postcodes~1{postcode}/get/responses/200/content/application~1json/schema/properties/senedd_constituency_no/anyOf"
+        },
+        {
+          "code": "response-object-opened",
+          "pointer": "/paths/~1postcodes~1{postcode}/get/responses/200/content/application~1json/schema/properties/codes/additionalProperties"
+        },
+        {
+          "code": "response-object-opened",
+          "pointer": "/paths/~1postcodes/post/responses/200/content/application~1json/schema/items/additionalProperties"
+        },
+        {
+          "code": "response-oneOf-changed",
+          "pointer": "/paths/~1postcodes/post/responses/200/content/application~1json/schema/items/properties/result/oneOf"
+        },
+        {
+          "code": "response-object-opened",
+          "pointer": "/paths/~1places~1{code}/get/responses/200/content/application~1json/schema/additionalProperties"
+        }
+      ],
+      "sha256": "951280b7493911fa7538df0110c322a3c1784ecc959ad9756caa136f65b0aabf",
+      "exceptions": [],
+      "candidateSha256": "853babff4ff1cbad3e77159e222adc189c42960f06278d6e2c337cadb106282a"
+    },
+    "closed": {
+      "from": "0.0.1",
+      "to": "0.0.1",
+      "passed": false,
+      "changes": [
+        {
+          "code": "response-anyOf-changed",
+          "pointer": "/paths/~1postcodes~1{postcode}/get/responses/200/content/application~1json/schema/properties/eastings/anyOf"
+        },
+        {
+          "code": "response-anyOf-changed",
+          "pointer": "/paths/~1postcodes~1{postcode}/get/responses/200/content/application~1json/schema/properties/northings/anyOf"
+        },
+        {
+          "code": "response-anyOf-changed",
+          "pointer": "/paths/~1postcodes~1{postcode}/get/responses/200/content/application~1json/schema/properties/index_of_multiple_deprivation/anyOf"
+        },
+        {
+          "code": "response-anyOf-changed",
+          "pointer": "/paths/~1postcodes~1{postcode}/get/responses/200/content/application~1json/schema/properties/senedd_constituency_no/anyOf"
+        },
+        {
+          "code": "response-oneOf-changed",
+          "pointer": "/paths/~1postcodes/post/responses/200/content/application~1json/schema/items/properties/result/oneOf"
+        }
+      ],
+      "sha256": "951280b7493911fa7538df0110c322a3c1784ecc959ad9756caa136f65b0aabf",
+      "exceptions": [],
+      "candidateSha256": "848a2a30372c51a38a961244fda4284053a4a02ee23618a03a4f50e18c6f4742"
+    },
+    "cliExit": {
+      "original": 1,
+      "closed": 1
     }
   }
 }

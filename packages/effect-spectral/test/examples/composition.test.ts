@@ -131,3 +131,64 @@ function* siblings() {
   expect(result.changes).toMatchObject([{ code: "response-required-removed", field: "id" }])
 }
 it.effect("keeps sibling constraints visible alongside composition", () => Effect.gen(siblings))
+
+const openObject = { type: "object", additionalProperties: {} }
+const wrapped = { ...id, allOf: [openObject] }
+it.effect("ignores a redundant object intersection and matching singleton union rewrites", () =>
+  Effect.gen(function* () {
+    for (const [left, right] of [
+      [id, wrapped],
+      [{ oneOf: [id] }, { anyOf: [wrapped] }],
+      [
+        { allOf: [title], type: "object" },
+        { allOf: [title, openObject], type: "object" },
+      ],
+    ]) {
+      const before = document(left)
+      const after = document(right)
+      expect((yield* HttpApiSpectral.compare(before, after)).changes).toEqual([])
+      expect((yield* HttpApiSpectral.compare(after, before)).changes).toEqual([])
+    }
+  }),
+)
+function* effectiveIntersections() {
+  for (const extra of [
+    { ...openObject, additionalProperties: false },
+    { ...openObject, additionalProperties: string },
+    { ...openObject, minProperties: 2 },
+    { ...openObject, required: ["title"] },
+    { ...openObject, dependentRequired: { id: ["title"] } },
+    { type: "string" },
+  ]) {
+    const after = document({ ...id, allOf: [openObject, extra] })
+    const before = document(id)
+    expect((yield* HttpApiSpectral.compare(before, after)).changes).toMatchObject([
+      { code: "request-allOf-changed" },
+    ])
+    expect((yield* HttpApiSpectral.compare(after, before)).changes).toMatchObject([
+      { code: "response-allOf-changed" },
+    ])
+  }
+  const restricted = document({ allOf: [openObject] })
+  expect((yield* HttpApiSpectral.compare(document({}), restricted)).changes).not.toHaveLength(0)
+}
+it.effect("retains effective intersections even beside an open object branch", () =>
+  Effect.gen(effectiveIntersections),
+)
+function* singletonChanges() {
+  const value = { type: "integer", minimum: 0 }
+  const baseline = document({ oneOf: [value] })
+  for (const [left, right] of [
+    [baseline, document({ anyOf: [{ ...value, minimum: 1 }] })],
+    [baseline, document({ anyOf: [value, string] })],
+    [baseline, document({ anyOf: [value], oneOf: [string] })],
+    [document({ oneOf: [value, value] }), document({ anyOf: [value] })],
+    [document({ oneOf: [value], anyOf: [string] }), document({ anyOf: [value] })],
+  ] as const) {
+    expect((yield* HttpApiSpectral.compare(left, right)).changes).not.toHaveLength(0)
+    expect((yield* HttpApiSpectral.compare(right, left)).changes).not.toHaveLength(0)
+  }
+}
+it.effect("limits singleton rewrites to identical branches without competing unions", () =>
+  Effect.gen(singletonChanges),
+)

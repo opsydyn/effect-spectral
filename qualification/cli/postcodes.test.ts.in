@@ -29,7 +29,6 @@ assert.deepEqual(
       "response-oneOf-changed",
       "/paths/~1postcodes/post" + paths.schema + "/items/properties/result/oneOf",
     ],
-    ["response-oneOf-changed", "/paths/~1outcodes~1{outcode}/get" + paths.schema + "/oneOf"],
   ],
 )
 console.log("Postcodes migration requires review", migration.changes)
@@ -55,13 +54,9 @@ const expected = [
   opened(postcode.root, "/properties/codes"),
   opened("~1postcodes/post", "/items"),
   opened("~1places~1{code}/get"),
-  [
-    "request-allOf-changed",
-    "/paths/~1postcodes/post/requestBody/content/application~1json/schema/allOf",
-  ],
 ]
 assert.ok(!actual.passed)
-assert.equal(actual.changes.length, 11)
+assert.equal(actual.changes.length, 9)
 assert.deepEqual(
   new Set(actual.changes.map(({ code, pointer }) => [code, pointer])),
   new Set(expected),

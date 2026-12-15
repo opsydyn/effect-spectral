@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Ignore redundant open object constraints inside object schemas and equivalent single-branch rewrites between `oneOf` and `anyOf`. Keep changed bounds and duplicate exclusive branches visible.
+
 - Install the `effect-spectral` CLI with the package for strict documentation lint and reviewed snapshot comparisons on Node or Bun. Effect CLI generates subcommand help, version output and shell completions.
 
 - Preserve quality filters across refreshes and add keyboard navigation.

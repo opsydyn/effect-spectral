@@ -22,7 +22,7 @@ Run these tasks with trusted local Git checkouts. Each includes the status check
 
 Run `bun moon run root:qualify-postcodes` with `../postcodesio-effect-client` or set `POSTCODES_ROOT` to a local Git checkout containing both [pinned revisions](postcodes-compatibility.md). The [probe](../qualification/postcodes.sh) extracts the four-path server API and its schemas into temporary directories. Frozen installs may need registry access. The sibling checkout needs no installed dependencies and remains untouched. No postcode requests are sent.
 
-The task passes when it reproduces the expected differences, including rejection by the older strict decoder. The original comparison remains blocked with eleven findings. The optional closed response replay leaves seven. See the [investigation and owner decision](postcodes-compatibility.md) before considering exceptions.
+The task passes when it reproduces the expected differences, including rejection by the older strict decoder. The original comparison remains blocked with nine findings. The optional closed response replay leaves five. See the [investigation and owner decision](postcodes-compatibility.md) before considering exceptions.
 
 ### OpenSubsonic
 

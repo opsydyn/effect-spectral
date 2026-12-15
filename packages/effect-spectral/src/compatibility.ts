@@ -1,4 +1,4 @@
-import { Effect, Schema, Option, Match, Ref, HashSet, Equal } from "effect"
+import { Effect, Schema, Option, Match, Ref, HashSet, HashMap, Equal } from "effect"
 import { escape, walker } from "./shapes.js"
 import { methods } from "./coverage.js"
 
@@ -158,11 +158,35 @@ const inputCodes = {
   required: "request-required-added",
   type: "request-type-changed",
 }
-function compareNode(
-  { pointer, shape, allOf, anyOf, oneOf }: Node,
-  other: Node,
-  codes: typeof outputCodes,
-) {
+function sameSingleton(exclusive: Node, inclusive: Node) {
+  const onlyOne = exclusive.shape.oneOf?.length === 1 && exclusive.shape.anyOf === undefined
+  const onlyAny = inclusive.shape.anyOf?.length === 1 && inclusive.shape.oneOf === undefined
+  return (
+    onlyOne &&
+    onlyAny &&
+    HashSet.some(inclusive.anyOf, (branch) => HashMap.has(exclusive.oneOf, branch))
+  )
+}
+function compositionChanges(node: Node, other: Node, codes: typeof outputCodes) {
+  const { pointer, allOf, anyOf, oneOf } = node
+  const equivalent = sameSingleton(node, other) || sameSingleton(other, node)
+  const widened =
+    HashSet.size(anyOf) > 0 &&
+    (HashSet.size(other.anyOf) === 0 || !HashSet.isSubset(other.anyOf, anyOf))
+  return [
+    ...[{ code: codes.side + "-anyOf-changed", pointer: pointer + "/anyOf" }].filter(
+      () => !equivalent && widened,
+    ),
+    ...[{ code: codes.side + "-oneOf-changed", pointer: pointer + "/oneOf" }].filter(
+      () => !equivalent && !Equal.equals(oneOf, other.oneOf),
+    ),
+    ...[{ code: codes.side + "-allOf-changed", pointer: pointer + "/allOf" }].filter(
+      () => !HashSet.isSubset(allOf, other.allOf),
+    ),
+  ]
+}
+function compareNode(node: Node, other: Node, codes: typeof outputCodes) {
+  const { pointer, shape } = node
   const retained = new Set(other.shape.required)
   const lost = (shape.required ?? [])
     .map((field, i) => ({
@@ -180,17 +204,8 @@ function compareNode(
     shape.enum !== undefined &&
     (other.shape.enum === undefined || other.shape.enum.some((value) => !allowed.has(value)))
   const opened = shape.additionalProperties === false && other.shape.additionalProperties !== false
-  const widened =
-    HashSet.size(anyOf) > 0 &&
-    (HashSet.size(other.anyOf) === 0 || !HashSet.isSubset(other.anyOf, anyOf))
   return [
-    ...[{ code: codes.side + "-anyOf-changed", pointer: pointer + "/anyOf" }].filter(() => widened),
-    ...[{ code: codes.side + "-oneOf-changed", pointer: pointer + "/oneOf" }].filter(
-      () => !Equal.equals(oneOf, other.oneOf),
-    ),
-    ...[{ code: codes.side + "-allOf-changed", pointer: pointer + "/allOf" }].filter(
-      () => !HashSet.isSubset(allOf, other.allOf),
-    ),
+    ...compositionChanges(node, other, codes),
     ...[{ code: codes.openness, pointer: pointer + "/additionalProperties" }].filter(() => opened),
     ...lost,
     ...[{ code: codes.values, pointer: pointer + "/enum" }].filter(() => values),

@@ -10,11 +10,11 @@ const before = await Effect.runPromise(HttpApiSpectral.compare(beta, original))
 const after = await Effect.runPromise(HttpApiSpectral.compare(beta, document))
 const resolved = new Set(["response-object-opened"])
 assert.ok(!after.passed)
-assert.equal(after.changes.length, 7)
+assert.equal(after.changes.length, 5)
 assert.deepEqual(
   after.changes,
   before.changes.filter(({ code }) => !resolved.has(code)),
 )
 await Bun.write("closed.json", Response.json(document))
 await Bun.write("closed-report.json", Response.json(after))
-console.log("Closed Postcodes responses verified with seven remaining findings")
+console.log("Closed Postcodes responses verified with five remaining findings")

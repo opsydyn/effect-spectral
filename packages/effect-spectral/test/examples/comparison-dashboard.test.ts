@@ -53,6 +53,9 @@ async function escaped({ onTestFinished }: TestContext) {
   expect(html).not.toContain("<script>")
   expect(html).not.toContain("private text")
   expect(html).toContain('href="/check/compatibility.json"')
+  expect(html).toContain('aria-current="false" href="/check">API quality</a>')
+  expect(html).toContain('aria-current="true" href="/check/compatibility">Compatibility</a>')
+  expect(html).toContain('href="/check/compatibility.json"><svg aria-hidden="true"')
 }
 it("decodes route segments once and escapes labels, pointers and versions", escaped)
 
@@ -71,6 +74,9 @@ async function lostResponses({ onTestFinished }: TestContext) {
   })
   onTestFinished(app.dispose)
   const html = await (await app.handler(request("/compatibility?preview=1"))).text()
+  expect(html).toContain('aria-current="false" href="/check/compatibility">Live API</a>')
+  expect(html).toContain('aria-current="true" href="/check/compatibility?preview=1">Next</a>')
+  expect(html).toContain('href="/check/compatibility.json?preview=1"')
   expect(html).toContain("2 blocking changes")
   expect(html).toContain("1 affected operation")
   expect(html).toContain("HTTP 503")

@@ -1,12 +1,20 @@
 # Postcodes.io compatibility investigation
 
-**The local fix resolves four of eleven findings.** The previous strict decoder now accepts the single and bulk fixtures. Seven findings still block the comparison.
+**Five findings still block the corrected candidate.** Four are nullable postcode integers and one covers those bounds inside the bulk result. No exceptions were applied.
+
+| Snapshot compared with beta          | Previous comparator | Current comparator |
+| ------------------------------------ | ------------------: | -----------------: |
+| Adapted beta sources on Effect 4.2.1 |                   6 |                  5 |
+| Original upgrade                     |                  11 |                  9 |
+| Closed responses at `f0a7667`        |                   7 |                  5 |
+
+The [composition rules](compatibility.md#composed-schemas) now recognise the redundant object constraints and matching singleton union in this example. The four unexpected openings still block the original upgrade. The response correction remains necessary. The absence of a bulk request finding does not establish how unknown request keys are handled.
 
 ## Original failure
 
 The upgraded encoder preserves a new field inside `codes`. The previous decoder rejects that payload with `onExcessProperty: "error"` for both a single postcode and a bulk result. This is a reproducible risk for strict consumers. The field is synthetic and no live incident was observed.
 
-## What changed
+## Original comparator findings
 
 The [baseline](https://github.com/opsydyn/postcodesio-effect-client/tree/3679d93388e91d082115cd146656a62c01eb320f) uses Effect 4.0.0-beta.101. The [upgrade](https://github.com/opsydyn/postcodesio-effect-client/tree/d862545ef52620ffb56154842e66060c06140b3f) uses Effect 4.2.1 and regenerated schemas. Both documents declare API version `0.0.1`. Use the [snapshot hashes and exact findings](evidence/p8-postcodes.json) to distinguish them.
 
@@ -26,7 +34,23 @@ The last five findings appear representational for the cases tested. Structural 
 
 The client now sets `additionalProperties: false` in the production spec normaliser for the postcode, its codes, the bulk item and the place. Regeneration reuses the postcode shape for non-null bulk results. Both strict beta decoders accept the corrected JSON. The four object openings disappear. The bulk result union still changes structurally even though its nested extension risk is resolved for these fixtures.
 
-Six remaining response findings involve integer bounds or composition. Review those separately from the open bulk request. Decide whether to strip, reject or forward unknown request fields before approving the migration. No exception has been applied.
+## How the seven findings were isolated
+
+The following local checks used client commit `f0a7667` and the packed comparator from the qualification run. They supplement the Moon task and describe the previous comparator.
+
+| Findings                                 | Cause and evidence                                                                                                                                                                                                                                                                    |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Four postcode fields and one bulk result | Both documents now use `oneOf` for object or null in bulk results. The object carries safe integer bounds on the four nullable fields above and `quality`. Removing only those bounds from copies of the single and nested postcode schemas cleared all five findings.                |
+| One outcode                              | Changing the single-branch `anyOf` back to `oneOf` alone left the finding in place. The branch also includes an `allOf` requiring an object with unrestricted extra properties. The enclosing object already guarantees this. Removing that redundant branch too cleared the finding. |
+| One bulk request                         | Removing the same redundant object constraint from `BulkLookupRequest` cleared the last finding while leaving the request open. The 1–100 limits still apply inline.                                                                                                                  |
+
+These cumulative edits were diagnostic only. The [evidence](evidence/p8-postcodes.json) records the counts. The comparator does not flag every standalone integer bound change. Both runtimes agreed on guards, encoding and decoding for the five postcode fields in single and bulk results and six place coordinates. They accepted zero and both safe endpoints and rejected adjacent unsafe values, a fraction and a numeric string. The declared response range narrowed, so generated client types may still change.
+
+### Bulk forwarding
+
+The local replay used `HttpRouter.toWebHandler` with the real [handlers](https://github.com/opsydyn/postcodesio-effect-client/blob/f0a7667b72c6c264fdec9f14099f5455b416dfb4/src/server/handlers.ts) and replaced Fetch with an in-memory recorder. Each POST included `future: "field"`. Batches of 1 and 100 returned 200 and sent exactly the original postcode array under the single key `postcodes`. Batches of 0 and 101 returned 400 without calling Fetch. The handler extracts the array and [the service](https://github.com/opsydyn/postcodesio-effect-client/blob/f0a7667b72c6c264fdec9f14099f5455b416dfb4/src/internal/ApiService.ts) constructs a fresh payload.
+
+**Recommendation for owner review.** Preserve the handler’s accept-and-ignore behaviour. Direct users of the generated request codec can still observe extra keys. Review the five remaining pointers against the recorded candidate digest before granting any exceptions. Keep generic composition checks in place for other APIs.
 
 ## Replay
 
@@ -34,4 +58,4 @@ Run `bun moon run root:qualify-postcodes` using the [checkout instructions](cons
 
 To test the correction, run `POSTCODES_REPLAY_CLOSED=1 bun moon run root:qualify-postcodes`. This also executes the trusted checkout’s working copy of `generated/PostcodesProduction.ts` with the pinned server sources. It reruns both codecs and asserts that exactly the four opening findings disappear. Compare the generated file and OpenAPI hashes with the [recorded evidence](evidence/p8-postcodes.json).
 
-Scope is limited to the four-path example API and selected generated codecs. HTTP handlers, full client coverage and the hosted provider remain unverified.
+Scope is limited to the four-path example API and selected generated codecs. Only the bulk handler was exercised in memory. Full client coverage and the hosted provider remain unverified.

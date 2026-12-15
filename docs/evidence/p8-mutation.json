@@ -1,0 +1,112 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-15",
+  "scope": "Local Effect Spectral library, P8 working tree based on ea6d03a",
+  "tools": {
+    "mutant-cafe": "0.2.0",
+    "typescriptInternal": "6.0.2",
+    "vitest": "5.1.2"
+  },
+  "fullRun": {
+    "command": "bun run mutant-cafe --jobs 4",
+    "selected": 234,
+    "outcomes": {
+      "unviable": 1,
+      "untested": 39,
+      "caught": 181,
+      "missed": 13
+    },
+    "durationSeconds": 299.17,
+    "notMutated": 237,
+    "scoreAmongCaughtAndMissed": {
+      "caught": 181,
+      "denominator": 194
+    },
+    "survivors": [
+      "789d8a8977dc94a485200ed7",
+      "b9a30a263c0a26421c82a833",
+      "3e169ebdfdd6064704dc64c6",
+      "62529c71ccd82ad2be364b1f",
+      "01590d6b450103da9b90d1a7",
+      "02016d0d68da4ac7a72c0d9d",
+      "9687aa4a805ab13320c709d2",
+      "05d53068b533797dff384b76",
+      "b4fc6d6573824949fa656cab",
+      "604b8e8bf6cd8cfac1e413c7",
+      "c8bc8a65915b7616199b6a94",
+      "8e62c8deff17d0db6eb0dbad",
+      "e6bf68434695afdeb85375d6"
+    ],
+    "timeouts": 0
+  },
+  "comparator": {
+    "caught": 53,
+    "missed": 0,
+    "files": ["src/compatibility.ts", "src/shapes.ts"]
+  },
+  "replay": {
+    "command": "bun run mutant-cafe --warm --jobs 2 --in-diff retry.diff",
+    "selection": "Synthetic zero-context unified diff marking these current source lines relative to packages/effect-spectral. Used only as a selection filter.",
+    "lines": {
+      "src/cli.ts": [22, 23, 30],
+      "src/comparison-dashboard.ts": [89, 94],
+      "src/dashboard.ts": [36, 154, 156],
+      "src/main.ts": [13, 27, 60, 75, 150, 163, 164, 165]
+    },
+    "initialGapsRetestedById": 52,
+    "first": {
+      "selected": 57,
+      "outcomes": {
+        "caught": 54,
+        "missed": 3
+      },
+      "durationSeconds": 68.96,
+      "notMutated": 74,
+      "scoreAmongCaughtAndMissed": {
+        "caught": 54,
+        "denominator": 57
+      },
+      "survivors": [
+        "afd0760f36693764408cead8",
+        "f67bf70c904ef263aca6dde0",
+        "170b32faefb4f213b67f4a94"
+      ],
+      "timeouts": 0
+    },
+    "final": {
+      "selected": 57,
+      "outcomes": {
+        "caught": 57
+      },
+      "durationSeconds": 60.94,
+      "notMutated": 74,
+      "scoreAmongCaughtAndMissed": {
+        "caught": 57,
+        "denominator": 57
+      },
+      "survivors": [],
+      "timeouts": 0
+    }
+  },
+  "review": [
+    "13 dashboard survivors removed navigation, preview URLs or decorative icons. The new assertions check active links, report URLs and hidden SVG markup.",
+    "39 CLI mutations were untested by the package runner. Direct tests now cover policy loading, review digests, exceptions, blocked comparisons and usage errors.",
+    "The first replay exposed swallowed file and decoding failures and an extra error message on implicit help. Tests now check missing files, invalid UTF-8, stdout and diagnostic count."
+  ],
+  "manualFaults": {
+    "scope": "Isolated copy, composition examples only, separate from Mutant Caf\u00e9",
+    "keepAllIntersectionBranches": {
+      "failed": 1,
+      "passed": 10
+    },
+    "discardAllIntersectionBranches": {
+      "failed": 3,
+      "passed": 8
+    }
+  },
+  "gaps": [
+    "Mutation 0b1105cf1b3f7e4c72c95ccb in comparison-dashboard.ts operation introduced a circular Row type (TS2577 and TS2456). No executable result.",
+    "237 locations outside tool coverage in the full run, including the intersection filter callback.",
+    "Focused replay after test additions. No second full-library score or hosted CI claim."
+  ]
+}
