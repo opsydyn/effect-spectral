@@ -1,3 +1,4 @@
+import { Effect, Layer } from "effect"
 import { HttpApi, HttpApiEndpoint, HttpApiGroup, OpenApi } from "effect/http-api"
 import { HttpRouter } from "effect/http"
 import { Spectral } from "@stoplight/spectral-core"
@@ -164,3 +165,30 @@ async function staleDashboard({ onTestFinished }: import("vitest").TestContext) 
   expect(html).not.toContain("operation-description")
 }
 it("preserves only dashboard filters on failed reruns and escapes the API title", staleDashboard)
+
+async function scopedRules({ onTestFinished }: import("vitest").TestContext) {
+  const inspect = vi
+    .fn()
+    .mockReturnValueOnce(Effect.sync(() => "<script>Review</script>"))
+    .mockReturnValueOnce(Effect.die("private-callback"))
+  const rules = HttpApiSpectral.rulesLayer({
+    id: "team.rule",
+    severity: "error",
+    recommendation: "Review",
+    inspect,
+  })
+  const routes = HttpApiSpectral.layer(api).pipe(Layer.provide(rules))
+  const app = HttpRouter.toWebHandler(routes, { disableLogger: true })
+  onTestFinished(app.dispose)
+  const latest = await (await app.handler(request())).json()
+  expect(latest.report.policy.custom).toEqual([{ id: "team.rule", severity: "error" }])
+  expect(latest.report.passed).toBeFalsy()
+  const html = await (await app.handler(new Request("http://localhost/docs/quality"))).text()
+  expect(html).toContain("&lt;script&gt;Review&lt;/script&gt;")
+  expect(html).toContain("4 active rules")
+  const retry = await app.handler(request("POST"))
+  expect(retry.status).toBe(503)
+  expect(await retry.json()).toEqual({ ...latest, state: "failed", attempt: 2 })
+  expect(inspect).toHaveBeenCalledTimes(2)
+}
+it("captures injected rules at route installation and keeps callback errors private", scopedRules)

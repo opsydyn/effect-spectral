@@ -1,3 +1,6 @@
+import { Rules, rulesLayer } from "./custom.js"
+export type { OperationRule } from "./custom.js"
+export { CustomRuleError } from "./custom.js"
 import { comparisonRoutes, type Compatibility } from "./comparison-dashboard.js"
 import { compare } from "./compatibility.js"
 import { policySchema, type Options } from "./policy.js"
@@ -30,7 +33,8 @@ const layer = <Id extends string, Groups extends HttpApiGroup.Constraint>(
   const dataPath = `${path}.json` as const
   function register(router: HttpRouter.HttpRouter) {
     function* install() {
-      const cache = yield* makeQuality(lint(api, policy))
+      const rules = yield* Rules
+      const cache = yield* makeQuality(lint(api, policy).pipe(Effect.provideService(Rules, rules)))
       const blocked = Effect.succeed(Response.empty({ status: 403 }))
       const title = Context.getOrElse(api.annotations, OpenApi.Title, () => api.identifier)
       const configured = Option.fromUndefinedOr(compatibility)
@@ -77,4 +81,12 @@ const layer = <Id extends string, Groups extends HttpApiGroup.Constraint>(
   }
   return HttpRouter.use(register)
 }
-export const HttpApiSpectral = { Policy: policySchema, compare, audit, lint, check, layer }
+export const HttpApiSpectral = {
+  Policy: policySchema,
+  rulesLayer,
+  compare,
+  audit,
+  lint,
+  check,
+  layer,
+}

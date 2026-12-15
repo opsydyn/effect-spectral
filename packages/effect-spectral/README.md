@@ -79,6 +79,31 @@ const qualityRoutes = HttpApiSpectral.layer(api, policy)
 
 Overrides accept `error`, `warn`, `info`, `hint` or `off`. Set `failOn` to a severity or `never`. Inspection returns findings even when the threshold fails. Enforcement with `check` fails with a `ThresholdError` carrying the report. Handle `GenerationError`, `RulesetError` and `ExecutionError` separately. Coverage measures whether text is present and cannot establish that the text is accurate.
 
+## Trusted operation rules
+
+Supply one Layer containing all consumer rules. The example checks the library API above.
+
+```ts
+import type { OperationRule } from "@opsydyn/effect-spectral"
+import { Layer } from "effect"
+
+const versioned: OperationRule = {
+  id: "library.version",
+  severity: "error",
+  recommendation: "Prefix public paths with /v1/.",
+  inspect: ({ path }) => Effect.succeed(path.startsWith("/v1/") ? null : "Missing API version"),
+}
+const libraryRules = HttpApiSpectral.rulesLayer(versioned)
+const local = await Effect.runPromise(HttpApiSpectral.lint(api).pipe(Effect.provide(libraryRules)))
+const localRoutes = HttpApiSpectral.layer(api).pipe(Layer.provide(libraryRules))
+```
+
+The unversioned example fails its threshold. Use the same Layer for `audit` or `check`. Each callback receives a copy of the path, uppercase method, operation ID, summary, description and response status keys. Return an Effect producing null or one non-blank message. Messages and recommendations are limited to 1,024 characters. IDs start with a lowercase ASCII letter and allow letters, digits, dots and hyphens up to 80 characters. Built-in IDs and duplicate IDs are reserved.
+
+Rules run in order after built-ins. Each rule shares a one-second cooperative deadline across all operations. Validation, execution, invalid output and timeout failures raise `CustomRuleError` even with `failOn: "never"`. Local causes can contain private data. The dashboard retains the last good report on failure. Reports include consumer IDs and severities under `policy.custom`.
+
+Only inject trusted code. Callbacks have process privileges and synchronous work can block interruption. Policy JSON and the CLI accept built-in rules only. No rule discovery or code loading occurs.
+
 ## RFC 9457 Problem Details
 
 Strict warns when a 4xx or 5xx response lacks `application/problem+json`. This is an adoption policy. [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457.html#section-3) describes the representation. Set `{"rules":{"rfc9457-problem-details":"error"}}` to require it or choose `off` to keep an existing JSON contract.

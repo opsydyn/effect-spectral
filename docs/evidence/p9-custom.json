@@ -1,0 +1,49 @@
+{
+  "phase": "P9.3",
+  "date": "2026-12-15",
+  "baseCommit": "5226ee7",
+  "scope": "Local working tree",
+  "checks": {
+    "commands": ["bun install --frozen-lockfile", "bun run check"],
+    "tasksPassed": 13,
+    "seconds": 13.91,
+    "passed": { "examples": 82, "properties": 8, "model": 6, "devAppE2E": 34, "compatApiE2E": 5 },
+    "customExamples": "packages/effect-spectral/test/examples/custom.test.ts",
+    "clock": { "operationDurationsMs": [600, 600], "pendingAtMs": 999, "timeoutAtMs": 1000 },
+    "http": "Custom HTML escaped, active count includes injected rules, failed refresh returned 503 with prior report and no cause"
+  },
+  "installed": {
+    "command": "bun moon run root:qualify",
+    "passed": true,
+    "seconds": 31.039,
+    "archiveSha256": "b45bfa25d7599c06c4bf02a59f72222e24884b7269fd93dd161fd0eea891489b",
+    "runtimes": ["Bun 1.4.4", "Node 24.15.0"],
+    "readme": {
+      "consumerRule": "library.version",
+      "pointer": "/paths/~1tracks/get",
+      "thresholdPassed": false
+    },
+    "cliExitForUnknownCustomId": 2
+  },
+  "mutation": {
+    "tool": "Mutant Café 0.2.0",
+    "directory": "packages/effect-spectral",
+    "command": "bun run mutant-cafe --file src/custom.ts --warm --jobs 2 --output <temporary>/mutants",
+    "seconds": 34.21,
+    "selected": 17,
+    "run": 17,
+    "caught": 17,
+    "survivors": [],
+    "timeouts": 0,
+    "unviable": 0,
+    "untested": 0,
+    "unreliable": 0,
+    "notMutated": 18
+  },
+  "gaps": [
+    "Cooperative interruption only",
+    "Trusted in-process operation callbacks only",
+    "Mutation scope excludes integration files",
+    "No hosted CI or independent release review"
+  ]
+}

@@ -34,6 +34,10 @@ const quality = HttpApiSpectral.layer(api, policy)
 
 Overrides win over the preset. Severity descends from `error` through `warn`, `info` and `hint`. Use `off` to omit a rule. Set `failOn` to the least severe finding that blocks publication or `never` to collect findings only. Unknown keys and invalid values fail policy validation. The options accept data for built-in rules only.
 
+For team-specific checks, provide [operation rules](../packages/effect-spectral/README.md#trusted-operation-rules) to the same audit program and dashboard. Call `HttpApiSpectral.rulesLayer(...rules)` once. Multiple providers for the same key can replace one another. Store the reviewed rule source with your application. Run your CI check in that application process since the standalone CLI cannot reproduce injected rules.
+
+Treat `CustomRuleError` as an inspection failure. Its reasons are `invalid`, `collision`, `failed`, `output` and `timeout`. Log only the rule ID and reason in shared logs. A rule that returns a message produces an ordinary finding. Keep messages and recommendations safe for the dashboard. On refresh failure the dashboard returns 503 with its last successful report, if available.
+
 Use `audit` to capture the inspected document and report together, `lint` for the report alone and `check` for typed threshold failure. A policy failure still returns HTTP 200 after successful inspection. Check the snapshot state before using a cached report. The quality endpoints omit the document.
 
 ## Export from CI

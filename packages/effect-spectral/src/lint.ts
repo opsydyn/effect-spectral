@@ -1,3 +1,4 @@
+import { prepareRules, inspectRules, type OperationRule } from "./custom.js"
 import { serverRules, serverGuidance } from "./server-rules.js"
 import { levels, resolvePolicy, decodePolicy, type Policy, type Options } from "./policy.js"
 import { problemRules } from "./problem-details.js"
@@ -165,12 +166,15 @@ const normalize = (spec: Documentation) => (diagnostic: ISpectralDiagnostic) => 
 
 type Finding = Readonly<ReturnType<ReturnType<typeof normalize>>>
 export type Report = {
-  readonly policy: Policy
+  readonly policy: Policy & {
+    readonly custom?: ReadonlyArray<Pick<OperationRule, "id" | "severity">>
+  }
   readonly passed: boolean
   readonly coverage: ReturnType<typeof coverage>
   readonly findings: ReadonlyArray<Finding>
 }
 function* inspect(spec: Documentation, policy: Policy) {
+  const rules = yield* prepareRules(policy)
   const engine = yield* Effect.try({
     try: () => createEngine(policy, spec),
     catch: (cause) => new RulesetError({ cause }),
@@ -179,10 +183,13 @@ function* inspect(spec: Documentation, policy: Policy) {
     try: () => engine.run({ ...spec }),
     catch: (cause) => new ExecutionError({ cause }),
   })
-  const findings = diagnostics.map(normalize(spec))
+  const additional = yield* inspectRules(rules, spec, encodeSegment)
+  const findings = [...diagnostics.map(normalize(spec)), ...additional]
+  const custom = rules.map(({ id, severity }) => ({ id, severity }))
+  const applied = (custom.length && { ...policy, custom }) || policy
   const limit = { error: 0, warn: 1, info: 2, hint: 3, never: -1 }[policy.failOn]
   const passed = findings.every((finding) => levels.indexOf(finding.severity) > limit)
-  const report: Report = { policy, passed, coverage: coverage(spec), findings }
+  const report: Report = { policy: applied, passed, coverage: coverage(spec), findings }
   return report
 }
 export const inspectDocumentation = Effect.fnUntraced(inspect)

@@ -43,6 +43,7 @@ check_exit() {
     test ! -s diagnostic.txt
   fi
 }
+printf '%s' '{"preset":"strict","rules":{"library.version":"error"}}' > custom-policy.json
 for runtime in node bun; do
   command=("$bin")
   if [[ $runtime == bun ]]; then command=(bun "$bin"); fi
@@ -69,6 +70,7 @@ for runtime in node bun; do
   node -e 'require("node:assert/strict").deepEqual(require("./output.json").findings,[])'
   check_exit 1 "${command[@]}" lint library-v1.json
   node -e 'const r=require("./output.json"); require("node:assert/strict").deepEqual([r.passed,r.findings.length,r.policy.preset],[false,6,"strict"])'
+  check_exit 2 "${command[@]}" lint status-v1.json custom-policy.json
   check_exit 2 "${command[@]}" lint package.json
   check_exit 0 "${command[@]}" compare library-v1.json library-v1.json review.json
   check_exit 1 "${command[@]}" compare library-v1.json library-v2.json review.json

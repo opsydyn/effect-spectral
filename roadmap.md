@@ -84,7 +84,7 @@ The reference implementation lives in `apps/dev-app`. Mount Scalar, the generate
 
 - [x] P9.1 · Add [seven Problem Details rules](docs/problem-details.md), preserve recommended behaviour, exercise the native Effect encoder and replay both consumer contracts. [Local evidence](docs/evidence/p9-problems.json).
 - [x] P9.2 · Add the [server preset](docs/server-policy.md) and compare operation IDs, grouping, successful responses, contact and server metadata with Elysia. Test the wider Spectral OAS rules against generated Effect contracts before adopting them. [Local evidence](docs/evidence/p9-server.json).
-- [ ] P9.3 · Prove a typed, explicitly injected ruleset with one consumer-owned rule. Define collision, error, timeout and trust behaviour before supporting external ruleset discovery.
+- [x] P9.3 · Prove [typed operation rules](packages/effect-spectral/README.md#trusted-operation-rules) with an installed consumer. Define collision, error, timeout and trust behaviour in [ADR 0003](docs/adr/0003-publication-policy.md#p93-amendment). External discovery remains unsupported. [Local evidence](docs/evidence/p9-custom.json).
 - [ ] P9.4 · Show adoption separately from malformed declarations. Link findings to standard sections and distinguish uninspected cases from successful checks.
 - [ ] P9.5 · Share behavioural fixtures across frameworks, run status and content negotiation probes against real handlers and repeat mutation and consumer qualification before release review.
 

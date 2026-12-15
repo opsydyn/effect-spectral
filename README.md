@@ -4,6 +4,8 @@ Run documentation checks against an Effect 4 HTTP contract before starting a ser
 
 See the [private release candidate](docs/release.md) for package checks, consumer review and outstanding publication gates.
 
+Use a [trusted operation rule](packages/effect-spectral/README.md#trusted-operation-rules) to add team conventions to the library or dashboard. Supply the rules through one Effect Layer. The standalone CLI keeps its closed JSON policy.
+
 ## Standalone CLI
 
 The [packaged CLI](packages/effect-spectral/README.md#standalone-cli) accepts exported OpenAPI 3.1 JSON without an application runtime or Moon checkout. From an installed consumer, run the following commands.

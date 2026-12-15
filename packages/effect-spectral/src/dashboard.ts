@@ -117,7 +117,7 @@ const active = Match.type<string>().pipe(
 )
 function describePolicy(report: Report) {
   const { policy, passed } = report
-  const count = Object.values(policy.rules).filter(active).length
+  const count = Object.values(policy.rules).filter(active).length + (policy.custom?.length ?? 0)
   const outcome = (passed && "Policy passed") || "Policy failed"
   const threshold = Match.value(policy.failOn).pipe(
     Match.when("never", () => "report only"),
