@@ -63,7 +63,7 @@ The comparison retains waived changes. Stale or duplicate entries, blank reasons
 Build with `bun moon run effect-spectral:build`. From apps/dev-app, run the process directly to capture JSON without Moon logs.
 
 ```sh
-bun src/cli/compare.ts baseline.json candidate.json review.json > compatibility.json
+./node_modules/.bin/effect-spectral compare baseline.json candidate.json review.json > compatibility.json
 ```
 
 | Exit | Meaning                                                          |

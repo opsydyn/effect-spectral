@@ -41,7 +41,11 @@
     "packages/effect-spectral": {
       "name": "@opsydyn/effect-spectral",
       "version": "0.1.0-rc.1",
+      "bin": {
+        "effect-spectral": "./bin/effect-spectral.js",
+      },
       "dependencies": {
+        "@effect/platform-node-shared": "4.2.1",
         "@stoplight/spectral-core": "1.24.1",
         "@stoplight/spectral-ref-resolver": "1.0.5",
       },

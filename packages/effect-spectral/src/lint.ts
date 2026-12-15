@@ -1,5 +1,5 @@
 import { levels, resolvePolicy, decodePolicy, type Policy, type Options } from "./policy.js"
-import { coverage, methods } from "./coverage.js"
+import { coverage, methods, type Documentation } from "./coverage.js"
 import {
   Spectral,
   type ISpectralDiagnostic,
@@ -90,7 +90,7 @@ const createEngine = ({ rules }: Policy) => {
 const escapeSegment = (part: string | number) => "/" + encodeSegment(part)
 
 const operationDetails = (
-  spec: OpenApi.OpenAPISpec,
+  spec: Documentation,
   [root, path, method]: ISpectralDiagnostic["path"],
 ) => {
   return Match.value([root, path, method] as const).pipe(
@@ -126,7 +126,7 @@ const guidance = Match.type<string>().pipe(
   ),
   Match.orElse(() => "Review the generated OpenAPI document."),
 )
-const normalize = (spec: OpenApi.OpenAPISpec) => (diagnostic: ISpectralDiagnostic) => ({
+const normalize = (spec: Documentation) => (diagnostic: ISpectralDiagnostic) => ({
   code: String(diagnostic.code),
   message: diagnostic.message,
   recommendation: guidance(String(diagnostic.code)),
@@ -142,6 +142,22 @@ export type Report = {
   readonly coverage: ReturnType<typeof coverage>
   readonly findings: ReadonlyArray<Finding>
 }
+function* inspect(spec: Documentation, policy: Policy) {
+  const engine = yield* Effect.try({
+    try: () => createEngine(policy),
+    catch: (cause) => new RulesetError({ cause }),
+  })
+  const diagnostics = yield* Effect.tryPromise({
+    try: () => engine.run({ ...spec }),
+    catch: (cause) => new ExecutionError({ cause }),
+  })
+  const findings = diagnostics.map(normalize(spec))
+  const limit = { error: 0, warn: 1, info: 2, hint: 3, never: -1 }[policy.failOn]
+  const passed = findings.every((finding) => levels.indexOf(finding.severity) > limit)
+  const report: Report = { policy, passed, coverage: coverage(spec), findings }
+  return report
+}
+export const inspectDocumentation = Effect.fnUntraced(inspect)
 export const audit = <Id extends string, Groups extends HttpApiGroup.Constraint>(
   api: HttpApi.HttpApi<Id, Groups>,
   options: Options = {},
@@ -155,18 +171,7 @@ export const audit = <Id extends string, Groups extends HttpApiGroup.Constraint>
       try: () => OpenApi.fromApi(api),
       catch: (cause) => new GenerationError({ cause }),
     })
-    const engine = yield* Effect.try({
-      try: () => createEngine(policy),
-      catch: (cause) => new RulesetError({ cause }),
-    })
-    const diagnostics = yield* Effect.tryPromise({
-      try: () => engine.run({ ...spec }),
-      catch: (cause) => new ExecutionError({ cause }),
-    })
-    const findings = diagnostics.map(normalize(spec))
-    const limit = { error: 0, warn: 1, info: 2, hint: 3, never: -1 }[policy.failOn]
-    const passed = findings.every((finding) => levels.indexOf(finding.severity) > limit)
-    const report: Report = { policy, passed, coverage: coverage(spec), findings }
+    const report = yield* inspectDocumentation(spec, policy)
     return { document: spec, report } as const
   }
   return Effect.gen(inspectContract)

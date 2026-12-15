@@ -10,6 +10,36 @@ Use the reviewed tarball with the Effect 4 peer dependency. The package exports 
 bun add effect@4.2.1 ./opsydyn-effect-spectral-0.1.0-rc.1.tgz
 ```
 
+## Standalone CLI
+
+Run the installed executable from a consumer directory. Supply local UTF-8 OpenAPI 3.1 JSON generated from Effect. The commands read files and write a single JSON report to stdout. They do not import application modules, start servers or fetch URLs.
+
+```sh
+./node_modules/.bin/effect-spectral --help
+./node_modules/.bin/effect-spectral lint --help
+./node_modules/.bin/effect-spectral --version
+./node_modules/.bin/effect-spectral --completions zsh
+./node_modules/.bin/effect-spectral lint openapi.json > quality.json
+./node_modules/.bin/effect-spectral lint openapi.json policy.json
+./node_modules/.bin/effect-spectral compare baseline.json openapi.json review.json > comparison.json
+```
+
+The executable uses Effect 4.2.1’s `effect/cli` commands and `@effect/platform-node-shared` services. These APIs are marked unstable in the pinned version. CLI code stays outside the library entry point. The default launcher uses Node. To run under Bun, prefix the same command with `bun`. Inside package scripts, use `effect-spectral` directly. Both commands exit 0 on pass, 1 on blocking findings and 2 on invalid input or execution failure. On 2, read stderr and discard the output. Help, version and completion commands write text to stdout. The CLI runs non-interactively.
+
+**Lint** defaults to the strict preset, including when a policy file omits the preset. Use `{"preset":"recommended"}` for the library's default behaviour. The policy accepts the overrides below. Lint checks the documentation fields used by the rules and coverage metrics. Validate the full specification separately.
+
+**Compare** takes a protected review file containing the exact baseline SHA-256, a nonblank review reference and an array of exceptions. Start with an empty list. Replace the placeholders below with approved values. Calculate the digest over the original baseline bytes using `shasum -a 256 baseline.json`.
+
+```json
+{
+  "sha256": "<64 lowercase hex digits>",
+  "review": "<approved review reference>",
+  "exceptions": []
+}
+```
+
+Each exception needs a matching change's `code`, exact `pointer` and a nonblank `reason`. Bind the review to the exact candidate bytes using a top-level `candidateSha256`. Only `operation-removed` and `response-required-removed` accept baseline-only exceptions. The report keeps waived changes. Missing, stale or duplicate approvals and mismatched digests fail the command. Protect the review independently of the proposed change.
+
 ## Check your first endpoint
 
 ```ts

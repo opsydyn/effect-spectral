@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Install the `effect-spectral` CLI with the package for strict documentation lint and reviewed snapshot comparisons on Node or Bun. Effect CLI generates subcommand help, version output and shell completions.
+
 - Preserve quality filters across refreshes and add keyboard navigation.
 - Opt into a compatibility dashboard for the live API and named candidate snapshots. Inspect affected operations, comparison pointers and suggested fixes.
 

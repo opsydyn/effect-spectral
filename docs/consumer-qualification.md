@@ -12,7 +12,7 @@ bun moon run root:qualify
 
 Playwright starts two loopback servers, checks both readiness states, compares the served OpenAPI with the audited document and runs the compatibility CLI against the [v1 fixture](../apps/compat-api/baseline/status-v1.json). Removing 503 must yield exactly one `response-removed` at `/paths/~1v1~1ready/get/responses/503` and exit 1. The Record Library also compares its served API with its own fixture.
 
-The [qualification script](../qualification/run.sh) packs the library, checks the archive and installs it with a [frozen lockfile](../qualification/bun.lock) and fresh cache. It executes the shipped examples on Bun and Node. A copy of the app's API and handlers runs on Bun with the installed package. This checks strict lint, Scalar, refresh, isolation, document parity and comparison. The script prints a private temporary directory for inspection. No other checkout is required.
+The [qualification script](../qualification/run.sh) packs the library, checks the archive and installs it with a [frozen lockfile](../qualification/bun.lock) and fresh cache. It executes the shipped examples on Bun and Node. The [CLI probe](../qualification/check-cli.sh) invokes the installed binary for Effect CLI help, package version, Zsh completions, invalid arguments, strict lint and reviewed comparison. It checks exit codes 0, 1 and 2 on each runtime, including rejection of a mismatched baseline. A copy of the app's API and handlers runs on Bun with the installed package. This checks strict lint, Scalar, refresh, isolation, document parity and comparison. The script prints a private temporary directory for inspection. No other checkout is required.
 
 ## Optional local trials
 

@@ -4,6 +4,17 @@ Run documentation checks against an Effect 4 HTTP contract before starting a ser
 
 See the [private release candidate](docs/release.md) for package checks, consumer review and outstanding publication gates.
 
+## Standalone CLI
+
+The [packaged CLI](packages/effect-spectral/README.md#standalone-cli) accepts exported OpenAPI 3.1 JSON without an application runtime or Moon checkout. From an installed consumer, run the following commands.
+
+```sh
+./node_modules/.bin/effect-spectral lint openapi.json > quality.json
+./node_modules/.bin/effect-spectral compare baseline.json openapi.json review.json > comparison.json
+```
+
+Use `effect-spectral lint --help` or `effect-spectral compare --help` in a package script for command details. Generate shell completions with `effect-spectral --completions zsh`. Lint defaults to strict. Pass a [policy file](docs/publication.md) after the snapshot to override it. Comparison uses the same [review and digest rules](docs/compatibility.md) as the demo. Exit 0 accepts, 1 blocks and 2 signals an input or execution failure.
+
 ## Try it
 
 Use the versions in `.prototools` and follow the [verification steps](#verification) below, including the Chromium install. The check builds the ESM entry point and declarations. From a workspace consumer with Effect and the package installed, use the same contract you pass to Scalar or Swagger.

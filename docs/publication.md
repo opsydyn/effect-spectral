@@ -34,6 +34,8 @@ Use `audit` to capture the inspected document and report together, `lint` for th
 
 ## Export from CI
 
+If you already have a generated OpenAPI 3.1 file, use the [standalone CLI](../packages/effect-spectral/README.md#standalone-cli) to inspect it without loading any application code. Run `./node_modules/.bin/effect-spectral lint openapi.json policy.json > quality.json` with a JSON policy. Omit the policy file for strict checks. Use the reference writer below to generate both files from an HttpApi.
+
 The [reference writer](../apps/dev-app/src/cli/main.ts) runs in Bun. To adapt it, import your own API in [the entry point](../apps/dev-app/src/audit.ts). Give each run a fresh trusted directory. Snapshots can include sensitive examples. Keep both files private.
 
 ```sh

@@ -4,7 +4,13 @@ import { Schema } from "effect"
 const parse = Schema.decodeUnknownSync(Schema.fromJsonString(Schema.Unknown))
 function compare(review: string, candidate = "test/fixtures/library-v2.json") {
   const file = reviewFile(test.info().outputPath("review.json"), review)
-  return run("src/cli/compare.ts", "test/fixtures/library-v1.json", candidate, file)
+  return run(
+    "node_modules/.bin/effect-spectral",
+    "compare",
+    "test/fixtures/library-v1.json",
+    candidate,
+    file,
+  )
 }
 const review = (exceptions = "[]") =>
   `{"sha256":"c25d9c742fbc885d9ddb8d392d2d8d0570cf1308ee435efec898390681f2f0b3","review":"fixture-only","exceptions":${exceptions}}`

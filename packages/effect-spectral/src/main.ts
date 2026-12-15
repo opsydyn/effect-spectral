@@ -1,0 +1,170 @@
+import * as NodeChildProcessSpawner from "@effect/platform-node-shared/NodeChildProcessSpawner"
+import * as NodeFileSystem from "@effect/platform-node-shared/NodeFileSystem"
+import * as NodePath from "@effect/platform-node-shared/NodePath"
+import * as NodeStdio from "@effect/platform-node-shared/NodeStdio"
+import * as NodeTerminal from "@effect/platform-node-shared/NodeTerminal"
+import { Console, Data, Effect, FileSystem, Layer, Match, Option, Schema } from "effect"
+import { Argument, CliConfig, CliOutput, Command, GlobalFlag } from "effect/cli"
+import { documentation } from "./coverage.js"
+import { inspectDocumentation } from "./lint.js"
+import { policySchema, resolvePolicy } from "./policy.js"
+import { reviewedComparison } from "./cli.js"
+
+const platform = Layer.provideMerge(
+  NodeChildProcessSpawner.layer,
+  Layer.mergeAll(NodeFileSystem.layer, NodePath.layer, NodeStdio.layer, NodeTerminal.layer),
+)
+// Effect prints implicit help on stdout by default. Only requested output belongs there.
+const present = Match.type<CliOutput.Presenter.Event>().pipe(
+  Match.when({ _tag: "Help", reason: "Implicit" }, () =>
+    Console.error("Run effect-spectral --help for usage."),
+  ),
+  Match.tag("InvalidInvocation", ({ commandPath }) =>
+    Console.error("Invalid arguments. Run " + commandPath.join(" ") + " --help for usage."),
+  ),
+  Match.orElse(CliOutput.defaultPresenter.present),
+)
+const cli = Layer.mergeAll(
+  platform,
+  CliOutput.layerPresenter({ present }),
+  CliConfig.layer({
+    builtIns: [GlobalFlag.Help, GlobalFlag.Version, GlobalFlag.Completions],
+  }),
+)
+const decodeSpec = Schema.decodeUnknownEffect(Schema.fromJsonString(documentation))
+const decodePolicy = Schema.decodeUnknownEffect(Schema.fromJsonString(policySchema), {
+  onExcessProperty: "error",
+})
+const encode = Schema.encodeEffect(Schema.fromJsonString(Schema.Unknown))
+class Blocked extends Data.TaggedClass("Blocked") {}
+class InvalidInput extends Data.TaggedError("InvalidInput")<{
+  readonly message: string
+  readonly cause: unknown
+}> {}
+function* load(path: string) {
+  const fs = yield* FileSystem.FileSystem
+  const bytes = yield* fs.readFile(path)
+  const text = yield* Effect.try(() => new TextDecoder("utf-8", { fatal: true }).decode(bytes))
+  return { bytes, text }
+}
+const read = Effect.fnUntraced(load)
+function* print(report: { readonly passed: boolean }) {
+  const json = yield* encode(report)
+  yield* Effect.filterOrFail(
+    Console.log(json),
+    () => report.passed,
+    () => new Blocked(),
+  )
+}
+const output = Effect.fnUntraced(print)
+function loadPolicy(path: string) {
+  return read(path).pipe(
+    Effect.map((file) => file.text),
+    Effect.flatMap(decodePolicy),
+  )
+}
+function* lintInput({
+  spec,
+  policy,
+}: {
+  readonly spec: string
+  readonly policy: Option.Option<string>
+}) {
+  const document = yield* decodeSpec((yield* read(spec)).text)
+  const options = yield* Option.match(policy, {
+    onNone: () => Effect.succeed({}),
+    onSome: loadPolicy,
+  })
+  return yield* inspectDocumentation(document, resolvePolicy({ preset: "strict", ...options }))
+}
+const lintError = Effect.mapError(
+  (cause) =>
+    new InvalidInput({
+      cause,
+      message: "effect-spectral lint failed. Check the OpenAPI 3.1 JSON and policy file.",
+    }),
+)
+const lint = Effect.fnUntraced(lintInput, lintError, Effect.flatMap(output))
+const lintCommand = Command.make(
+  "lint",
+  {
+    spec: Argument.String("openapi.json").pipe(
+      Argument.withDescription("Local Effect OpenAPI 3.1 snapshot"),
+    ),
+    policy: Argument.String("policy.json").pipe(
+      Argument.withDescription("Policy overrides. Defaults to strict."),
+      Argument.optional,
+    ),
+  },
+  lint,
+).pipe(Command.withDescription("Check documentation and write a JSON quality report."))
+type CompareInput = {
+  readonly baseline: string
+  readonly candidate: string
+  readonly review: string
+}
+function commands(digest: (bytes: Uint8Array) => string) {
+  function* compareInput({ baseline, candidate, review }: CompareInput) {
+    const before = yield* read(baseline)
+    const after = yield* read(candidate)
+    const approval = yield* read(review)
+    return yield* reviewedComparison(before, after, approval.text, digest)
+  }
+  const compareError = Effect.mapError(
+    (cause) =>
+      new InvalidInput({
+        cause,
+        message: "effect-spectral compare failed. Check the snapshots, digests and review file.",
+      }),
+  )
+  const compare = Effect.fnUntraced(compareInput, compareError, Effect.flatMap(output))
+  const compareCommand = Command.make(
+    "compare",
+    {
+      baseline: Argument.String("baseline.json"),
+      candidate: Argument.String("candidate.json"),
+      review: Argument.String("review.json").pipe(
+        Argument.withDescription("Protected digests and reviewed exceptions"),
+      ),
+    },
+    compare,
+  ).pipe(Command.withDescription("Compare snapshots and write a reviewed JSON report."))
+  return Command.make("effect-spectral").pipe(
+    Command.withDescription(
+      "Inspect Effect HTTP APIs. Exit 0 on pass, 1 when blocked and 2 on input or execution failure.",
+    ),
+    Command.withSubcommands([lintCommand, compareCommand]),
+    Command.withExamples([
+      {
+        command: "effect-spectral lint openapi.json",
+        description: "Check strict documentation policy",
+      },
+      {
+        command: "effect-spectral compare baseline.json candidate.json review.json",
+        description: "Check compatibility",
+      },
+    ]),
+  )
+}
+const provideCli = Effect.provide(cli)
+function failed(message: string) {
+  return Console.error(message).pipe(Effect.map(() => 2))
+}
+export async function main(
+  argv: readonly string[],
+  version: string,
+  digest: (bytes: Uint8Array) => string,
+) {
+  const run = Command.runWith(commands(digest), { version })
+  const task = run(argv).pipe(
+    provideCli,
+    Effect.map(() => 0),
+    Effect.catchTags({
+      Blocked: () => Effect.succeed(1),
+      InvalidInput: ({ message }) => failed(message),
+      ShowHelp: () => Effect.succeed(2),
+    }),
+    Effect.catchCause(() => failed("effect-spectral failed. Check the command and runtime.")),
+  )
+  return await Effect.runPromise(task)
+}

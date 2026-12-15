@@ -26,7 +26,7 @@
 
     "@jsep-plugin/ternary": ["@jsep-plugin/ternary@1.2.0", "", { "peerDependencies": { "jsep": "^0.4.0||^1.0.0" } }, "sha512-S8Gtq3MWi6dbM/LMwaOd+JPpTcMezLe8cX2YXIQ7HqCLg4JT3rhEFRU6WqDR1I8Nal5R3sOzXhVB/W53ovz2Yg=="],
 
-    "@opsydyn/effect-spectral": ["@opsydyn/effect-spectral@./opsydyn-effect-spectral-0.1.0-rc.1.tgz", { "dependencies": { "@stoplight/spectral-core": "1.24.1", "@stoplight/spectral-ref-resolver": "1.0.5" }, "peerDependencies": { "effect": "^4.2.1" } }, "sha512-HBlJlkBJmL8F3fKHmx7vMt5w46lxD0vCi09L0EBBGywLyGuBXlkm1WDfVCoyRBCI2STQGOSt0oiWw6WsJU2YwA=="],
+    "@opsydyn/effect-spectral": ["@opsydyn/effect-spectral@./opsydyn-effect-spectral-0.1.0-rc.1.tgz", { "dependencies": { "@effect/platform-node-shared": "4.2.1", "@stoplight/spectral-core": "1.24.1", "@stoplight/spectral-ref-resolver": "1.0.5" }, "peerDependencies": { "effect": "^4.2.1" }, "bin": { "effect-spectral": "./bin/effect-spectral.js" } }, "sha512-DNoup/6/euIJLC8pw62ned7DE6OCqNetFPYc1jbtaJu4edoM0jmZ0uGXQIcZcSZ5z38nh3AgR31fLM9PJcx9RQ=="],
 
     "@scarf/scarf": ["@scarf/scarf@1.4.0", "", {}, "sha512-xxeapPiUXdZAE3che6f3xogoJPeZgig6omHEy1rIY5WVsB3H2BHNnZH+gHG6x91SCWyQCzWGsuL2Hh3ClO5/qQ=="],
 

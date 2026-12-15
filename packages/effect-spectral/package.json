@@ -12,7 +12,11 @@
   ],
   "license": "MIT",
   "author": "Alan P Currie",
+  "bin": {
+    "effect-spectral": "./bin/effect-spectral.js"
+  },
   "files": [
+    "bin",
     "dist",
     "README.md",
     "LICENSE",
@@ -32,6 +36,7 @@
     "prepack": "bun run build"
   },
   "dependencies": {
+    "@effect/platform-node-shared": "4.2.1",
     "@stoplight/spectral-core": "1.24.1",
     "@stoplight/spectral-ref-resolver": "1.0.5"
   },
