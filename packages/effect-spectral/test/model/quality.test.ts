@@ -1,3 +1,5 @@
+import { record } from "./measure.js"
+import type { TestContext } from "vitest"
 import { resolvePolicy } from "../../src/policy.js"
 import { Deferred, Effect, Fiber, Queue, Scope, Exit } from "effect"
 import { it, expect } from "@effect/vitest"
@@ -136,10 +138,12 @@ it("refresh starts a new run after success", async () => {
     fromEvents: [{ type: "refresh" }, { type: "success" }, { type: "refresh" }],
   })
 })
-async function verifySequences() {
+const seed = 808
+async function verifySequences({ task }: TestContext) {
+  const complete = record(task, model.id, seed)
   const { coverage } = await propertyTest(model, {
     sut,
-    seed: 808,
+    seed,
     numRuns: 100,
     maxCommands: 24,
     failures: false,
@@ -150,6 +154,7 @@ async function verifySequences() {
       failure: { generate: fc.constant({}), when: ({ snapshot, event }) => snapshot.can(event) },
     },
   })
+  complete(coverage)
   expect(coverage.exploration.completedRuns).toBe(100)
   expect(coverage.transitionPairs.covered).toHaveLength(32)
   assertTestCoverage(coverage, {

@@ -1,28 +1,13 @@
 import { HttpApiSpectral, type RuntimeEvidence } from "@opsydyn/effect-spectral"
-import { DateTime, Effect, Result } from "effect"
+import { DateTime, Effect, Option, Result, Schema } from "effect"
 import previous from "../../../docs/evidence/p10-conversation.json" with { type: "json" }
 import { api } from "./api.js"
 
 const { model, date: recordedAt } = previous
-const { negativeControl: fault, propertyTest } = model
-const archived = {
-  source: "Archived · Effect Spectral · XState v6",
-  recordedAt,
-}
+const { negativeControl: fault } = model
 const history = [
   {
-    ...archived,
-    name: "WebSocket lifecycle",
-    outcome: "passed",
-    lifecycle: {
-      states: { covered: model.states.length, total: model.states.length },
-      transitions: model.transitions,
-      transitionPairs: propertyTest.transitionPairs,
-    },
-    replay: { command: model.command, seed: propertyTest.seed, runs: propertyTest.completedRuns },
-  },
-  {
-    ...archived,
+    recordedAt,
     name: "Reversed close initiator",
     source: "Archived · Injected fault",
     outcome: "detected",
@@ -36,6 +21,21 @@ const history = [
   },
 ] as const satisfies RuntimeEvidence["checks"]
 
+const decode = Schema.decodeUnknownEffect(Schema.fromJsonString(HttpApiSpectral.RuntimeEvidence), {
+  onExcessProperty: "error",
+})
+const size = Schema.Number.check(Schema.isLessThanOrEqualTo(65536))
+const checkSize = Schema.decodeUnknownEffect(size)
+const location = new URL("../../../reports/runtime.json", import.meta.url)
+function* loadModels() {
+  const file = Bun.file(location)
+  yield* checkSize(file.size)
+  const text = yield* Effect.tryPromise(() => file.slice(0, 65536).text())
+  const report = yield* decode(text)
+  return report.checks
+}
+
+const exists = Effect.tryPromise(() => Bun.file(location).exists())
 function* inspect(handler: (request: Request) => Promise<Response>) {
   const response = yield* Effect.tryPromise(() => handler(new Request("http://localhost/tracks")))
   const check = HttpApiSpectral.verifyResponse(api, {
@@ -60,6 +60,21 @@ function* inspect(handler: (request: Request) => Promise<Response>) {
       trace: { reason: error.reason, events: ["GET /tracks", String(error.status)] },
     }),
   })
-  return { version: 1, checks: [current, ...history] } as const satisfies RuntimeEvidence
+  const checks = yield* Effect.gen(loadModels).pipe(
+    Effect.when(exists),
+    Effect.map(Option.getOrElse(() => [])),
+  )
+  const missing = {
+    name: "Model evidence",
+    source: "Development workspace",
+    recordedAt: base.recordedAt,
+    outcome: "skipped",
+    note: "No model results. Run bun moon run effect-spectral:test-model and refresh.",
+  } as const
+  const generated = (checks.length && checks) || [missing]
+  return {
+    version: 1,
+    checks: [current, ...generated, ...history],
+  } as const satisfies RuntimeEvidence
 }
 export const probe = Effect.fnUntraced(inspect)

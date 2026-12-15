@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Accept optional model provenance on version 1 runtime checks and show freshness at inspection.
+
 - Show optional runtime evidence, lifecycle counts, traces and replay metadata in shared HTML and JSON snapshots.
 - Add verifyWebSocketConversation with directional Effect schemas, ordered message expectations, byte limits and close validation.
 - Add bounded SSE reconnection and cancellation with verifySse, plus captured HTTP/1.1 handshake validation with verifyWebSocketUpgrade.

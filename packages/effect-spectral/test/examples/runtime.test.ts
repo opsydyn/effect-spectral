@@ -40,7 +40,9 @@ async function shared({ onTestFinished }: TestContext) {
   const app = HttpRouter.toWebHandler(layer, { disableLogger: true })
   onTestFinished(app.dispose)
   const [html, json] = await Promise.all([app.handler(new Request(url)), app.handler(request())])
-  expect(await json.json()).toMatchObject({
+  const snapshot = await json.json()
+  expect(snapshot.runtime).toEqual({ state: "ready", evidence })
+  expect(snapshot).toMatchObject({
     state: "ready",
     report: { passed: true },
     runtime: { state: "ready", evidence },
@@ -105,12 +107,14 @@ async function rejected({ onTestFinished }: TestContext) {
     { ...check, trace: { ...check.trace, rawBody: "private/key" } },
     { ...check, replay: {} },
     { ...check, trace: undefined },
+    { ...check, provenance: { ...provenance, revision: "<script>" } },
+    { ...check, provenance: { ...provenance, failed: -1 } },
   ]
   const load = vi.fn(() => ({ version: 1, checks: [values.shift()] }))
   const layer = HttpApiSpectral.layer(api, { runtimeEvidence: Effect.sync(load) })
   const app = HttpRouter.toWebHandler(layer, { disableLogger: true })
   onTestFinished(app.dispose)
-  for (const attempt of [1, 2, 3, 4, 5, 6]) {
+  for (const attempt of [1, 2, 3, 4, 5, 6, 7, 8]) {
     const response = await app.handler(request("POST"))
     const snapshot = await response.json()
     expect(snapshot).toMatchObject({
@@ -203,7 +207,9 @@ async function partial({ onTestFinished }: TestContext) {
   const app = HttpRouter.toWebHandler(layer, { disableLogger: true })
   onTestFinished(app.dispose)
   const page = await (await app.handler(new Request(url))).text()
+  expect(page).not.toContain("Assessed ")
   expect(page).toContain("10:11:12 UTC")
+  expect(page).toMatch(/10:11:12 UTC<\/time><\/small>\s*<\/div>/)
   expect(page).toContain("bun run check")
   const fields = page.split("<h4>Replay</h4>")[1]?.split("</dl>")[0]
   expect(
@@ -227,3 +233,64 @@ function* timeout() {
   expect(yield* Fiber.join(fiber)).toEqual({ runtime: { state: "unavailable", evidence: null } })
 }
 test.effect("bounds a stalled evidence source at five seconds", () => Effect.gen(timeout))
+
+const provenance = {
+  task: "effect-spectral:test-model",
+  revision: "a".repeat(40),
+  workspace: "dirty",
+  moon: "2.6.10",
+  vitest: "5.1.2",
+  xstate: "6.0.0-beta.12",
+  xstateTest: "2.0.0-beta.7",
+  passed: 8,
+  failed: 1,
+  skipped: 0,
+}
+async function freshness({ onTestFinished }: TestContext) {
+  const value = {
+    version: 1,
+    checks: [
+      { ...check, provenance, recordedAt: "2000-01-01T00:00:00Z" },
+      { ...check, provenance, recordedAt: "2999-01-01T00:00:00Z" },
+      check,
+    ],
+  }
+  const layer = HttpApiSpectral.layer(api, { runtimeEvidence: Effect.succeed({ ...value }) })
+  const app = HttpRouter.toWebHandler(layer, { disableLogger: true })
+  onTestFinished(app.dispose)
+  expect(await (await app.handler(request())).json()).toMatchObject({
+    runtime: { state: "ready", freshness: ["stale", "future", "unknown"], evidence: value },
+  })
+  const page = await (await app.handler(new Request(url))).text()
+  for (const token of [
+    "Assessed ",
+    "aaaaaaaaaaaa",
+    "Moon 2.6.10",
+    "Stale",
+    "Future timestamp",
+    "dirty",
+    "Vitest 5.1.2",
+    "8 passed",
+    "1 failed",
+  ])
+    expect(page).toContain(token)
+}
+it("distinguishes age, clock skew and untracked evidence from the test outcome", freshness)
+
+function* boundary() {
+  const start = new Date(0).toISOString()
+  const source = readRuntime(
+    Effect.succeed({ version: 1, checks: [{ ...check, provenance, recordedAt: start }] }),
+  )
+  yield* TestClock.setTime(0)
+  expect(yield* source).toMatchObject({ runtime: { assessedAt: start, freshness: ["fresh"] } })
+  yield* TestClock.adjust(86_399_999)
+  expect(yield* source).toMatchObject({ runtime: { freshness: ["fresh"] } })
+  yield* TestClock.adjust(1)
+  expect(yield* source).toMatchObject({
+    runtime: { assessedAt: "1970-01-02T00:00:00.000Z", freshness: ["stale"] },
+  })
+}
+test.effect("reassesses age at exactly 24 hours without rewriting the recording", () =>
+  Effect.gen(boundary),
+)

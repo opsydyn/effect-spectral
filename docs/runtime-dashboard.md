@@ -6,10 +6,28 @@ Run `bun moon run dev-app:dev` and open [Runtime contracts](http://127.0.0.1:439
 
 [View the 320px layout](screenshots/runtime-mobile.png)
 
+## Generate model evidence
+
+Run `bun moon run effect-spectral:test-model` from the workspace root. The uncached task runs Vitest with a [workspace reporter](../packages/effect-spectral/reporter/main.ts). Both `dev-app:dev` and `dev-app:test-e2e` depend on it. The reporter validates a version 1 report and atomically replaces the ignored `reports/runtime.json` on test completion. No test dependencies ship with the library.
+
+Each model file contributes a Vitest result with passed, failed and skipped counts. The seeded XState v6 property test records the seed before execution and adds completed runs and measured coverage when available. State nodes exclude the machine root. Denominators include uncovered, unreachable and unknown entries. The edge and replay examples contribute to Vitest counts only. Missing or partial runs are skipped. Failure traces contain failed test names in declaration order and omit raw errors and stacks. An interrupted run or unhandled error marks both checks failed. A hard kill before publication can leave an older artifact in place.
+
+The dashboard shows the Moon target, installed tool versions, shortened Git HEAD and working tree state sampled at publication. The full revision is in JSON. A dirty tree cannot be reproduced from HEAD alone. Git metadata can be unknown. **Fresh** means the report was less than 24 hours old at inspection. **Stale** starts at 24 hours. **Future timestamp** signals clock skew. This is an age check only. Compare the revision separately. A refresh reads the artifact again without running tests.
+
+The demo accepts local files up to 64 KiB. Missing or empty results show a skipped model check. Unreadable, malformed or oversized files trigger the shared source failure warning. Static findings remain available. Inspect the generated report before sharing it.
+
+To exercise recovery locally, run these commands individually and inspect the file after each. The first intentionally sets a one-millisecond timeout and should fail. The second filters out tests. The last restores full evidence.
+
+```sh
+bun moon run effect-spectral:test-model -- --testTimeout=1
+bun moon run effect-spectral:test-model -- -t "checks generated lifecycle"
+bun moon run effect-spectral:test-model
+```
+
 ## Read the evidence
 
 - **GET /tracks** calls the Record Library handler in process and verifies the actual response on the first inspection and each re-run. The timestamp belongs to this check.
-- **WebSocket lifecycle** shows the archived Effect Spectral XState v6 run. Choose **Replay** to see the model command, seed and run count. The coverage denominators refer to the verifier model. They do not measure the Record Library.
+- **WebSocket lifecycle** and **Quality cache lifecycle** show the latest generated model report. Choose **Replay** for the command, seed and completed runs. These counts measure the verifier and cache models. The Record Library has its own handler check.
 - **Reversed close initiator** is a deliberately injected fault from the [P10 experiment](evidence/p10-conversation.json). **Trace and replay** shows the failing sequence, the expected and observed states and the reproduction tokens. A detected control demonstrates that the model caught that fault. It is separate from a failing application check.
 
 The links work with Enter and fragment navigation. **Back to runtime contracts** closes the expanded section and preserves the search. Trace fragments use row positions within the current report. Commands and tokens are displayed as text. Review them before replaying anything locally.
@@ -57,7 +75,7 @@ Lifecycle counts are optional. Include states and transitions together and add t
 
 ## Refresh and failure behaviour
 
-The [layer-scoped cache](adr/0002-serve-quality.md) loads static and runtime evidence concurrently once per run. HTML and JSON share that result. Re-run starts a new inspection and reloads the configured source. It does not regenerate the archived model or execute replay commands. Omit `runtimeEvidence` to keep the original JSON and HTML.
+The [layer-scoped cache](adr/0002-serve-quality.md) loads static and runtime evidence concurrently once per run. HTML and JSON share that result. Re-run starts a new inspection and reloads the configured source. Regeneration belongs to Moon. Replay commands are display-only. Omit `runtimeEvidence` to keep the original JSON and HTML.
 
 | JSON field                          | How to interpret it                                                                                                         |
 | ----------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |

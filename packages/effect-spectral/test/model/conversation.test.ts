@@ -1,4 +1,5 @@
-import { expect, it } from "vitest"
+import { record } from "./measure.js"
+import { expect, it, type TestContext } from "vitest"
 import { Effect, Schema } from "effect"
 import { createMachine, types } from "xstate"
 import { createSut, testPaths, assertTestCoverage, propertyTest } from "@xstate/test"
@@ -94,10 +95,12 @@ it("replays a server-initiated closure and late message", async () => {
     ],
   })
 })
-async function sequences() {
+const seed = 6455
+async function sequences({ task }: TestContext) {
+  const complete = record(task, model.id, seed)
   const { coverage } = await propertyTest(model, {
     sut,
-    seed: 6455,
+    seed,
     numRuns: 2000,
     maxCommands: 16,
     failures: false,
@@ -109,6 +112,7 @@ async function sequences() {
       shutdown: fc.constant({}),
     },
   })
+  complete(coverage)
   expect(coverage.exploration.completedRuns).toBe(2000)
   expect(coverage.transitionPairs.covered).toHaveLength(35)
   assertTestCoverage(coverage, {

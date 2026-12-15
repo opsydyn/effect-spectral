@@ -1,0 +1,333 @@
+{
+  "phase": "P11.1 generated model evidence",
+  "scope": "Local working tree on 2026-12-15",
+  "checks": {
+    "commands": ["bun install --frozen-lockfile", "MOON_CONCURRENCY=2 bun run check"],
+    "tasksPassed": 13,
+    "seconds": 16.778,
+    "passed": {
+      "examples": 145,
+      "properties": 9,
+      "model": 9,
+      "devAppE2E": 36,
+      "compatApiE2E": 5
+    }
+  },
+  "producer": {
+    "command": "bun moon run effect-spectral:test-model",
+    "path": "reports/runtime.json",
+    "generated": {
+      "version": 1,
+      "checks": [
+        {
+          "provenance": {
+            "task": "effect-spectral:test-model",
+            "revision": "172647a78e76a3ddc471525ef9cf9abdb2360a7a",
+            "workspace": "dirty",
+            "moon": "2.6.10",
+            "vitest": "5.1.2",
+            "xstate": "6.0.0-beta.12",
+            "xstateTest": "2.0.0-beta.7",
+            "passed": 3,
+            "failed": 0,
+            "skipped": 0
+          },
+          "name": "WebSocket lifecycle",
+          "source": "Moon · Vitest · XState",
+          "recordedAt": "2026-12-15T22:15:31.858Z",
+          "lifecycle": {
+            "states": {
+              "covered": 6,
+              "total": 6
+            },
+            "transitions": {
+              "covered": 25,
+              "total": 25
+            },
+            "transitionPairs": {
+              "covered": 35,
+              "total": 35
+            }
+          },
+          "replay": {
+            "command": "bun moon run effect-spectral:test-model",
+            "seed": 6455,
+            "runs": 2000
+          },
+          "outcome": "passed"
+        },
+        {
+          "provenance": {
+            "task": "effect-spectral:test-model",
+            "revision": "172647a78e76a3ddc471525ef9cf9abdb2360a7a",
+            "workspace": "dirty",
+            "moon": "2.6.10",
+            "vitest": "5.1.2",
+            "xstate": "6.0.0-beta.12",
+            "xstateTest": "2.0.0-beta.7",
+            "passed": 6,
+            "failed": 0,
+            "skipped": 0
+          },
+          "name": "Quality cache lifecycle",
+          "source": "Moon · Vitest · XState",
+          "recordedAt": "2026-12-15T22:15:31.858Z",
+          "lifecycle": {
+            "states": {
+              "covered": 4,
+              "total": 4
+            },
+            "transitions": {
+              "covered": 10,
+              "total": 10
+            },
+            "transitionPairs": {
+              "covered": 32,
+              "total": 32
+            }
+          },
+          "replay": {
+            "command": "bun moon run effect-spectral:test-model",
+            "seed": 808,
+            "runs": 100
+          },
+          "outcome": "passed"
+        }
+      ]
+    }
+  },
+  "controls": [
+    {
+      "command": "bun moon run effect-spectral:test-model -- --testTimeout=1",
+      "expectedExit": 1,
+      "observed": {
+        "version": 1,
+        "checks": [
+          {
+            "provenance": {
+              "task": "effect-spectral:test-model",
+              "revision": "172647a78e76a3ddc471525ef9cf9abdb2360a7a",
+              "workspace": "dirty",
+              "moon": "2.6.10",
+              "vitest": "5.1.2",
+              "xstate": "6.0.0-beta.12",
+              "xstateTest": "2.0.0-beta.7",
+              "passed": 0,
+              "failed": 3,
+              "skipped": 0
+            },
+            "name": "WebSocket lifecycle",
+            "source": "Moon · Vitest · XState",
+            "recordedAt": "2026-12-15T22:10:47.243Z",
+            "lifecycle": {
+              "states": {
+                "covered": 6,
+                "total": 6
+              },
+              "transitions": {
+                "covered": 25,
+                "total": 25
+              },
+              "transitionPairs": {
+                "covered": 35,
+                "total": 35
+              }
+            },
+            "replay": {
+              "command": "bun moon run effect-spectral:test-model",
+              "seed": 6455,
+              "runs": 2000
+            },
+            "outcome": "failed",
+            "trace": {
+              "reason": "Model run failed or interrupted",
+              "events": [
+                "checks each of five commands in every live or closed state",
+                "replays a server-initiated closure and late message",
+                "checks generated lifecycle command sequences"
+              ]
+            }
+          },
+          {
+            "provenance": {
+              "task": "effect-spectral:test-model",
+              "revision": "172647a78e76a3ddc471525ef9cf9abdb2360a7a",
+              "workspace": "dirty",
+              "moon": "2.6.10",
+              "vitest": "5.1.2",
+              "xstate": "6.0.0-beta.12",
+              "xstateTest": "2.0.0-beta.7",
+              "passed": 0,
+              "failed": 6,
+              "skipped": 0
+            },
+            "name": "Quality cache lifecycle",
+            "source": "Moon · Vitest · XState",
+            "recordedAt": "2026-12-15T22:10:47.243Z",
+            "replay": {
+              "command": "bun moon run effect-spectral:test-model",
+              "seed": 808
+            },
+            "outcome": "failed",
+            "trace": {
+              "reason": "Model run failed or interrupted",
+              "events": [
+                "interrupting one reader preserves the run for concurrent refresh",
+                "layer closure interrupts the shared work",
+                "exercises every enabled cache event from every reachable state",
+                "replays concurrent refresh, failure and retry",
+                "refresh starts a new run after success",
+                "matches the cache across seeded command sequences"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "command": "bun moon run effect-spectral:test-model -- -t \"checks generated lifecycle\"",
+      "observed": {
+        "version": 1,
+        "checks": [
+          {
+            "provenance": {
+              "task": "effect-spectral:test-model",
+              "revision": "172647a78e76a3ddc471525ef9cf9abdb2360a7a",
+              "workspace": "dirty",
+              "moon": "2.6.10",
+              "vitest": "5.1.2",
+              "xstate": "6.0.0-beta.12",
+              "xstateTest": "2.0.0-beta.7",
+              "passed": 1,
+              "failed": 0,
+              "skipped": 2
+            },
+            "name": "WebSocket lifecycle",
+            "source": "Moon · Vitest · XState",
+            "recordedAt": "2026-12-15T22:10:48.584Z",
+            "lifecycle": {
+              "states": {
+                "covered": 6,
+                "total": 6
+              },
+              "transitions": {
+                "covered": 25,
+                "total": 25
+              },
+              "transitionPairs": {
+                "covered": 35,
+                "total": 35
+              }
+            },
+            "replay": {
+              "command": "bun moon run effect-spectral:test-model",
+              "seed": 6455,
+              "runs": 2000
+            },
+            "outcome": "skipped",
+            "note": "Incomplete model run"
+          },
+          {
+            "provenance": {
+              "task": "effect-spectral:test-model",
+              "revision": "172647a78e76a3ddc471525ef9cf9abdb2360a7a",
+              "workspace": "dirty",
+              "moon": "2.6.10",
+              "vitest": "5.1.2",
+              "xstate": "6.0.0-beta.12",
+              "xstateTest": "2.0.0-beta.7",
+              "passed": 0,
+              "failed": 0,
+              "skipped": 6
+            },
+            "name": "Quality cache lifecycle",
+            "source": "Moon · Vitest · XState",
+            "recordedAt": "2026-12-15T22:10:48.584Z",
+            "outcome": "skipped",
+            "note": "Incomplete model run"
+          }
+        ]
+      }
+    }
+  ],
+  "recovery": "Full model run replaced both incomplete results. The ordinary 5 second timeout also fired under concurrent mutation load. Replayed with reduced Moon concurrency and unchanged assertions.",
+  "freshness": {
+    "boundaryMs": 86400000,
+    "tested": [
+      "zero",
+      "one millisecond below boundary",
+      "at boundary",
+      "future",
+      "missing provenance",
+      "malformed revision",
+      "negative failure count"
+    ]
+  },
+  "installed": {
+    "command": "bun moon run root:qualify-parity",
+    "seconds": 30.938,
+    "archiveSha256": "360036d4fea6b0493c2d595c30ba8ee720860d8d5cd1e68b7e85941d4e41d2ea",
+    "readmeHtmlAndJson": ["Bun", "Node"],
+    "pinnedElysiaFixtureReplay": true,
+    "regression": "The installed example rejected extra snapshot fields without provenance. Kept the existing exact equality check and added an example regression."
+  },
+  "mutation": {
+    "tool": "Mutant Café 0.2.0",
+    "directory": "packages/effect-spectral",
+    "command": "bun run mutant-cafe --file src/runtime.ts --file src/runtime-dashboard.ts --warm --jobs 2 --output <temp>/verified",
+    "initial": {
+      "selected": 61,
+      "run": 61,
+      "skipped": 0,
+      "caught": 33,
+      "missed": 4,
+      "timeouts": 0,
+      "unviable": 0,
+      "untested": 0,
+      "unreliable": 24,
+      "notMutated": 26,
+      "survivors": [
+        "src/runtime-dashboard.ts:77:19: replace origin.onNone -> string with \"xyzzy\" [0cdec2ebc1c7b579a379a5b6]",
+        "src/runtime-dashboard.ts:103:61: replace checksWithOrigin -> boolean | undefined with false [000aa3a60b4910ce51cfcb18]",
+        "src/runtime-dashboard.ts:103:61: replace checksWithOrigin -> boolean | undefined with undefined [d1a7f9e5ef3e70c0b2ee24ff]",
+        "src/runtime-dashboard.ts:103:61: replace checksWithOrigin -> boolean | undefined with true [f621ed9563a1f8a7b5952ffb]"
+      ]
+    },
+    "replay": {
+      "selected": 61,
+      "run": 61,
+      "skipped": 0,
+      "caught": 37,
+      "missed": 0,
+      "timeouts": 0,
+      "unviable": 0,
+      "untested": 0,
+      "unreliable": 24,
+      "notMutated": 26,
+      "survivors": []
+    },
+    "diagnosis": "Initial run had degraded process cleanup. Four panel survivors led to assertions on absent provenance and assessment time. Reporter text matched the omitted-test heuristic, so reader results stayed unreliable until the direct CLI label was clarified. Rechecked both files after the compatibility fix.",
+    "final": {
+      "selected": 58,
+      "run": 58,
+      "skipped": 0,
+      "caught": 58,
+      "missed": 0,
+      "timeouts": 0,
+      "unviable": 0,
+      "untested": 0,
+      "unreliable": 0,
+      "notMutated": 26,
+      "survivors": [],
+      "seconds": 130.99,
+      "cleanup": "Mutant Café warned of degraded cleanup. A subsequent process check found none of the 524 reported ledger PIDs still present."
+    }
+  },
+  "limits": [
+    "Only the two registered model modules contribute generated checks.",
+    "Age is evaluated at inspection and does not verify revision equivalence.",
+    "Model failure events identify failed tests. The injected reversed-close trace remains archived.",
+    "Focused mutation scope excludes reporter and application I/O.",
+    "Hosted CI and publication not verified."
+  ]
+}

@@ -2,11 +2,13 @@ id: dev-app
 dependsOn: ["effect-spectral"]
 tags: ["docs-demo"]
 tasks:
+  test-e2e:
+    deps: ["effect-spectral:test-model"]
   dev:
     command: "bun src/server.ts"
     env:
       NODE_ENV: development
-    deps: ["^:build"]
+    deps: ["^:build", "effect-spectral:test-model"]
     options:
       cache: false
       persistent: true

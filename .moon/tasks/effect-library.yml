@@ -25,6 +25,6 @@ tasks:
       cache: false
 
   test-model:
-    command: "bun run vitest run test/model"
+    command: "bun run vitest run test/model --reporter=default --reporter=./reporter/main.ts"
     options:
       cache: false

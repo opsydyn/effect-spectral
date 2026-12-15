@@ -1,4 +1,4 @@
-import { DateTime, Effect, Option, Schema } from "effect"
+import { Match, DateTime, Effect, Option, Schema } from "effect"
 
 const label = Schema.String.check(Schema.isPattern(/\S/), Schema.isMaxLength(256))
 const count = Schema.Int.check(
@@ -35,7 +35,20 @@ const recordedAt = Schema.String.check(
   Schema.isPattern(/^\d{4}-\d{2}-\d{2}(?:T\d{2}:\d{2}:\d{2}(?:\.\d{3})?Z)?$/),
   Schema.makeFilter(validDate),
 )
+const provenance = Schema.Struct({
+  task: label,
+  revision: Schema.String.check(Schema.isPattern(/^(?:[a-f0-9]{40}|[a-f0-9]{64}|unknown)$/)),
+  workspace: Schema.Literals(["clean", "dirty", "unknown"]),
+  moon: label,
+  vitest: label,
+  xstate: label,
+  xstateTest: label,
+  passed: count,
+  failed: count,
+  skipped: count,
+})
 const common = {
+  provenance: Schema.optionalKey(provenance),
   name: label,
   source: label,
   recordedAt,
@@ -56,7 +69,24 @@ export const runtimeSchema = Schema.Struct({
 })
 export type RuntimeEvidence = typeof runtimeSchema.Type
 export type EvidenceSource = ReturnType<typeof Effect.fromResult<unknown, unknown>>
+function age(item: RuntimeEvidence["checks"][number], now: number) {
+  const elapsed = item.provenance && now - Date.parse(item.recordedAt)
+  return Match.value(elapsed).pipe(
+    Match.when(undefined, () => "unknown" as const),
+    Match.when(
+      (ms) => ms < 0,
+      () => "future" as const,
+    ),
+    Match.when(
+      (ms) => ms >= 86_400_000,
+      () => "stale" as const,
+    ),
+    Match.orElse(() => "fresh" as const),
+  )
+}
 export type RuntimeSnapshot = {
+  readonly freshness?: ReadonlyArray<ReturnType<typeof age>>
+  readonly assessedAt?: string
   readonly state: "ready" | "invalid" | "unavailable"
   readonly evidence: RuntimeEvidence | null
 }
@@ -65,17 +95,27 @@ export function readRuntime(source: EvidenceSource | undefined, previous?: Runti
   const evidence = previous?.evidence ?? null
   const unavailable = () => ({ runtime: { state: "unavailable" as const, evidence } })
   const invalid = () => ({ runtime: { state: "invalid" as const, evidence } })
-  function inspect(input: unknown) {
-    return Option.match(decode(input), {
-      onNone: invalid,
-      onSome: (current) => ({ runtime: { state: "ready" as const, evidence: current } }),
-    })
+  function inspect(input: unknown, now: DateTime.Utc) {
+    function ready(current: RuntimeEvidence) {
+      const assessment = current.checks.some((item) => item.provenance) && {
+        assessedAt: DateTime.formatIso(now),
+        freshness: current.checks.map((item) => age(item, DateTime.toEpochMillis(now))),
+      }
+      return { runtime: { state: "ready" as const, evidence: current, ...assessment } }
+    }
+    return Option.match(decode(input), { onNone: invalid, onSome: ready })
   }
+  function* assess(input: unknown) {
+    const now = yield* DateTime.now
+    return inspect(input, now)
+  }
+  const evaluate = Effect.fnUntraced(assess)
+  const failed = Effect.succeed(unavailable())
   function load(run: EvidenceSource) {
     return run.pipe(
       Effect.timeout(5000),
-      Effect.map(inspect),
-      Effect.catchCause(() => Effect.succeed(unavailable())),
+      Effect.flatMap(evaluate),
+      Effect.catchCause(() => failed),
     )
   }
   return Option.match(Option.fromUndefinedOr(source), {

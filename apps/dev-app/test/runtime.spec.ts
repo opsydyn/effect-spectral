@@ -6,24 +6,52 @@ async function evidence({ page, request }: PlaywrightTestArgs) {
   await expect(panel.getByRole("article").filter({ hasText: "GET /tracks" })).toContainText(
     "Passed",
   )
-  await expect(panel.getByRole("progressbar", { name: "States" })).toHaveAttribute("value", "6")
+  const socket = panel.getByRole("article").filter({ hasText: "WebSocket lifecycle" })
+  await expect(socket).toContainText("Fresh")
+  await expect(socket).toContainText("effect-spectral:test-model")
+  await expect(socket).toContainText("XState 6.")
+  await expect(socket.getByRole("progressbar", { name: "States" })).toHaveAttribute("value", "6")
   await expect(
-    panel.getByRole("progressbar", { name: "Transitions", exact: true }),
+    socket.getByRole("progressbar", { name: "Transitions", exact: true }),
   ).toHaveAttribute("max", "25")
-  await expect(panel.getByRole("progressbar", { name: "Transition pairs" })).toHaveAttribute(
+  await expect(socket.getByRole("progressbar", { name: "Transition pairs" })).toHaveAttribute(
     "value",
     "35",
   )
-  await panel.getByRole("link", { name: "Replay", exact: true }).press("Enter")
-  await expect(panel.getByText("bun moon run effect-spectral:test-model")).toBeVisible()
+  await socket.getByRole("link", { name: "Replay", exact: true }).press("Enter")
+  await expect(socket.getByText("bun moon run effect-spectral:test-model")).toBeVisible()
   const snapshot = await (await request.get("/docs/quality.json")).json()
   expect(snapshot.runtime).toMatchObject({
     state: "ready",
+    freshness: ["unknown", "fresh", "fresh", "unknown"],
+    assessedAt: expect.any(String),
     evidence: {
       version: 1,
       checks: [
         { name: "GET /tracks", outcome: "passed" },
-        { name: "WebSocket lifecycle", outcome: "passed", replay: { seed: 6455, runs: 2000 } },
+        {
+          name: "WebSocket lifecycle",
+          outcome: "passed",
+          replay: { seed: 6455, runs: 2000 },
+          provenance: {
+            passed: 3,
+            failed: 0,
+            skipped: 0,
+            task: "effect-spectral:test-model",
+            revision: expect.stringMatching(/^(?:[a-f0-9]{40}|unknown)$/),
+          },
+        },
+        {
+          name: "Quality cache lifecycle",
+          outcome: "passed",
+          replay: { seed: 808, runs: 100 },
+          lifecycle: {
+            states: { covered: 4, total: 4 },
+            transitions: { covered: 10, total: 10 },
+            transitionPairs: { covered: 32, total: 32 },
+          },
+          provenance: { passed: 6, failed: 0, skipped: 0 },
+        },
         {
           name: "Reversed close initiator",
           outcome: "detected",
@@ -34,7 +62,10 @@ async function evidence({ page, request }: PlaywrightTestArgs) {
   })
   expect(snapshot.report.findings).toHaveLength(5)
 }
-test("shows handler evidence and archived coverage alongside filtered Spectral findings", evidence)
+test(
+  "shows handler evidence and generated model coverage alongside filtered Spectral findings",
+  evidence,
+)
 
 async function replay({ page }: PlaywrightTestArgs) {
   await page.setViewportSize({ width: 320, height: 760 })

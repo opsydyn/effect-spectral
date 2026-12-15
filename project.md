@@ -10,7 +10,7 @@ The initial assessment used Effect 4.2.1 and the [Elysia reference](https://gith
 
 ## Product contract
 
-- Serve [runtime evidence](docs/runtime-dashboard.md) only when explicitly configured. Keep its availability, outcomes and recording times separate from the documentation result. Share one evidence load per layer run and label stale data.
+- Serve [runtime evidence](docs/runtime-dashboard.md) only when explicitly configured. Keep its availability, outcomes and recording times separate from the documentation result. Share one evidence load per layer run and label stale data. Generate model evidence in the workspace with Moon, Vitest and XState v6. Keep test tooling and artifact I/O outside the published library.
 
 - Generate OpenAPI from the same `HttpApi` value and options as the documentation. Compare against the served JSON in an integration test before promising parity. Raw routers without a contract need a separate document input.
 - Separate inspection from enforcement. Lint returns findings even when policy fails. Check fails at or above the selected severity. Distinguish generation, ruleset and execution failures from a valid report with findings.

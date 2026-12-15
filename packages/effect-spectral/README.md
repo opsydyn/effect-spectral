@@ -199,6 +199,8 @@ const evidenceRoutes = HttpApiSpectral.layer(api, {
 
 The first read and each explicit refresh load the source once per shared run. Use a lazy Effect for fresh probes. Omitting the option preserves the original dashboard and JSON shape. `HttpApiSpectral.RuntimeEvidence` exposes the version 1 schema. Each check can include `lifecycle` counts for states, transitions and transition pairs, and a `replay` with a seed or command. Failed checks and detected injected faults require a `trace` with a reason and ordered event labels.
 
+Model checks may include `provenance` with the task, full Git revision or `unknown`, workspace state (`clean`, `dirty` or `unknown`), versions (`moon`, `vitest`, `xstate`, `xstateTest`) and test counts (`passed`, `failed`, `skipped`). On successful inspection with at least one such check, `runtime.assessedAt` records UTC and `runtime.freshness` follows check order. A check with provenance is fresh for 24 hours from recording, stale thereafter or future-dated if ahead of the clock. Other checks have unknown freshness. Refresh to reassess. Age alone cannot confirm revision identity.
+
 Read `runtime.state` and `runtime.evidence` separately from `report.passed` in the quality JSON. Invalid or unavailable sources retain the last valid evidence with a warning. Only supply safe display text. Commands appear as text and never execute in the dashboard.
 
 ## Compare versions

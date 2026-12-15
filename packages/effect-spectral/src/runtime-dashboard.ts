@@ -71,11 +71,23 @@ function timestamp(value: string) {
     Match.orElse(() => clock.format(stamp) + " UTC"),
   )
 }
-function row(item: Check, index: number) {
+const ages = { fresh: "Fresh", stale: "Stale", future: "Future timestamp", unknown: "Age unknown" }
+function origin(item: Check, index: number, runtime: RuntimeSnapshot) {
+  return Option.match(Option.fromUndefinedOr(item.provenance), {
+    onNone: () => "",
+    onSome: (p) => {
+      const status = runtime.freshness?.[index] ?? "unknown"
+      return `<p><strong>${ages[status]}</strong> · ${escape(p.task)} · <code title="${escape(p.revision)}">${escape(p.revision.slice(0, 12))}</code> (${p.workspace})</p>
+      <small>Moon ${escape(p.moon)} · Vitest ${escape(p.vitest)} · XState ${escape(p.xstate)} · @xstate/test ${escape(p.xstateTest)}</small>
+      <p>${p.passed} passed · ${p.failed} failed · ${p.skipped} skipped</p>`
+    },
+  })
+}
+function row(item: Check, index: number, runtime: RuntimeSnapshot) {
   const note = "note" in item && item.note
   return `<article><div class="runtime-name"><h3>${escape(item.name)}</h3>
  <small>${escape(item.source)} · <time datetime="${escape(item.recordedAt)}">${timestamp(item.recordedAt)}</time></small>
- ${(note && `<p>${escape(note)}</p>`) || ""}</div>
+ ${origin(item, index, runtime)}${(note && `<p>${escape(note)}</p>`) || ""}</div>
  <span class="outcome" data-result="${item.outcome}">${labels[item.outcome]}</span>
  ${(item.lifecycle && coverage(item.lifecycle)) || ""}${detail(item, index)}</article>`
 }
@@ -90,6 +102,7 @@ function warningFor(runtime: RuntimeSnapshot) {
 }
 function content(runtime: RuntimeSnapshot) {
   const warning = warningFor(runtime)
+  const assessed = runtime.assessedAt && " · Assessed " + timestamp(runtime.assessedAt)
   const checks = runtime.evidence?.checks ?? []
   const empty =
     (runtime.evidence &&
@@ -97,7 +110,7 @@ function content(runtime: RuntimeSnapshot) {
       '<p class="runtime-empty">No runtime checks recorded.</p>') ||
     ""
   return `<section class="runtime overview" aria-labelledby="runtime"><div class="runtime-head"><h2 tabindex="-1" id="runtime">Runtime contracts</h2>
- <small>Separate from documentation policy</small></div>${warning}${empty}${checks.map(row).join("")}</section>`
+ <small>Separate from documentation policy${assessed || ""}</small></div>${warning}${empty}${checks.map((item, index) => row(item, index, runtime)).join("")}</section>`
 }
 export const runtimePanel = (runtime: RuntimeSnapshot | undefined) =>
   Option.match(Option.fromUndefinedOr(runtime), { onNone: () => "", onSome: content })
