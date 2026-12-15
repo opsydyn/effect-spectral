@@ -19,14 +19,26 @@ const read = HttpApiEndpoint.get("read", "/stock", {
   query: { page: Schema.Number },
   success: [json, text],
 })
-const group = HttpApiGroup.make("store").add(read)
+const counted = HttpApiEndpoint.get("counted", "/counted", {
+  success: HttpApiSchema.WithHeaders(json, { "x-count": Schema.FiniteFromString }),
+})
+const group = HttpApiGroup.make("store").add(read, counted)
 const api = HttpApi.make("Stock").add(group).middleware(HttpApiMiddleware.ProblemDetails)
 const representation = Match.type<string | undefined>().pipe(
   Match.when("text/plain", () => "available" as const),
   Match.orElse(() => ({ available: true })),
 )
 const handlers = HttpApiBuilder.group(api, "store", (group) =>
-  group.handle("read", ({ request }) => Effect.succeed(representation(request.headers.accept))),
+  group
+    .handle("counted", () =>
+      Effect.succeed(
+        HttpApiSchema.withHeaders({
+          body: { available: true },
+          headers: { "x-count": 1 },
+        }),
+      ),
+    )
+    .handle("read", ({ request }) => Effect.succeed(representation(request.headers.accept))),
 )
 const middleware = HttpApiMiddleware.layerProblemDetails()
 const routes = HttpApiBuilder.layer(api, { openapiPath: "/openapi.json" }).pipe(
@@ -35,8 +47,23 @@ const routes = HttpApiBuilder.layer(api, { openapiPath: "/openapi.json" }).pipe(
   Layer.provide(BunHttpServer.layerHttpServices),
 )
 const app = HttpRouter.toWebHandler(routes, { disableLogger: true })
-const target = { group: "store", endpoint: "read" } as const
+const target = { group: "store", endpoint: "read", checkOpenApi: true } as const
+async function verifyHeaders() {
+  const response = await app.handler(new Request("http://localhost/counted"))
+  assert.equal(response.headers.get("X-Count"), "1")
+  const options = { ...target, endpoint: "counted", response, expectedStatus: 200 } as const
+  await Effect.runPromise(HttpApiSpectral.verifyResponse(api, options))
+  const limited = HttpApiSpectral.verifyResponse(api, { ...options, maxBodyBytes: 1 })
+  const limitedFailure = Effect.flip(limited)
+  assert.equal((await Effect.runPromise(limitedFailure)).reason, "body-too-large")
+  const hidden = api.annotate(OpenApi.Override, { paths: {} })
+  const check = HttpApiSpectral.verifyResponse(hidden, options)
+  const checkFailure = Effect.flip(check)
+  assert.equal((await Effect.runPromise(checkFailure)).reason, "openapi-operation")
+  assert.deepEqual(await response.json(), { available: true })
+}
 async function verify() {
+  await verifyHeaders()
   const served = await app.handler(new Request("http://localhost/openapi.json"))
   const document = OpenApi.fromApi(api)
   assert.deepEqual(await served.json(), document)

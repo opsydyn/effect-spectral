@@ -1,0 +1,77 @@
+{
+  "phase": "P10 response contract extensions",
+  "baseCommit": "1c90bdf",
+  "date": "2026-12-15",
+  "scope": "Local working tree on Bun 1.4.4 with Effect 4.2.1",
+  "checks": {
+    "commands": ["bun install --frozen-lockfile", "bun run check"],
+    "tasksPassed": 13,
+    "seconds": 32.002,
+    "passed": {
+      "examples": 105,
+      "properties": 9,
+      "model": 6,
+      "devAppE2E": 34,
+      "compatApiE2E": 5
+    }
+  },
+  "examples": {
+    "file": "packages/effect-spectral/test/examples/response-contract.test.ts",
+    "cases": 11,
+    "headers": [
+      "required, optional and unrelated fields",
+      "case-insensitive matching",
+      "numeric conversion for empty error responses",
+      "distinct success and conflict headers"
+    ],
+    "bytes": [
+      "1 MiB boundary and explicit increase",
+      "zero for empty response",
+      "invalid budgets",
+      "split UTF-8 and inaccurate Content-Length",
+      "overflow before EOF",
+      "original body remains available"
+    ],
+    "openApi": [
+      "opt-in only",
+      "operation, status, media type, headers and schema drift",
+      "changed referenced component",
+      "editorial response description"
+    ]
+  },
+  "installed": {
+    "command": "bun moon run root:qualify-parity",
+    "passed": true,
+    "seconds": 50.781,
+    "archiveSha256": "fcdba6c20996a65c3a0a8daa46fe48fae8788b3fca686ca0873b531769923614",
+    "readmeAndCli": ["Bun", "Node"],
+    "bunHandler": "Checked generated OpenAPI against JSON, text, middleware 400 and a counted response. Rejected an undersized budget and missing operation. Re-read the original JSON.",
+    "pinnedElysiaFixtureReplay": true
+  },
+  "mutation": {
+    "tool": "Mutant Café 0.2.0",
+    "directory": "packages/effect-spectral",
+    "command": "bun run mutant-cafe --file src/response.ts --file src/response-headers.ts --file src/response-body.ts --file src/response-openapi.ts --warm --jobs 2 --output <temporary>/mutants",
+    "scope": "Run started with nine contract examples before the final default-limit and status-specific examples were added.",
+    "selected": 80,
+    "caught": 79,
+    "survivors": [
+      "src/response-body.ts:37:19: replace read.use.onNone -> Effect.Effect<string, never, never> with Effect.succeed(\"\") [0b2ab683f81121f222432c17]"
+    ],
+    "notMutated": 76,
+    "timeouts": 0,
+    "unviable": 0,
+    "untested": 0,
+    "unreliable": 0,
+    "run": 80,
+    "seconds": 197.22,
+    "exitCode": 2,
+    "survivorReview": "Equivalent for the absent-body branch. String() and the empty string literal both produce the same primitive in Effect.succeed. Retained in the denominator."
+  },
+  "gaps": [
+    "No stream or upgrade contract verification",
+    "Byte budget excludes transport buffering and elapsed time",
+    "Structural comparison of generated OpenAPI for the observed status only",
+    "No hosted CI or human release approval"
+  ]
+}

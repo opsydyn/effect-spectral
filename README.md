@@ -8,7 +8,7 @@ Use a [trusted operation rule](packages/effect-spectral/README.md#trusted-operat
 
 ## Verify a handler response
 
-Use [HttpApiSpectral.verifyResponse](docs/runtime-verification.md) inside tests to check a buffered response against an Effect endpoint. Pass an expected status and media type to distinguish allowed declarations from the outcome your scenario requires. The original response remains readable for business assertions.
+Use [HttpApiSpectral.verifyResponse](docs/runtime-verification.md) inside tests to check a buffered response against an Effect endpoint. Declared headers are checked and reads default to 1 MiB. Enable `checkOpenApi` to catch response drift introduced by documentation overrides. Pass an expected status and media type to distinguish allowed declarations from the outcome your scenario requires. The original response remains readable for business assertions.
 
 ## Standalone CLI
 

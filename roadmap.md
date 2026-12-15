@@ -93,8 +93,9 @@ The reference implementation lives in `apps/dev-app`. Mount Scalar, the generate
 - [x] Add [typed verification for buffered responses](docs/runtime-verification.md) with endpoint selection, declared successes and failures, encoded JSON and text, empty responses and explicit scenario expectations.
 - [x] Exercise status, content type and body drift alongside the independent P9 assertions. Verify a middleware-generated 400 and a handler with two representations.
 - [x] Replay generated problem statuses, scoped mutation testing and installed cross-framework qualification. [Local evidence](docs/evidence/p10-response.json).
+- [x] Verify declared headers, bound cloned reads and detect generated OpenAPI response drift after overrides. [Extension evidence](docs/evidence/p10-contract.json).
 
-Further work to assess includes bounded reads, response headers and comparing OpenAPI-only overrides with the reflected contract. Streaming and upgraded connections need separate verification semantics.
+Further work to assess includes HEAD semantics. Streaming and upgraded connections need separate verification semantics.
 
 ## Assurance work alongside each milestone
 

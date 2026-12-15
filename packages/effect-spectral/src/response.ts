@@ -1,8 +1,18 @@
+import { openApiDrift, type PublicationIssue } from "./response-openapi.js"
+import { readBody } from "./response-body.js"
+import { acceptsHeaders } from "./response-headers.js"
 import { Data, Effect, Exit, Match, Option, Schema } from "effect"
 import { ProblemDetails } from "effect/http"
-import { HttpApi, type HttpApiEndpoint, type HttpApiGroup, HttpApiSchema } from "effect/http-api"
+import {
+  HttpApi,
+  type HttpApiEndpoint,
+  type HttpApiGroup,
+  HttpApiSchema,
+  OpenApi,
+} from "effect/http-api"
 
 type Reason =
+  | PublicationIssue
   | "unknown-endpoint"
   | "undocumented-status"
   | "unexpected-status"
@@ -10,7 +20,10 @@ type Reason =
   | "unexpected-media-type"
   | "unsupported-encoding"
   | "body-unavailable"
+  | "invalid-body-limit"
+  | "body-too-large"
   | "invalid-json"
+  | "invalid-headers"
   | "invalid-body"
   | "problem-status"
   | "unexpected-body"
@@ -28,10 +41,13 @@ export class ResponseContractError extends Data.TaggedError("ResponseContractErr
 
 type Input = {
   readonly response: Response
+  readonly checkOpenApi?: boolean
+  readonly maxBodyBytes?: number
   readonly expectedStatus?: number
   readonly expectedMediaType?: string
 }
 type Route = {
+  readonly endpoint: HttpApiEndpoint.Top
   readonly method: string
   readonly path: string
   readonly schemas: ReadonlyArray<Schema.Top>
@@ -50,7 +66,7 @@ function reflect<Id extends string, Groups extends HttpApiGroup.Constraint>(
         ...(successes.get(observed.status) ?? []),
         ...(errors.get(observed.status) ?? []),
       ]
-      matches.push({ method: endpoint.method, path: endpoint.path, schemas })
+      matches.push({ endpoint, method: endpoint.method, path: endpoint.path, schemas })
     },
   })
   return matches[0]
@@ -62,10 +78,14 @@ function variant(schema: Schema.Top) {
     Match.when(HttpApiSchema.isWithHeaders, (wrapped) => wrapped.schema),
     Match.orElse(() => parts?.body ?? schema),
   )
+  const headers = Match.value(schema).pipe(
+    Match.when(HttpApiSchema.isWithHeaders, (wrapped) => wrapped.headers),
+    Match.orElse(() => parts && Schema.toCodecStringTree(parts.headers)),
+  )
   const encoding = HttpApiSchema.getResponseEncodingSchema(schema)
   const empty = HttpApiSchema.isNoContent(body.ast)
   const contentType = media(encoding.contentType)
-  return { body, empty, contentType, encoding: encoding._tag }
+  return { body, headers, empty, contentType, encoding: encoding._tag }
 }
 type Variant = ReturnType<typeof variant>
 const parse = Schema.decodeUnknownEffect(Schema.fromJsonString(Schema.Unknown))
@@ -89,15 +109,17 @@ function select(variants: ReadonlyArray<Variant>, observed: Observation) {
   return variants.filter(matches)
 }
 const supportedEncoding = Schema.is(Schema.Literals(["Json", "Text"]))
-function* checkBody(response: Response, observed: Observation, matching: ReadonlyArray<Variant>) {
+function* checkBody(
+  response: Response,
+  observed: Observation,
+  matching: ReadonlyArray<Variant>,
+  limit: number,
+) {
   const error = (reason: Reason) => new ResponseContractError({ ...observed, reason })
   const kind = matching[0]?.encoding
   const empty = matching.some((entry) => entry.empty)
   const supported = empty || supportedEncoding(kind)
-  const read = Effect.tryPromise({
-    try: () => response.clone().text(),
-    catch: () => error("body-unavailable"),
-  })
+  const read = readBody(response, limit).pipe(Effect.mapError(error))
   const raw = yield* Match.value(supported).pipe(
     Match.when(Boolean, () => read),
     Match.orElse(() => Effect.fail(error("unsupported-encoding"))),
@@ -155,6 +177,13 @@ export const verifyResponse = <
     const mediaType = media(response.headers.get("content-type"))
     const observed = { group, endpoint, status, mediaType }
     const error = (reason: Reason) => new ResponseContractError({ ...observed, reason })
+    const limit = input.maxBodyBytes ?? 1_048_576
+    yield* Effect.void.pipe(
+      Effect.filterOrFail(
+        () => Number.isSafeInteger(limit) && limit >= 0,
+        () => error("invalid-body-limit"),
+      ),
+    )
     const contract = yield* Effect.try({
       try: () => reflect(api, observed),
       catch: () => error("contract-error"),
@@ -188,7 +217,23 @@ export const verifyResponse = <
         () => error("unexpected-media-type"),
       ),
     )
-    yield* verifyBody(response, observed, matching)
+    const accepted = yield* Effect.try({
+      try: () => matching.filter((entry) => acceptsHeaders(entry.headers, response.headers)),
+      catch: () => error("contract-error"),
+    }).pipe(
+      Effect.filterOrFail(
+        (entries) => entries.length > 0,
+        () => error("invalid-headers"),
+      ),
+    )
+    const drift = yield* Effect.try({
+      try: () => input.checkOpenApi && openApiDrift(route.endpoint, OpenApi.fromApi(api), status),
+      catch: () => error("contract-error"),
+    })
+    yield* Match.value(drift).pipe(
+      Match.when(Match.string, (issue) => Effect.fail(error(issue))),
+      Match.orElse(() => verifyBody(response, observed, accepted, limit)),
+    )
     return { ...observed, method: route.method, path: route.path } as const
   }
   return Effect.gen(verify)

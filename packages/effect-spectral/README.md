@@ -90,13 +90,15 @@ const observed = await Effect.runPromise(
     endpoint: "list",
     response: new Response(null, { status: 204 }),
     expectedStatus: 204,
+    maxBodyBytes: 0,
+    checkOpenApi: true,
   }),
 )
 ```
 
 The group and endpoint are Effect identifiers. For a negotiated response, set `expectedMediaType` to the representation your test expects, such as `"application/json"`. Omitting the expectations accepts any declared status and matching buffered representation. The verifier reads a clone, checks the encoded body against the Effect schemas and returns metadata only. Handle `ResponseContractError` in the Effect error channel. Its `reason` separates an undeclared status or media type from a valid declaration that failed your test expectation.
 
-Use small, finite JSON, text or empty responses. JSON checks reject excess fields unless the schema allows them. A present problem status must match HTTP. This helper does not interpret Accept preferences, OpenAPI overrides, header schemas, streams or upgrades. It makes no requests and adds no middleware.
+Use small, finite JSON, text or empty responses. JSON checks reject excess fields unless the schema allows them. A present problem status must match HTTP. Declared response headers are decoded case-insensitively. The default read budget is 1 MiB. Set `maxBodyBytes` to a non-negative safe integer to change it. Oversized bodies fail with `body-too-large`. Set `checkOpenApi: true` to compare the generated operation, observed status, media types, header shapes and schemas with an override-free endpoint. Compare the served document separately. Accept preferences, streaming endpoints and upgrades are outside this check. It makes no requests and adds no middleware.
 
 ## Trusted operation rules
 
