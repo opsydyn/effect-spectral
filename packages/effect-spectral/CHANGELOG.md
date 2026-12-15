@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Add verifyWebSocketConversation with directional Effect schemas, ordered message expectations, byte limits and close validation.
 - Add bounded SSE reconnection and cancellation with verifySse, plus captured HTTP/1.1 handshake validation with verifyWebSocketUpgrade.
 - Verify HEAD, including explicit GET fallback, and support bounded full or sampled verification of NDJSON, SSE and byte streams.
 - Check declared response headers, cap cloned reads at 1 MiB by default and offer opt-in OpenAPI drift checks for the observed status.

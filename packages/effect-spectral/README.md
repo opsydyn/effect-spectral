@@ -44,7 +44,7 @@ Each exception needs a matching change's `code`, exact `pointer` and a nonblank 
 
 ```ts
 import { HttpApiSpectral } from "@opsydyn/effect-spectral"
-import { Effect } from "effect"
+import { Effect, Schema } from "effect"
 import { HttpApi, HttpApiEndpoint, HttpApiGroup, OpenApi } from "effect/http-api"
 
 const list = HttpApiEndpoint.get("list", "/tracks")
@@ -105,6 +105,30 @@ HEAD responses must have zero body bytes. For a HEAD request handled by a GET en
 For `StreamNdjson`, `StreamSse` and `StreamUint8Array`, verification reads through EOF by default. For a live response, set `streamSampleSize` to a positive safe integer and apply a test timeout. The result's `stream` field reports `mode`, `coverage` (`"complete"` or `"sample"`) and `count` in records, dispatched events or bytes. An early EOF fails a requested sample. The same byte budget applies to streams. The caller owns the original response and should consume or cancel it after the test. For reconnection, use `HttpApiSpectral.verifySse(api, options)`. Supply `group`, `endpoint`, a positive `streamSampleSize`, a non-negative `maxReconnects` and a `connect({ attempt, headers, signal })` callback returning a fresh response promise. Forward the headers and signal to fetch. The journey owns its responses, resumes from the last validated ID and returns `{ attempts, count }`. Interrupt the Effect or set a timeout to cancel. It retries connection failures, unreadable bodies, early EOF and Effect retry signals. HTTP errors, invalid events and explicit stream failures stop the journey. The default delay is one second. A server retry directive updates it. Delays are capped at 60 seconds. The byte limit applies per response.
 
 Use `HttpApiSpectral.verifyWebSocketUpgrade({ method, requestHeaders, status, responseHeaders, expectedProtocol })` for a captured HTTP/1.1 handshake. Pass two Web Headers objects. The optional protocol pins the selected subprotocol. The helper checks the version, nonce, status 101, connection and upgrade tokens, accept digest and protocol negotiation. It rejects negotiated extensions. It opens no sockets. Effect 4.2.1 excludes WebSocket from its generic Upgrade schema.
+
+## Verify a WebSocket conversation
+
+Pass a capture of complete messages in order. Each schema receives the original text or Uint8Array sent by its side. Use `Schema.fromJsonString` for JSON over text.
+
+```ts
+const conversation = await Effect.runPromise(
+  HttpApiSpectral.verifyWebSocketConversation({
+    client: Schema.fromJsonString(Schema.Struct({ subscribe: Schema.String })),
+    server: Schema.fromJsonString(Schema.Struct({ price: Schema.Int })),
+    expectedMessages: [{ from: "client" }, { from: "server" }],
+    expectedClose: { client: 1000, server: 1000 },
+    events: [
+      { type: "open" },
+      { type: "message", from: "client", data: '{"subscribe":"book"}' },
+      { type: "message", from: "server", data: '{"price":10}' },
+      { type: "close", from: "client", code: 1000, reason: "done" },
+      { type: "close", from: "server", code: 1000 },
+    ],
+  }),
+)
+```
+
+Omit `expectedMessages` for arbitrary message order or add a `schema` to a step for additional checks. The default `maxMessageBytes` is 1 MiB per message. A complete capture includes an open and one close from each side. Use `allowPartial: true` to inspect a prefix. No messages are accepted once closing starts. Omit a close code for an empty close and use `null` to expect that absence. Handle `WebSocketConversationError` by its zero-based `index` and `reason`. The result reports state, counts and close codes without payloads.
 
 ## Trusted operation rules
 

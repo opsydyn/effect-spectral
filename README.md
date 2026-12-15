@@ -10,7 +10,7 @@ Use a [trusted operation rule](packages/effect-spectral/README.md#trusted-operat
 
 Use [HttpApiSpectral.verifyResponse](docs/runtime-verification.md) inside tests to check buffered responses, HEAD, NDJSON, server-sent events and byte streams against an Effect endpoint. For live feeds use `streamSampleSize` and a test timeout. Declared headers are checked and reads default to 1 MiB. Enable `checkOpenApi` to catch response drift introduced by documentation overrides. Pass an expected status and media type to distinguish allowed declarations from the outcome your scenario requires. The original response remains readable for business assertions.
 
-Use [transport verification](docs/transport-verification.md) to exercise an SSE reconnect journey or check both sides of a captured HTTP/1.1 WebSocket upgrade.
+Use [transport verification](docs/transport-verification.md) to exercise an SSE reconnect journey, check an HTTP/1.1 WebSocket upgrade or verify a WebSocket conversation against client and server schemas.
 
 ## Standalone CLI
 

@@ -1,0 +1,107 @@
+{
+  "phase": "P10 WebSocket conversation contracts",
+  "date": "2026-12-15",
+  "baseCommit": "50d182d",
+  "scope": "Local working tree",
+  "toolchain": {
+    "effect": "4.2.1",
+    "bun": "1.4.4",
+    "node": "24.15.0",
+    "xstate": "6.0.0-beta.12",
+    "@xstate/test": "2.0.0-beta.7",
+    "fast-check": "4.11.0"
+  },
+  "checks": {
+    "commands": ["bun install --frozen-lockfile", "bun run check"],
+    "tasksPassed": 13,
+    "seconds": 15.847,
+    "passed": {
+      "examples": 135,
+      "properties": 9,
+      "model": 9,
+      "devAppE2E": 34,
+      "compatApiE2E": 5
+    }
+  },
+  "examples": {
+    "file": "packages/effect-spectral/test/examples/conversation.test.ts",
+    "cases": 7,
+    "scope": [
+      "directional codecs and ordered per-step schemas",
+      "binary and text byte budgets",
+      "missing and extra messages",
+      "close code ranges, sender restrictions and expectations",
+      "reason length and ill-formed text",
+      "incomplete and illegal lifecycle events"
+    ]
+  },
+  "model": {
+    "file": "packages/effect-spectral/test/model/conversation.test.ts",
+    "command": "bun moon run effect-spectral:test-model",
+    "pathGenerator": "edges",
+    "states": ["connecting", "open", "clientClosing", "serverClosing", "closed", "rejected"],
+    "transitions": {
+      "covered": 25,
+      "total": 25
+    },
+    "strictReplay": ["open", "send", "receive", "shutdown", "leave", "send"],
+    "propertyTest": {
+      "seed": 6455,
+      "completedRuns": 2000,
+      "maxCommands": 16,
+      "transitionPairs": {
+        "covered": 35,
+        "total": 35
+      },
+      "bounded": true
+    },
+    "negativeControl": {
+      "fault": "Temporary driver recorded leave from the server instead of the client.",
+      "failures": 3,
+      "events": ["open", "leave"],
+      "model": "clientClosing",
+      "observed": "serverClosing",
+      "seed": 6455,
+      "path": "22",
+      "replayPath": "BF:B"
+    }
+  },
+  "installed": {
+    "command": "bun moon run root:qualify-parity",
+    "seconds": 21.071,
+    "archiveSha256": "b2790c4e10b583229bfce88124b8761463c98d40b53f918418a95b0428136f91",
+    "readmeAndCli": ["Bun", "Node"],
+    "probe": "qualification/cli/transport.test.ts.in",
+    "bunLoopback": {
+      "messages": {
+        "client": 1,
+        "server": 1
+      },
+      "requestedClose": 1000,
+      "receivedClose": 1000,
+      "wasClean": true
+    },
+    "pinnedElysiaFixtureReplay": true
+  },
+  "mutation": {
+    "tool": "Mutant Café 0.2.0",
+    "directory": "packages/effect-spectral",
+    "command": "bun run mutant-cafe --file src/conversation.ts --warm --jobs 2 --output <temp>/mutants",
+    "seconds": 37.13,
+    "selected": 18,
+    "run": 18,
+    "caught": 18,
+    "notMutated": 19,
+    "survivors": [],
+    "timeouts": 0,
+    "unviable": 0,
+    "untested": 0,
+    "unreliable": 0
+  },
+  "gaps": [
+    "Complete application messages and close observations only. No direct inspection of frames or TCP shutdown.",
+    "Strict policy rejects messages after either close.",
+    "Generated coverage is bounded to the defined model.",
+    "Live loopback on Bun only. No hosted CI or human release approval."
+  ]
+}

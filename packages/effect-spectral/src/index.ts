@@ -1,3 +1,5 @@
+import { verifyWebSocketConversation } from "./conversation.js"
+export { WebSocketConversationError, type WebSocketEvent } from "./conversation.js"
 import { verifyWebSocketUpgrade } from "./websocket.js"
 export { WebSocketUpgradeError } from "./websocket.js"
 import { verifySse } from "./recovery.js"
@@ -93,6 +95,7 @@ export const HttpApiSpectral = {
   verifyResponse,
   verifySse,
   verifyWebSocketUpgrade,
+  verifyWebSocketConversation,
   compare,
   audit,
   lint,

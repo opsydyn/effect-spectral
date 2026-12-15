@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import { createConnection } from "node:net"
-import { HttpApiSpectral } from "@opsydyn/effect-spectral"
+import { HttpApiSpectral, type WebSocketEvent } from "@opsydyn/effect-spectral"
 import { Effect, Match, Schema } from "effect"
 import { Base64 } from "effect/encoding"
 import { HttpApi, HttpApiEndpoint, HttpApiGroup, HttpApiSchema } from "effect/http-api"
@@ -30,11 +30,17 @@ function serve(request: Request, host: Bun.Server<undefined>) {
     Match.orElse(() => switched(host.upgrade(request))),
   )
 }
+const transcript: Array<WebSocketEvent> = []
 const server = Bun.serve({
   hostname: "127.0.0.1",
   port: 0,
   fetch: serve,
-  websocket: { message() {} },
+  websocket: {
+    message(socket, data) {
+      transcript.push({ type: "message", from: "client", data })
+      socket.send('{"price":10}')
+    },
+  },
 })
 async function resume() {
   const journey = HttpApiSpectral.verifySse(api, {
@@ -89,9 +95,50 @@ async function upgrade() {
   const check = HttpApiSpectral.verifyWebSocketUpgrade({ method: "GET", requestHeaders, ...pair })
   assert.deepEqual(await Effect.runPromise(check), { status: 101, protocol: null })
 }
+async function exchange() {
+  const url = new URL("/ws", server.url)
+  url.protocol = "ws:"
+  const client = new WebSocket(url)
+  const end = Promise.withResolvers<CloseEvent>()
+  const cancel = AbortSignal.timeout(5000)
+  const timeout = () => end.reject(new Error("WebSocket timeout"))
+  cancel.addEventListener("abort", timeout)
+  client.onopen = () => {
+    transcript.push({ type: "open" })
+    client.send('{"subscribe":"book"}')
+  }
+  client.onmessage = (event) => {
+    transcript.push({ type: "message", from: "server", data: event.data })
+    client.close(1000, "done")
+    transcript.push({ type: "close", from: "client", code: 1000, reason: "done" })
+  }
+  client.onerror = () => end.reject(new Error("socket failure"))
+  client.onclose = (event) => end.resolve(event)
+  const closed = await end.promise.finally(() => {
+    cancel.removeEventListener("abort", timeout)
+    client.close()
+  })
+  assert.ok(closed.wasClean)
+  transcript.push({ type: "close", from: "server", code: closed.code, reason: closed.reason })
+}
+async function conversation() {
+  await exchange()
+  const check = HttpApiSpectral.verifyWebSocketConversation({
+    client: Schema.fromJsonString(Schema.Struct({ subscribe: Schema.Literal("book") })),
+    server: Schema.fromJsonString(Schema.Struct({ price: Schema.Int })),
+    events: transcript,
+    expectedMessages: [{ from: "client" }, { from: "server" }],
+    expectedClose: { client: 1000, server: 1000 },
+  })
+  const report = await Effect.runPromise(check)
+  assert.equal(report.state, "closed")
+  assert.deepEqual(report.messages, { client: 1, server: 1 })
+  console.log("Verified live WebSocket subscription, reply and clean close", report.closeCodes)
+}
 async function run() {
   await resume()
   await upgrade()
+  await conversation()
   console.log("Verified loopback SSE resume and Bun WebSocket handshake")
 }
 const stop = { force: true }
