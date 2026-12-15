@@ -88,6 +88,14 @@ The reference implementation lives in `apps/dev-app`. Mount Scalar, the generate
 - [x] P9.4 · [Separate adoption, malformed declarations and uninspected checks](docs/problem-details.md#review-the-dashboard). Link findings to standard sections and keep incomplete reviews visible when policy passes. [Local evidence](docs/evidence/p9-dashboard.json).
 - [x] P9.5 · [Share behavioural fixtures and probe real handlers](docs/p9-parity.md). Repeat mutation and consumer qualification before release review. [Local evidence](docs/evidence/p9-parity.json). Human release approval remains open.
 
+## P10 · Runtime contract verification
+
+- [x] Add [typed verification for buffered responses](docs/runtime-verification.md) with endpoint selection, declared successes and failures, encoded JSON and text, empty responses and explicit scenario expectations.
+- [x] Exercise status, content type and body drift alongside the independent P9 assertions. Verify a middleware-generated 400 and a handler with two representations.
+- [x] Replay generated problem statuses, scoped mutation testing and installed cross-framework qualification. [Local evidence](docs/evidence/p10-response.json).
+
+Further work to assess includes bounded reads, response headers and comparing OpenAPI-only overrides with the reflected contract. Streaming and upgraded connections need separate verification semantics.
+
 ## Assurance work alongside each milestone
 
 Use inherited Moon tasks scoped to participating projects. This table is the target schedule. Only tasks present in Moon configuration are executable. Leave caching off until lockfiles, toolchains, configs, seeds and all source inputs are hashed. Never cache fresh exploration.

@@ -21,6 +21,16 @@ async function checkRoutes() {
   assert.deepEqual(await (await get("/v1/ready")).json(), { ready: true })
   const failure = await production.handler(new Request("http://localhost/v1/ready"))
   assert.equal(failure.status, 503)
+  const verified = await Effect.runPromise(
+    HttpApiSpectral.verifyResponse(api, {
+      group: "status",
+      endpoint: "ready",
+      response: failure,
+      expectedStatus: 503,
+      expectedMediaType: "application/json",
+    }),
+  )
+  assert.equal(verified.path, "/v1/ready")
   assert.deepEqual(await failure.json(), { ready: false, reason: "Service unavailable" })
   assert.equal((await get("/docs")).status, 200)
   const { report, document } = await Effect.runPromise(

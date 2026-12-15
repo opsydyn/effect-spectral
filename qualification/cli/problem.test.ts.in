@@ -51,12 +51,32 @@ async function verifyProblem() {
     title: { type: "string", enum: ["Not Found"] },
     status: { type: "number", enum: [404] },
   })
-  await probe(app.handler)
+  async function verified(request: Request) {
+    const response = await app.handler(request)
+    const result = await Effect.runPromise(
+      HttpApiSpectral.verifyResponse(api, {
+        group: "books",
+        endpoint: "find",
+        response,
+        expectedStatus: 404,
+        expectedMediaType: ProblemDetails.contentType,
+      }),
+    )
+    assert.equal(result.status, 404)
+    return response
+  }
+  await probe(verified)
   console.log("Native Effect Problem Details matched the served contract and 404 response")
 }
 await verifyProblem().finally(app.dispose)
 
-async function drift(status: number, contentType: string, bodyStatus: number, expected: RegExp) {
+async function drift(
+  status: number,
+  contentType: string,
+  bodyStatus: number,
+  expected: RegExp,
+  reason: string,
+) {
   const response = () =>
     HttpServerResponse.jsonUnsafe(
       { type: "about:blank", title: "Not Found", status: bodyStatus },
@@ -74,10 +94,20 @@ async function drift(status: number, contentType: string, bodyStatus: number, ex
     const served = await control.handler(new Request("http://localhost/openapi.json"))
     assert.deepEqual(await served.json(), OpenApi.fromApi(api))
     await assert.rejects(probe(control.handler), expected)
+    const actual = await control.handler(new Request("http://localhost/books"))
+    const verification = HttpApiSpectral.verifyResponse(api, {
+      group: "books",
+      endpoint: "find",
+      response: actual,
+    })
+    const failure = Effect.flip(verification)
+    const error = await Effect.runPromise(failure)
+    assert.equal(error._tag, "ResponseContractError")
+    assert.equal(error.reason, reason)
   }
   await verify().finally(control.dispose)
 }
-await drift(500, ProblemDetails.contentType, 404, /HTTP status drift/)
-await drift(404, "application/json", 404, /Media type drift/)
-await drift(404, ProblemDetails.contentType, 500, /Problem body drift/)
+await drift(500, ProblemDetails.contentType, 404, /HTTP status drift/, "undocumented-status")
+await drift(404, "application/json", 404, /Media type drift/, "undocumented-media-type")
+await drift(404, ProblemDetails.contentType, 500, /Problem body drift/, "problem-status")
 console.log("Detected status, content type and body drift with unchanged OpenAPI")

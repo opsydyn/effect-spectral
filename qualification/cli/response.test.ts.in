@@ -1,0 +1,79 @@
+import assert from "node:assert/strict"
+import { BunHttpServer } from "@effect/platform-bun"
+import { HttpApiSpectral } from "@opsydyn/effect-spectral"
+import { Effect, Layer, Match, Schema } from "effect"
+import { HttpRouter } from "effect/http"
+import {
+  HttpApi,
+  HttpApiBuilder,
+  HttpApiEndpoint,
+  HttpApiGroup,
+  HttpApiMiddleware,
+  HttpApiSchema,
+  OpenApi,
+} from "effect/http-api"
+
+const text = Schema.Literal("available").pipe(HttpApiSchema.asText())
+const json = Schema.Struct({ available: Schema.Boolean })
+const read = HttpApiEndpoint.get("read", "/stock", {
+  query: { page: Schema.Number },
+  success: [json, text],
+})
+const group = HttpApiGroup.make("store").add(read)
+const api = HttpApi.make("Stock").add(group).middleware(HttpApiMiddleware.ProblemDetails)
+const representation = Match.type<string | undefined>().pipe(
+  Match.when("text/plain", () => "available" as const),
+  Match.orElse(() => ({ available: true })),
+)
+const handlers = HttpApiBuilder.group(api, "store", (group) =>
+  group.handle("read", ({ request }) => Effect.succeed(representation(request.headers.accept))),
+)
+const middleware = HttpApiMiddleware.layerProblemDetails()
+const routes = HttpApiBuilder.layer(api, { openapiPath: "/openapi.json" }).pipe(
+  Layer.provide(handlers),
+  Layer.provide(middleware),
+  Layer.provide(BunHttpServer.layerHttpServices),
+)
+const app = HttpRouter.toWebHandler(routes, { disableLogger: true })
+const target = { group: "store", endpoint: "read" } as const
+async function verify() {
+  const served = await app.handler(new Request("http://localhost/openapi.json"))
+  const document = OpenApi.fromApi(api)
+  assert.deepEqual(await served.json(), document)
+  const responses = document.paths["/stock"]?.get?.responses
+  for (const accept of ["application/json", "text/plain"]) {
+    const response = await app.handler(
+      new Request("http://localhost/stock?page=1", { headers: { accept } }),
+    )
+    assert.ok(responses?.["200"]?.content?.[accept])
+    const observed = await Effect.runPromise(
+      HttpApiSpectral.verifyResponse(api, {
+        ...target,
+        response,
+        expectedStatus: 200,
+        expectedMediaType: accept,
+      }),
+    )
+    assert.equal(observed.mediaType, accept)
+    assert.ok(!response.bodyUsed)
+  }
+  const response = await app.handler(new Request("http://localhost/stock?page=invalid"))
+  assert.ok(responses?.["400"]?.content?.["application/problem+json"])
+  const problem = await Effect.runPromise(
+    HttpApiSpectral.verifyResponse(api, {
+      ...target,
+      response,
+      expectedStatus: 400,
+      expectedMediaType: "application/problem+json",
+    }),
+  )
+  assert.equal(problem.status, 400)
+  assert.deepEqual(await response.json(), {
+    type: "about:blank",
+    title: "Bad Request",
+    status: 400,
+    detail: "Request validation failed",
+  })
+  console.log("Verified JSON, text and a middleware-generated 400 against the installed candidate")
+}
+await verify().finally(app.dispose)

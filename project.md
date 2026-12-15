@@ -16,6 +16,7 @@ The initial assessment used Effect 4.2.1 and the [Elysia reference](https://gith
 - Start with missing summaries and descriptions. Later add group and schema guidance, security and error documentation where evidence exists. Avoid duplicating guarantees already provided by Effect.
 - Keep policy configurable. Recommended should suit local development. Strict publication checks should make their additional requirements explicit. Support custom rulesets only with a documented trust boundary.
 - Offer opt-in routes for `/docs/quality` and `/docs/quality.json` alongside `/docs` and `/openapi.json`. Keep diagnostics private by default. Avoid linting on ordinary requests. Show the last successful run separately from refresh failures.
+- Provide [opt-in response verification](docs/runtime-verification.md) for tests. Check a caller-supplied buffered response against the selected Effect endpoint. Preserve the original body for independent assertions. Keep the served OpenAPI comparison separate.
 
 ## Engineering standard
 

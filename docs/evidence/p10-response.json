@@ -1,0 +1,62 @@
+{
+  "phase": "P10",
+  "date": "2026-12-15",
+  "baseCommit": "e9dfca9",
+  "scope": "Local working tree, buffered response verification",
+  "toolchain": { "effect": "4.2.1", "bun": "1.4.4", "node": "24.15.0" },
+  "checks": {
+    "commands": ["bun install --frozen-lockfile", "bun run check"],
+    "tasksPassed": 13,
+    "seconds": 25.686,
+    "passed": { "examples": 94, "properties": 9, "model": 6, "devAppE2E": 34, "compatApiE2E": 5 }
+  },
+  "property": {
+    "file": "packages/effect-spectral/test/properties/response.test.ts",
+    "seed": 10503,
+    "runs": 64,
+    "invariant": "A numeric Problem Details status passes exactly when equal to HTTP 503. The original body remains readable."
+  },
+  "installed": {
+    "command": "bun moon run root:qualify-parity",
+    "passed": true,
+    "seconds": 18.845,
+    "archiveSha256": "2b9bce48c1560481691555bd4c15a10dd4e81b1edf6c7471f851a2bfecbb1929",
+    "readme204": ["Bun", "Node"],
+    "bunHandlers": [
+      "503 readiness JSON",
+      "404 native Problem Details across six Accept cases",
+      "200 JSON",
+      "200 text",
+      "400 query decoding failure from HttpApiMiddleware.ProblemDetails"
+    ],
+    "unchangedOpenApiFaults": {
+      "HTTP 500": "undocumented-status",
+      "application/json": "undocumented-media-type",
+      "body status 500": "problem-status"
+    },
+    "pinnedElysiaFixtureReplay": true,
+    "manualTypeScriptProbe": "Installed declarations accepted store.find and rejected users.find and unknown.list with TS2322 for a two-group API exposing store.find and users.list."
+  },
+  "mutation": {
+    "tool": "Mutant Café 0.2.0",
+    "directory": "packages/effect-spectral",
+    "command": "bun run mutant-cafe --file src/response.ts --warm --jobs 2 --output <temporary>/mutants",
+    "seconds": 40.31,
+    "selected": 25,
+    "run": 25,
+    "caught": 25,
+    "survivors": [],
+    "notMutated": 39,
+    "timeouts": 0,
+    "unviable": 0,
+    "untested": 0,
+    "unreliable": 0
+  },
+  "gaps": [
+    "No body size limit",
+    "No stream or upgrade support",
+    "No response header schema or OpenAPI override verification",
+    "Negotiation expectations supplied by caller",
+    "No hosted CI or human release approval"
+  ]
+}

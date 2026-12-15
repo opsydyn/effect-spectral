@@ -1,3 +1,5 @@
+import { verifyResponse } from "./response.js"
+export { ResponseContractError } from "./response.js"
 import { Rules, rulesLayer } from "./custom.js"
 export type { OperationRule } from "./custom.js"
 export { CustomRuleError } from "./custom.js"
@@ -84,6 +86,7 @@ const layer = <Id extends string, Groups extends HttpApiGroup.Constraint>(
 export const HttpApiSpectral = {
   Policy: policySchema,
   rulesLayer,
+  verifyResponse,
   compare,
   audit,
   lint,

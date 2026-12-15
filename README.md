@@ -6,6 +6,10 @@ See the [private release candidate](docs/release.md) for package checks, consume
 
 Use a [trusted operation rule](packages/effect-spectral/README.md#trusted-operation-rules) to add team conventions to the library or dashboard. Supply the rules through one Effect Layer. The standalone CLI keeps its closed JSON policy.
 
+## Verify a handler response
+
+Use [HttpApiSpectral.verifyResponse](docs/runtime-verification.md) inside tests to check a buffered response against an Effect endpoint. Pass an expected status and media type to distinguish allowed declarations from the outcome your scenario requires. The original response remains readable for business assertions.
+
 ## Standalone CLI
 
 The [packaged CLI](packages/effect-spectral/README.md#standalone-cli) accepts exported OpenAPI 3.1 JSON without an application runtime or Moon checkout. From an installed consumer, run the following commands.

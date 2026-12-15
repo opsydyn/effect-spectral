@@ -35,6 +35,8 @@ assert.equal(publication.findings.length, 1)
 assert.equal(publication.findings[0]?.code, "effect-group-description")
 assert.equal(publication.passed, true)
 assert.ok(qualityRoutes)
+assert.equal(observed.status,204)
+assert.equal(observed.mediaType,null)
 assert.ok(localRoutes)
 assert.equal(local.passed, false)
 assert.deepEqual(local.findings.map(f => [f.code, f.pointer]), [["library.version", "/paths/~1tracks/get"]])
@@ -52,6 +54,7 @@ if [[ ${1:-} == --package-only ]]; then
 fi
 
 cp "$root/qualification/cli/wire.ts.in" cli/wire.ts
+cp "$root/qualification/cli/response.test.ts.in" cli/response.test.ts
 cp "$root/qualification/cli/problem.test.ts.in" cli/problem.test.ts
 cp "$root/qualification/cli/status.test.ts.in" cli/status.test.ts
 cp "$root/apps/compat-api/src/api.ts" http.ts
@@ -79,6 +82,7 @@ typecheck=(--module preserve --moduleResolution bundler --target es2024 --strict
 bun run tsc "${typecheck[@]}" cli/*.ts
 bun run status
 bun cli/problem.test.ts
+bun cli/response.test.ts
 case ${1:-} in
   --parity)
     bash "$root/qualification/parity/run.sh" "${ELYSIA_ROOT:-$root/../elysia-spectral}" "$work/reference"

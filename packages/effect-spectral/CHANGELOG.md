@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add HttpApiSpectral.verifyResponse for buffered Effect responses, including declared middleware errors, scenario expectations and typed ResponseContractError failures.
+
 - Separate RFC 9457 adoption, malformed declarations and inspection gaps in the dashboard and JSON report. Link advice to the relevant RFC section.
 
 - Support trusted consumer operation rules through HttpApiSpectral.rulesLayer with collision checks and a per-rule deadline.

@@ -79,6 +79,25 @@ const qualityRoutes = HttpApiSpectral.layer(api, policy)
 
 Overrides accept `error`, `warn`, `info`, `hint` or `off`. Set `failOn` to a severity or `never`. Inspection returns findings even when the threshold fails. Enforcement with `check` fails with a `ThresholdError` carrying the report. Handle `GenerationError`, `RulesetError` and `ExecutionError` separately. Coverage measures whether text is present and cannot establish that the text is accurate.
 
+## Verify a response in a test
+
+Pass a fresh Web Response to `verifyResponse`. The library example above uses the default 204 success schema. Substitute the result of a handler or fetch in your test.
+
+```ts
+const observed = await Effect.runPromise(
+  HttpApiSpectral.verifyResponse(api, {
+    group: "tracks",
+    endpoint: "list",
+    response: new Response(null, { status: 204 }),
+    expectedStatus: 204,
+  }),
+)
+```
+
+The group and endpoint are Effect identifiers. For a negotiated response, set `expectedMediaType` to the representation your test expects, such as `"application/json"`. Omitting the expectations accepts any declared status and matching buffered representation. The verifier reads a clone, checks the encoded body against the Effect schemas and returns metadata only. Handle `ResponseContractError` in the Effect error channel. Its `reason` separates an undeclared status or media type from a valid declaration that failed your test expectation.
+
+Use small, finite JSON, text or empty responses. JSON checks reject excess fields unless the schema allows them. A present problem status must match HTTP. This helper does not interpret Accept preferences, OpenAPI overrides, header schemas, streams or upgrades. It makes no requests and adds no middleware.
+
 ## Trusted operation rules
 
 Supply one Layer containing all consumer rules. The example checks the library API above.

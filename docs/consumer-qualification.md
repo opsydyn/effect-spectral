@@ -16,6 +16,8 @@ The [qualification script](../qualification/run.sh) packs the library, checks th
 
 The existing Status API 503 keeps its JSON wire format. Strict reports a single Problem Details adoption warning. The [native problem probe](../qualification/cli/problem.test.ts.in) serves an Effect 404 in memory and compares the actual status, media type and body with the contract. The installed CLI also receives matching and mismatched status literals through a local schema reference.
 
+The [runtime verifier](runtime-verification.md) checks the readiness 503 and the native 404 against Effect schemas alongside the independent wire assertions. The [stock handler](../qualification/cli/response.test.ts.in) serves JSON and text and generates a middleware problem when the page parameter is invalid. These checks also run in each optional trial.
+
 ## Optional local trials
 
 Run these tasks with trusted local Git checkouts. Each includes the status check. Keep the temporary directory private because it contains consumer code.
