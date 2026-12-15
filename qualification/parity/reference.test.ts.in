@@ -1,0 +1,111 @@
+import assert from "node:assert/strict"
+import { Elysia } from "elysia"
+import { openapi } from "@elysiajs/openapi"
+import { lintOpenApi } from "../src/core/lint-openapi.ts"
+import { strict } from "../src/presets/strict.ts"
+import { probe } from "./wire.ts"
+
+const media = { problem: "application/problem+json", json: "application/json" } as const
+const schema = {
+  type: "object" as const,
+  properties: {
+    type: { type: "string" as const, enum: ["about:blank"] },
+    title: { type: "string" as const, enum: ["Not Found"] },
+    status: { type: "integer" as const, enum: [404] },
+  },
+}
+const content = { [media.problem]: { schema } }
+const app = new Elysia()
+  .use(openapi())
+  .get(
+    "/books",
+    () =>
+      Response.json(
+        { type: "about:blank", title: "Not Found", status: 404 },
+        { status: 404, headers: { "content-type": "application/problem+json" } },
+      ),
+    { detail: { responses: { 404: { description: "Not Found", content } } } },
+  )
+const spec = await app.handle(new Request("http://localhost/openapi/json"))
+assert.equal(spec.status, 200)
+const served = await spec.json()
+assert.equal(served.openapi, "3.0.3")
+assert.deepEqual(served.paths["/books"].get.responses["404"].content, content)
+await probe((request) => app.handle(request))
+
+const root = process.argv[2]
+assert.ok(root)
+const baseline = await Bun.file(root + "/baseline.json").json()
+const pointer = ["", "paths", "~1v1~1ready", "get", "responses", "503"].join("/")
+const schemaPath = pointer + "/content/application~1problem+json/schema"
+const adoption = ["rfc9457-problem-details", "warn", pointer]
+const wrongStatus = ["rfc9457-status-consistency", "error", schemaPath + "/properties/status"]
+const statusSchema = (value: number) => ({
+  type: "object",
+  properties: { status: { type: "integer", const: value } },
+})
+const cases = [
+  {
+    name: "json",
+    media: media.json,
+    schema: { type: "object" },
+    effect: [adoption],
+    elysia: [["rfc9457-problem-details", "warn", ""]],
+  },
+  {
+    name: "string",
+    media: media.problem,
+    schema: { type: "string" },
+    effect: [["rfc9457-object-schema", "error", schemaPath]],
+    elysia: [],
+  },
+  {
+    name: "mismatch",
+    media: media.problem,
+    schema: statusSchema(404),
+    effect: [wrongStatus],
+    elysia: [],
+  },
+  {
+    name: "member",
+    media: media.problem,
+    schema: { type: "object", properties: { title: { type: "boolean" } } },
+    effect: [["rfc9457-title-string", "error", schemaPath + "/properties/title"]],
+    elysia: [],
+  },
+  { name: "valid", media: media.problem, schema: statusSchema(503), effect: [], elysia: [] },
+  {
+    name: "parameters",
+    media: media.problem + "; charset=utf-8",
+    schema: statusSchema(503),
+    effect: [],
+    elysia: [["rfc9457-problem-details", "warn", ""]],
+  },
+]
+type Finding = { readonly code: string; readonly severity: string; readonly pointer: string }
+for (const fixture of cases) {
+  const document = structuredClone(baseline)
+  document.paths["/v1/ready"].get.responses["503"].content = {
+    [fixture.media]: { schema: fixture.schema },
+  }
+  const path = root + "/parity-" + fixture.name + ".json"
+  await Bun.write(path, Response.json(document))
+  const result = Bun.spawnSync(
+    [process.execPath, root + "/node_modules/.bin/effect-spectral", "lint", path],
+    { cwd: root },
+  )
+  assert.equal(result.stderr.toString(), "")
+  assert.equal(
+    result.exitCode,
+    Number(fixture.effect.some(([, level]) => Object.is(level, "error"))),
+  )
+  const report = await new Response(result.stdout.toString()).json()
+  const effect = report.findings.map((f: Finding) => [f.code, f.severity, f.pointer])
+  const reference = await lintOpenApi(await Bun.file(path).json(), strict)
+  const elysia = reference.findings
+    .filter((f) => f.code.startsWith("rfc9457-"))
+    .map((f) => [f.code, f.severity, f.documentPointer])
+  assert.deepEqual(effect, fixture.effect, fixture.name)
+  assert.deepEqual(elysia, fixture.elysia, fixture.name)
+  console.log({ name: fixture.name, effect, elysia })
+}

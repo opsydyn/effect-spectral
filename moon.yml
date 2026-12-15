@@ -49,3 +49,8 @@ tasks:
     options:
       cache: false
       runInCI: false
+  qualify-parity:
+    command: "bash qualification/run.sh --parity"
+    options:
+      cache: false
+      runInCI: false

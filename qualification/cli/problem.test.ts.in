@@ -1,8 +1,9 @@
+import { probe } from "./wire.ts"
 import assert from "node:assert/strict"
 import { BunHttpServer } from "@effect/platform-bun"
 import { HttpApiSpectral } from "@opsydyn/effect-spectral"
 import { Effect, Layer } from "effect"
-import { HttpRouter, ProblemDetails } from "effect/http"
+import { HttpRouter, HttpServerResponse, ProblemDetails } from "effect/http"
 import {
   HttpApi,
   HttpApiBuilder,
@@ -39,14 +40,44 @@ async function verifyProblem() {
   assert.ok(
     document.paths["/books"]?.get?.responses?.["404"]?.content?.[ProblemDetails.contentType],
   )
-  const res = await app.handler(new Request("http://localhost/books"))
-  assert.equal(res.status, 404)
-  assert.equal(res.headers.get("content-type")?.split(";")[0], ProblemDetails.contentType)
-  assert.deepEqual(await res.json(), {
-    type: "about:blank",
-    title: "Not Found",
-    status: res.status,
+  const component = document.components.schemas?.effect_HttpApiError_NotFoundEncoded
+  assert.deepEqual(
+    document.paths["/books"]?.get?.responses?.["404"]?.content?.[ProblemDetails.contentType]
+      ?.schema,
+    { $ref: "#/components/schemas/effect_HttpApiError_NotFoundEncoded" },
+  )
+  assert.deepEqual(component?.properties, {
+    type: { type: "string", enum: ["about:blank"] },
+    title: { type: "string", enum: ["Not Found"] },
+    status: { type: "number", enum: [404] },
   })
+  await probe(app.handler)
   console.log("Native Effect Problem Details matched the served contract and 404 response")
 }
 await verifyProblem().finally(app.dispose)
+
+async function drift(status: number, contentType: string, bodyStatus: number, expected: RegExp) {
+  const response = () =>
+    HttpServerResponse.jsonUnsafe(
+      { type: "about:blank", title: "Not Found", status: bodyStatus },
+      { status, contentType },
+    )
+  const broken = HttpApiBuilder.group(api, "books", (group) =>
+    group.handle("find", () => Effect.succeed(response())),
+  )
+  const service = HttpApiBuilder.layer(api, { openapiPath: "/openapi.json" }).pipe(
+    Layer.provide(broken),
+    Layer.provide(BunHttpServer.layerHttpServices),
+  )
+  const control = HttpRouter.toWebHandler(service, { disableLogger: true })
+  async function verify() {
+    const served = await control.handler(new Request("http://localhost/openapi.json"))
+    assert.deepEqual(await served.json(), OpenApi.fromApi(api))
+    await assert.rejects(probe(control.handler), expected)
+  }
+  await verify().finally(control.dispose)
+}
+await drift(500, ProblemDetails.contentType, 404, /HTTP status drift/)
+await drift(404, "application/json", 404, /Media type drift/)
+await drift(404, ProblemDetails.contentType, 500, /Problem body drift/)
+console.log("Detected status, content type and body drift with unchanged OpenAPI")

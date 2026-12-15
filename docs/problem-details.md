@@ -60,7 +60,9 @@ The [Elysia 1.5.3 rule](https://github.com/opsydyn/elysia-spectral/blob/116fbf8/
 | Problem object declaring status 404 | None             | Status consistency error |
 | Problem object declaring status 503 | None             | None                     |
 
-**Next priorities.** Compare declared responses with observed headers and payloads across content negotiation and middleware failures. Track stable problem type identities and conflicting titles across operations, allowing localisation. Keep organisation-specific requirements such as a mandatory trace ID in an explicitly registered policy. Share fixtures before extracting shared implementation.
+The [P9.5 regression suite](p9-parity.md) adds a boolean title, a parameterised media type and HTTP probes for fixed error responses.
+
+**Next priorities.** Check middleware-generated failures and services that offer multiple representations. Track stable problem type identities and conflicting titles across operations, allowing localisation. Keep organisation-specific requirements such as a mandatory trace ID in an explicitly registered policy. Share fixtures before extracting shared implementation.
 
 ## Boundaries and replay
 

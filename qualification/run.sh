@@ -51,6 +51,7 @@ if [[ ${1:-} == --package-only ]]; then
   exit 0
 fi
 
+cp "$root/qualification/cli/wire.ts.in" cli/wire.ts
 cp "$root/qualification/cli/problem.test.ts.in" cli/problem.test.ts
 cp "$root/qualification/cli/status.test.ts.in" cli/status.test.ts
 cp "$root/apps/compat-api/src/api.ts" http.ts
@@ -67,7 +68,7 @@ case ${1:-} in
     cp "$root/qualification/cli/postcodes.test.ts.in" cli/postcodes.test.ts
     bash "$root/qualification/postcodes.sh" "${POSTCODES_ROOT:-$root/../postcodesio-effect-client}" "$work/beta"
     ;;
-  "") ;;
+  --parity|"") ;;
   *) exit 2 ;;
 esac
 "$root/node_modules/.bin/oxlint" --config "$root/oxlint.config.ts" --deny-warnings cli
@@ -79,6 +80,9 @@ bun run tsc "${typecheck[@]}" cli/*.ts
 bun run status
 bun cli/problem.test.ts
 case ${1:-} in
+  --parity)
+    bash "$root/qualification/parity/run.sh" "${ELYSIA_ROOT:-$root/../elysia-spectral}" "$work/reference"
+    ;;
   --music) bun run music; node cli/music.test.ts ;;
   --postcodes)
     # The historical lockfile has no Bun declarations. Share only the harness types.

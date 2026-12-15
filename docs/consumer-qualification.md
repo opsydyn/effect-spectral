@@ -20,6 +20,10 @@ The existing Status API 503 keeps its JSON wire format. Strict reports a single 
 
 Run these tasks with trusted local Git checkouts. Each includes the status check. Keep the temporary directory private because it contains consumer code.
 
+### Elysia Spectral
+
+Run `bun moon run root:qualify-parity` with `../elysia-spectral` or set `ELYSIA_ROOT` to an absolute checkout path. This tests six shared documents and six Accept cases per framework. See the [P9.5 comparison](p9-parity.md) for the pinned revision, deliberate failures and scope. The native Effect probe and its three drift controls also run with ordinary `root:qualify`.
+
 ### Postcodes.io
 
 Run `bun moon run root:qualify-postcodes` with `../postcodesio-effect-client` or set `POSTCODES_ROOT` to a local Git checkout containing both [pinned revisions](postcodes-compatibility.md). The [probe](../qualification/postcodes.sh) extracts the four-path server API and its schemas into temporary directories. Frozen installs may need registry access. The sibling checkout needs no installed dependencies and remains untouched. No postcode requests are sent.

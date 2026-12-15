@@ -112,7 +112,7 @@ Run the [compatibility trial](docs/compatibility.md) separately from documentati
 
 Run `bun moon run compat-api:dev` and open [Scalar](http://127.0.0.1:43984/docs) or [quality](http://127.0.0.1:43984/docs/quality). The [status app](apps/compat-api/src/api.ts) serves health and readiness. Set `READY=false` to exercise its documented 503.
 
-Run `bun moon run root:qualify` to install the private tarball in isolation and check the app against its pinned contract. No sibling repository is required. The [consumer guide](docs/consumer-qualification.md) explains the optional Postcodes.io and OpenSubsonic checks.
+Run `bun moon run root:qualify` to install the private tarball in isolation and check the app against its pinned contract. No sibling repository is required. The [consumer guide](docs/consumer-qualification.md) explains the optional Postcodes.io and OpenSubsonic checks. Run `bun moon run root:qualify-parity` with the Elysia checkout for [shared document fixtures and handler probes](docs/p9-parity.md).
 
 ## Verification
 

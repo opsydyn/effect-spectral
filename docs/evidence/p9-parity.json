@@ -1,0 +1,152 @@
+{
+  "phase": "P9.5",
+  "date": "2026-12-15",
+  "baseCommit": "dd2bf03",
+  "scope": "Local qualification of private 0.1.0-rc.1 with working tree harness",
+  "toolchain": {
+    "bun": "1.4.4",
+    "node": "24.15.0",
+    "effect": "4.2.1",
+    "elysia": "1.4.28",
+    "elysiaOpenApi": "1.4.15",
+    "elysiaSpectral": "116fbf84aca879ced27f35020d56662d002f36cf"
+  },
+  "checks": {
+    "command": "bun run check",
+    "tasksPassed": 13,
+    "seconds": 11.598,
+    "passed": {
+      "examples": 89,
+      "properties": 8,
+      "model": 6,
+      "devAppE2E": 34,
+      "compatApiE2E": 5
+    }
+  },
+  "archiveSha256": "29ddf62edc4e70c5d2653ffb057ba4e4123be2eb33411bf680c0617747aed85a",
+  "parity": {
+    "command": "bun moon run root:qualify-parity",
+    "passed": true,
+    "seconds": 35.501,
+    "baselineSha256": "662df8fd98b3ce23964098798eb20e2b9db5da97b8a5db948d9ab733d1f10f9d",
+    "fixturesSha256": {
+      "json": "5d915712363b04c2aef8d2481525385bc2e1ad9b301a8c8440e7eef69c697be8",
+      "member": "596d0fbd89a6feb2c4a7a2357c7c0c927cd1fd0f01de95867c7e0aadd49629fa",
+      "mismatch": "edb09631a0b04013cfc44400477bcde15bb74fda15258bf6085fc39d69af28b4",
+      "parameters": "c3469923d24246b4fcbbd287ba72eb809c7e31481e2b48cdae2167e162ea4fd2",
+      "string": "9a71a2a43e419df9f1bb7734f51fe9211684dc53ce87b86700fecf5be77f43f2",
+      "valid": "e08b4088f71af3665e9180e59413dbd2ca3c2194c8265fc375e54cbab51dcb6b"
+    },
+    "expectations": "qualification/parity/reference.test.ts.in",
+    "effectStrictExit": {
+      "json": 0,
+      "string": 1,
+      "mismatch": 1,
+      "member": 1,
+      "valid": 0,
+      "parameters": 0
+    },
+    "elysiaRfcWarnings": ["json", "parameters"],
+    "elysiaRfcErrors": []
+  },
+  "http": {
+    "scope": "In-process GET /books",
+    "servedOpenApi": {
+      "effect": "3.1.0",
+      "elysia": "3.0.3"
+    },
+    "accept": [
+      null,
+      "*/*",
+      "application/problem+json",
+      "application/json",
+      "application/json;q=1, application/problem+json;q=0.5",
+      "application/problem+json;q=0, text/plain;q=1"
+    ],
+    "observations": 12,
+    "commonResponse": {
+      "status": 404,
+      "mediaType": "application/problem+json",
+      "body": {
+        "type": "about:blank",
+        "title": "Not Found",
+        "status": 404
+      }
+    },
+    "effectControlsDetectedWithUnchangedSpec": ["HTTP 500", "application/json", "body status 500"]
+  },
+  "postcodes": {
+    "command": "POSTCODES_REPLAY_CLOSED=1 bun moon run root:qualify-postcodes",
+    "seconds": 46.158,
+    "passed": true,
+    "nativeStrict": 17,
+    "nativeAdoption": 3,
+    "closedSourceSha256": "53c6c00ff058ecc59867cda171b47ac2c2af7eba3c0b7381565d38de0b775e52",
+    "closedDocumentSha256": "848a2a30372c51a38a961244fda4284053a4a02ee23618a03a4f50e18c6f4742",
+    "closedCompatibility": {
+      "from": "0.0.1",
+      "to": "0.0.1",
+      "passed": false,
+      "changes": [
+        {
+          "code": "response-anyOf-changed",
+          "pointer": "/paths/~1postcodes~1{postcode}/get/responses/200/content/application~1json/schema/properties/eastings/anyOf"
+        },
+        {
+          "code": "response-anyOf-changed",
+          "pointer": "/paths/~1postcodes~1{postcode}/get/responses/200/content/application~1json/schema/properties/northings/anyOf"
+        },
+        {
+          "code": "response-anyOf-changed",
+          "pointer": "/paths/~1postcodes~1{postcode}/get/responses/200/content/application~1json/schema/properties/index_of_multiple_deprivation/anyOf"
+        },
+        {
+          "code": "response-anyOf-changed",
+          "pointer": "/paths/~1postcodes~1{postcode}/get/responses/200/content/application~1json/schema/properties/senedd_constituency_no/anyOf"
+        },
+        {
+          "code": "response-oneOf-changed",
+          "pointer": "/paths/~1postcodes/post/responses/200/content/application~1json/schema/items/properties/result/oneOf"
+        }
+      ]
+    }
+  },
+  "music": {
+    "command": "bun moon run root:qualify-music",
+    "seconds": 38.115,
+    "passed": true,
+    "runtimes": ["Bun", "Node"],
+    "paths": 87,
+    "recommended": 0,
+    "strict": 175,
+    "adoption": 97,
+    "search3ControlFindings": 2
+  },
+  "mutation": {
+    "tool": "Mutant Caf\u00e9 0.2.0",
+    "directory": "packages/effect-spectral",
+    "command": "bun run mutant-cafe --file src/problem-details.ts --file src/problem-review.ts --file src/server-rules.ts --file src/custom.ts --warm --jobs 2 --output <temporary>/mutants",
+    "seconds": 95.4,
+    "selected": 69,
+    "run": 69,
+    "caught": 69,
+    "survivors": [],
+    "notMutated": 63,
+    "unreliable": 0,
+    "untested": 0,
+    "unviable": 0,
+    "timeouts": 0,
+    "caughtByFile": {
+      "custom.ts": 17,
+      "server-rules.ts": 5,
+      "problem-details.ts": 40,
+      "problem-review.ts": 7
+    }
+  },
+  "gaps": [
+    "Fixed representation only",
+    "No live providers or intermediary checks",
+    "Mutation limited to four modules",
+    "Independent review, updated accessibility review, hosted CI and publication approval outstanding"
+  ]
+}

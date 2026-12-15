@@ -24,6 +24,10 @@ Review [the v1 fixture](../apps/compat-api/baseline/status-v1.json) against the 
 
 The [fixture review file](../apps/compat-api/baseline/review.json) only exercises the digest gate. Keep a real approval reference, digest and exceptions under independent control as described in the [comparison guide](compatibility.md).
 
+## P9 review
+
+Review [the P9.5 results](p9-parity.md) alongside the [machine-readable evidence](evidence/p9-parity.json). Replay the optional parity and consumer checks with the intended private archive. Confirm the expected differences in RFC diagnostics, the fixed 404 behaviour and the unresolved Postcodes.io changes with their owners. The P8 accessibility scan predates the dashboard changes. Repeat it on the candidate proposed for release.
+
 ## Release gates
 
 - The private candidate carries the [MIT licence](../packages/effect-spectral/LICENSE), copyright © 2026 Alan P Currie.
