@@ -1,0 +1,100 @@
+{
+  "phase": "P10 HEAD and stream verification",
+  "date": "2026-12-15",
+  "baseCommit": "afb9f76",
+  "scope": "Local working tree with Bun 1.4.4 and Effect 4.2.1",
+  "checks": {
+    "commands": ["bun install --frozen-lockfile", "bun run check"],
+    "tasksPassed": 13,
+    "seconds": 47.489,
+    "passed": {
+      "examples": 115,
+      "properties": 9,
+      "model": 6,
+      "devAppE2E": 34,
+      "compatApiE2E": 5
+    }
+  },
+  "regression": {
+    "file": "packages/effect-spectral/test/examples/response-stream.test.ts",
+    "cases": 10,
+    "head": [
+      "declared headers and optional representation metadata",
+      "reject BOM bytes",
+      "explicit HEAD routed to GET",
+      "unexpected request method"
+    ],
+    "stream": [
+      "NDJSON validity, schema and line limit",
+      "negotiated buffered response",
+      "opaque byte alias, limits and sample",
+      "transport failure",
+      "SSE byte fragmentation, comments and multiline events without EOF",
+      "sample versus completion",
+      "named events, status and headers",
+      "retry and failure signals",
+      "missing x-effect-stream",
+      "null-body counts and short samples"
+    ]
+  },
+  "installed": {
+    "command": "bun moon run root:qualify-parity",
+    "seconds": 58.758,
+    "archiveSha256": "033554b322324d3f4dfc0a4827f08041e3fc2e468be4996331b4477e1c7652c4",
+    "readmeAndCli": ["Bun", "Node"],
+    "bunInMemoryHandlers": [
+      "HEAD",
+      "HEAD to GET fallback",
+      "two NDJSON records",
+      "two SSE events",
+      "two opaque bytes"
+    ],
+    "pinnedElysiaFixtureReplay": true
+  },
+  "mutation": {
+    "tool": "Mutant Café 0.2.0",
+    "directory": "packages/effect-spectral",
+    "command": "bun run mutant-cafe --file src/response-stream.ts --warm --jobs 1 --output <temporary>/mutants",
+    "initial": {
+      "selected": 25,
+      "run": 25,
+      "skipped": 0,
+      "caught": 21,
+      "missed": 4,
+      "timeouts": 0,
+      "unviable": 0,
+      "untested": 0,
+      "unreliable": 0,
+      "notMutated": 36,
+      "seconds": 94.72,
+      "survivors": [
+        "src/response-stream.ts:112:67: replace inspect.count.onNone -> Effect.Effect<number, never, never> with Effect.succeed(1) [2875aaa1582eeefbee57f48e]",
+        "src/response-stream.ts:112:67: replace inspect.count.onNone -> Effect.Effect<number, never, never> with Effect.never [3889101d240e60ae5c7bae19]",
+        "src/response-stream.ts:112:67: replace inspect.count.onNone -> Effect.Effect<number, never, never> with Effect.succeed(-1) [441cf5581c329b984b5fe51b]",
+        "src/response-stream.ts:112:67: replace inspect.count.onNone -> Effect.Effect<number, never, never> with Effect.die(\"mutant.cafe\") [4844cf8607bf30d5bc77c85f]"
+      ]
+    },
+    "regression": "An absent body yields zero units at EOF and fails any positive sample.",
+    "replay": {
+      "selected": 25,
+      "run": 25,
+      "skipped": 0,
+      "caught": 25,
+      "missed": 0,
+      "timeouts": 0,
+      "unviable": 0,
+      "untested": 0,
+      "unreliable": 0,
+      "notMutated": 36,
+      "seconds": 143.63,
+      "survivors": []
+    }
+  },
+  "gaps": [
+    "Mutation scope limited to response-stream.ts",
+    "Live SSE uses a local synthetic stream. Installed handlers use finite streams.",
+    "No upgrades, reconnect journeys, failure cause decoding or opaque format validation",
+    "Caller sets a timeout for stalls and owns original response cleanup",
+    "No hosted CI or human release approval"
+  ]
+}

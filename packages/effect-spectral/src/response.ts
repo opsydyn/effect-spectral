@@ -1,7 +1,8 @@
+import { verifyStream } from "./response-stream.js"
 import { openApiDrift, type PublicationIssue } from "./response-openapi.js"
 import { readBody } from "./response-body.js"
 import { acceptsHeaders } from "./response-headers.js"
-import { Data, Effect, Exit, Match, Option, Schema } from "effect"
+import { Data, Effect, Exit, Match, Option, Schema, SchemaAST, Predicate } from "effect"
 import { ProblemDetails } from "effect/http"
 import {
   HttpApi,
@@ -13,8 +14,15 @@ import {
 
 type Reason =
   | PublicationIssue
+  | "short-stream"
+  | "invalid-stream-sample"
+  | "invalid-event"
+  | "invalid-record"
+  | "stream-failure"
+  | "stream-retry"
   | "unknown-endpoint"
   | "undocumented-status"
+  | "unexpected-method"
   | "unexpected-status"
   | "undocumented-media-type"
   | "unexpected-media-type"
@@ -42,6 +50,10 @@ export class ResponseContractError extends Data.TaggedError("ResponseContractErr
 type Input = {
   readonly response: Response
   readonly checkOpenApi?: boolean
+  /** Set to the actual method for HEAD requests handled by a GET endpoint. */
+  readonly requestMethod?: string
+  /** Require this many records, events or bytes, then stop reading the clone. */
+  readonly streamSampleSize?: number
   readonly maxBodyBytes?: number
   readonly expectedStatus?: number
   readonly expectedMediaType?: string
@@ -62,7 +74,11 @@ function reflect<Id extends string, Groups extends HttpApiGroup.Constraint>(
     predicate: ({ group, endpoint }) =>
       group.identifier === observed.group && endpoint.identifier === observed.endpoint,
     onEndpoint: ({ endpoint, successes, errors }) => {
+      const streams = Array.from(endpoint.success).filter((schema) =>
+        matchesStream(schema, observed.status),
+      )
       const schemas = [
+        ...streams,
         ...(successes.get(observed.status) ?? []),
         ...(errors.get(observed.status) ?? []),
       ]
@@ -72,20 +88,40 @@ function reflect<Id extends string, Groups extends HttpApiGroup.Constraint>(
   return matches[0]
 }
 const media = (value: string | null) => value?.split(";")[0]?.trim().toLowerCase() || null
+function unwrap(schema: Schema.Top) {
+  return Match.value(schema).pipe(
+    Match.when(HttpApiSchema.isWithHeaders, (wrapped) => wrapped.schema),
+    Match.orElse(() => HttpApiSchema.getEncodeToWithHeadersParts(schema)?.body ?? schema),
+  )
+}
+const streamTag = Schema.is(Schema.Literals(["StreamSse", "StreamNdjson", "StreamUint8Array"]))
+function isStream(schema: Schema.Top): schema is HttpApiSchema.StreamSchema {
+  return Predicate.hasProperty(schema, "_tag") && streamTag(schema._tag)
+}
+function statusOf({ ast }: Schema.Top) {
+  return (
+    SchemaAST.resolveAt<number>("httpApiStatus")(ast) ?? ast.context?.annotations?.httpApiStatus
+  )
+}
+function matchesStream(schema: Schema.Top, status: number) {
+  const body = unwrap(schema)
+  const code = statusOf(schema) ?? statusOf(body) ?? 200
+  return isStream(body) && code === status
+}
+const streamOf = Option.liftPredicate(isStream)
 function variant(schema: Schema.Top) {
   const parts = HttpApiSchema.getEncodeToWithHeadersParts(schema)
-  const body = Match.value(schema).pipe(
-    Match.when(HttpApiSchema.isWithHeaders, (wrapped) => wrapped.schema),
-    Match.orElse(() => parts?.body ?? schema),
-  )
+  const body = unwrap(schema)
+  const stream = Option.getOrUndefined(streamOf(body))
   const headers = Match.value(schema).pipe(
     Match.when(HttpApiSchema.isWithHeaders, (wrapped) => wrapped.headers),
     Match.orElse(() => parts && Schema.toCodecStringTree(parts.headers)),
   )
   const encoding = HttpApiSchema.getResponseEncodingSchema(schema)
   const empty = HttpApiSchema.isNoContent(body.ast)
-  const contentType = media(encoding.contentType)
-  return { body, headers, empty, contentType, encoding: encoding._tag }
+  const types = stream?.contentTypes ?? [encoding.contentType]
+  const contentTypes = types.map(media)
+  return { body, headers, empty, contentTypes, stream, encoding: encoding._tag }
 }
 type Variant = ReturnType<typeof variant>
 const parse = Schema.decodeUnknownEffect(Schema.fromJsonString(Schema.Unknown))
@@ -99,12 +135,21 @@ function accepts(schema: Schema.Top, value: unknown) {
   const decode = Schema.decodeUnknownExit(encoded, { onExcessProperty: "error" })
   return Exit.isSuccess(decode(value))
 }
-function select(variants: ReadonlyArray<Variant>, observed: Observation) {
+const isGet = Schema.is(Schema.Literal("GET"))
+const isHead = Schema.is(Schema.Literal("HEAD"))
+const emptyFailure = Match.type<"body-too-large" | "body-unavailable">().pipe(
+  Match.when("body-too-large", () => "unexpected-body" as const),
+  Match.when("body-unavailable", () => "body-unavailable" as const),
+  Match.exhaustive,
+)
+function select(variants: ReadonlyArray<Variant>, observed: Observation, method: string) {
+  const head = isHead(method)
+  const omitted = observed.mediaType === null
   function matches(entry: Variant) {
-    return (
-      (entry.empty && observed.mediaType === null) ||
-      (!entry.empty && entry.contentType === observed.mediaType)
-    )
+    const optional = head && (entry.empty || omitted)
+    const empty = entry.empty && omitted
+    const represented = !entry.empty && entry.contentTypes.includes(observed.mediaType)
+    return optional || empty || represented
   }
   return variants.filter(matches)
 }
@@ -155,7 +200,50 @@ function* checkBody(
 }
 const verifyBody = Effect.fnUntraced(checkBody)
 
-/** Check a buffered Web Response against the encoded Effect endpoint schemas.
+function* checkRepresentation(
+  input: Input,
+  observed: Observation,
+  method: string,
+  accepted: ReadonlyArray<Variant>,
+  limit: number,
+) {
+  const { response, streamSampleSize: sample } = input
+  const error = (reason: Reason) => new ResponseContractError({ ...observed, reason })
+  const entry = Match.value(method).pipe(
+    Match.when("HEAD", () => undefined),
+    Match.orElse(() => accepted[0]?.stream),
+  )
+  const validSample = sample !== undefined && Number.isSafeInteger(sample) && sample > 0
+  const sampling = entry !== undefined && validSample
+  yield* Effect.void.pipe(
+    Effect.filterOrFail(
+      () => sample === undefined || sampling,
+      () => error("invalid-stream-sample"),
+    ),
+  )
+  const noBody = readBody(response, 0).pipe(
+    Effect.mapError((reason) => error(emptyFailure(reason))),
+    Effect.asVoid,
+  )
+  const buffered = Match.value(method).pipe(
+    Match.when("HEAD", () => noBody),
+    Match.orElse(() => verifyBody(response, observed, accepted, limit)),
+    Effect.map(() => undefined),
+  )
+  function inspect(schema: HttpApiSchema.StreamSchema) {
+    return verifyStream(response, schema, limit, sample).pipe(
+      Effect.mapError(error),
+      Effect.catchDefect(() => Effect.fail(error("contract-error"))),
+    )
+  }
+  return yield* Match.value(entry).pipe(
+    Match.when(undefined, () => buffered),
+    Match.orElse(inspect),
+  )
+}
+const verifyRepresentation = Effect.fnUntraced(checkRepresentation)
+
+/** Check a Web Response against an Effect endpoint. Streams default to checking through EOF.
  * Only the clone is read. The caller supplies expected negotiation outcomes.
  */
 export const verifyResponse = <
@@ -192,6 +280,9 @@ export const verifyResponse = <
       Effect.fromOption,
       Effect.mapError(() => error("unknown-endpoint")),
     )
+    const method = input.requestMethod ?? route.method
+    const fallback = isHead(method) && isGet(route.method)
+    const methodMatches = method === route.method || fallback
     const statusMatches = expectedStatus === undefined || expectedStatus === status
     const mediaMatches = expectedMediaType === undefined || media(expectedMediaType) === mediaType
     const variants = Effect.try({
@@ -200,6 +291,10 @@ export const verifyResponse = <
     })
     const matching = yield* variants.pipe(
       Effect.filterOrFail(
+        () => methodMatches,
+        () => error("unexpected-method"),
+      ),
+      Effect.filterOrFail(
         (entries) => entries.length > 0,
         () => error("undocumented-status"),
       ),
@@ -207,7 +302,7 @@ export const verifyResponse = <
         () => statusMatches,
         () => error("unexpected-status"),
       ),
-      Effect.map((entries) => select(entries, observed)),
+      Effect.map((entries) => select(entries, observed, method)),
       Effect.filterOrFail(
         (entries) => entries.length > 0,
         () => error("undocumented-media-type"),
@@ -230,11 +325,15 @@ export const verifyResponse = <
       try: () => input.checkOpenApi && openApiDrift(route.endpoint, OpenApi.fromApi(api), status),
       catch: () => error("contract-error"),
     })
-    yield* Match.value(drift).pipe(
-      Match.when(Match.string, (issue) => Effect.fail(error(issue))),
-      Match.orElse(() => verifyBody(response, observed, accepted, limit)),
+    yield* Effect.void.pipe(
+      Effect.filterOrFail(
+        () => !drift,
+        () => error(drift || "contract-error"),
+      ),
     )
-    return { ...observed, method: route.method, path: route.path } as const
+    const stream = yield* verifyRepresentation(input, observed, method, accepted, limit)
+    const metadata = { ...observed, method, path: route.path } as const
+    return { ...metadata, stream } as const
   }
   return Effect.gen(verify)
 }

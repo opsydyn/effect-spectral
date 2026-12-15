@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Verify HEAD, including explicit GET fallback, and support bounded full or sampled verification of NDJSON, SSE and byte streams.
 - Check declared response headers, cap cloned reads at 1 MiB by default and offer opt-in OpenAPI drift checks for the observed status.
 - Add HttpApiSpectral.verifyResponse for buffered Effect responses, including declared middleware errors, scenario expectations and typed ResponseContractError failures.
 

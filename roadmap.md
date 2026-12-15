@@ -94,8 +94,9 @@ The reference implementation lives in `apps/dev-app`. Mount Scalar, the generate
 - [x] Exercise status, content type and body drift alongside the independent P9 assertions. Verify a middleware-generated 400 and a handler with two representations.
 - [x] Replay generated problem statuses, scoped mutation testing and installed cross-framework qualification. [Local evidence](docs/evidence/p10-response.json).
 - [x] Verify declared headers, bound cloned reads and detect generated OpenAPI response drift after overrides. [Extension evidence](docs/evidence/p10-contract.json).
+- [x] Check declared HEAD and GET fallback, finite and sampled NDJSON, server-sent events and raw byte streams. [Stream evidence](docs/evidence/p10-stream.json).
 
-Further work to assess includes HEAD semantics. Streaming and upgraded connections need separate verification semantics.
+Upgraded connections and SSE reconnect journeys remain outside response verification.
 
 ## Assurance work alongside each milestone
 

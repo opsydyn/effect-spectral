@@ -1,7 +1,7 @@
 import assert from "node:assert/strict"
 import { BunHttpServer } from "@effect/platform-bun"
 import { HttpApiSpectral } from "@opsydyn/effect-spectral"
-import { Effect, Layer, Match, Schema } from "effect"
+import { Effect, Layer, Match, Schema, Stream } from "effect"
 import { HttpRouter } from "effect/http"
 import {
   HttpApi,
@@ -22,7 +22,16 @@ const read = HttpApiEndpoint.get("read", "/stock", {
 const counted = HttpApiEndpoint.get("counted", "/counted", {
   success: HttpApiSchema.WithHeaders(json, { "x-count": Schema.FiniteFromString }),
 })
-const group = HttpApiGroup.make("store").add(read, counted)
+const metadata = HttpApiEndpoint.head("metadata", "/metadata", { success: json })
+const events = HttpApiEndpoint.get("events", "/events", {
+  success: HttpApiSchema.StreamSse({ data: json }),
+})
+const records = HttpApiEndpoint.get("records", "/records", {
+  success: HttpApiSchema.StreamNdjson({ schema: json }),
+})
+const bytes = HttpApiEndpoint.get("bytes", "/bytes", { success: HttpApiSchema.StreamUint8Array() })
+const group = HttpApiGroup.make("store").add(read, counted, metadata, events, records, bytes)
+const changes = () => Stream.make({ available: true }, { available: false })
 const api = HttpApi.make("Stock").add(group).middleware(HttpApiMiddleware.ProblemDetails)
 const representation = Match.type<string | undefined>().pipe(
   Match.when("text/plain", () => "available" as const),
@@ -30,6 +39,10 @@ const representation = Match.type<string | undefined>().pipe(
 )
 const handlers = HttpApiBuilder.group(api, "store", (group) =>
   group
+    .handle("metadata", () => Effect.succeed({ available: true }))
+    .handle("events", () => Effect.succeed(changes()))
+    .handle("records", () => Effect.succeed(changes()))
+    .handle("bytes", () => Effect.succeed(Stream.make(Uint8Array.of(255, 0))))
     .handle("counted", () =>
       Effect.succeed(
         HttpApiSchema.withHeaders({
@@ -62,7 +75,48 @@ async function verifyHeaders() {
   assert.equal((await Effect.runPromise(checkFailure)).reason, "openapi-operation")
   assert.deepEqual(await response.json(), { available: true })
 }
+async function verifyStreams() {
+  const response = await app.handler(new Request("http://localhost/metadata", { method: "HEAD" }))
+  const head = HttpApiSpectral.verifyResponse(api, {
+    ...target,
+    endpoint: "metadata",
+    expectedStatus: 200,
+    response,
+  })
+  assert.equal((await Effect.runPromise(head)).method, "HEAD")
+  assert.equal(await response.text(), "")
+  const request = new Request("http://localhost/counted", { method: "HEAD" })
+  const fallback = await app.handler(request)
+  const checked = HttpApiSpectral.verifyResponse(api, {
+    ...target,
+    endpoint: "counted",
+    requestMethod: request.method,
+    response: fallback,
+    expectedStatus: 200,
+  })
+  assert.equal((await Effect.runPromise(checked)).method, "HEAD")
+  assert.equal(await fallback.text(), "")
+  for (const [endpoint, mode] of [
+    ["events", "sse"],
+    ["records", "ndjson"],
+    ["bytes", "uint8array"],
+  ] as const) {
+    const reply = await app.handler(new Request("http://localhost/" + endpoint))
+    const check = HttpApiSpectral.verifyResponse(api, {
+      ...target,
+      endpoint,
+      response: reply,
+      expectedStatus: 200,
+    })
+    const observed = await Effect.runPromise(check)
+    assert.deepEqual(observed.stream, { mode, count: 2, coverage: "complete" })
+    assert.ok(!reply.bodyUsed)
+    assert.ok((await reply.arrayBuffer()).byteLength > 0)
+  }
+  console.log("Verified HEAD, SSE, NDJSON and opaque bytes against the installed candidate")
+}
 async function verify() {
+  await verifyStreams()
   await verifyHeaders()
   const served = await app.handler(new Request("http://localhost/openapi.json"))
   const document = OpenApi.fromApi(api)

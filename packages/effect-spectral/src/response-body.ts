@@ -28,19 +28,23 @@ function release(reader: Reader) {
   void reader.cancel().catch(() => undefined)
   reader.releaseLock()
 }
-function* read(response: Response, limit: number) {
+function* open(response: Response) {
   const acquire = Effect.try({
     try: () => Option.fromUndefinedOr(response.clone().body?.getReader()),
     catch: unavailable,
-  })
-  const use = Option.match({
-    onNone: () => Effect.succeed(String()),
-    onSome: (reader: Reader) => drain(reader, limit),
   })
   function close(option: Option.Option<Reader>) {
     for (const reader of Option.toArray(option)) release(reader)
     return Effect.void
   }
-  return yield* Effect.acquireUseRelease(acquire, use, close)
+  return yield* Effect.acquireRelease(acquire, close)
 }
-export const readBody = Effect.fnUntraced(read)
+export const openReader = Effect.fnUntraced(open)
+function* read(response: Response, limit: number) {
+  const reader = yield* openReader(response)
+  return yield* Option.match(reader, {
+    onNone: () => Effect.succeed(String()),
+    onSome: (reader) => drain(reader, limit),
+  })
+}
+export const readBody = Effect.fnUntraced(read, Effect.scoped)

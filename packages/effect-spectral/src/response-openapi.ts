@@ -36,7 +36,10 @@ function headerShapes(response: ResponseSpec) {
   return Record.mapKeys(entries, (name) => name.toLowerCase())
 }
 function bodies(response: ResponseSpec) {
-  const entries = Record.map(response.content ?? {}, (entry) => entry.schema)
+  const entries = Record.map(response.content ?? {}, (entry) => ({
+    schema: entry.schema,
+    stream: entry["x-effect-stream"],
+  }))
   return Record.mapKeys(entries, (name) => name.toLowerCase())
 }
 function localName(link: string) {

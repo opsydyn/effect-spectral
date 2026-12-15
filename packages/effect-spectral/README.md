@@ -96,9 +96,13 @@ const observed = await Effect.runPromise(
 )
 ```
 
-The group and endpoint are Effect identifiers. For a negotiated response, set `expectedMediaType` to the representation your test expects, such as `"application/json"`. Omitting the expectations accepts any declared status and matching buffered representation. The verifier reads a clone, checks the encoded body against the Effect schemas and returns metadata only. Handle `ResponseContractError` in the Effect error channel. Its `reason` separates an undeclared status or media type from a valid declaration that failed your test expectation.
+The group and endpoint are Effect identifiers. For a negotiated response, set `expectedMediaType` to the representation your test expects, such as `"application/json"`. Omitting the expectations accepts any declared status and matching representation. The verifier reads a clone, checks the encoded body against the Effect schemas and returns metadata only. Handle `ResponseContractError` in the Effect error channel. Its `reason` separates an undeclared status or media type from a valid declaration that failed your test expectation.
 
-Use small, finite JSON, text or empty responses. JSON checks reject excess fields unless the schema allows them. A present problem status must match HTTP. Declared response headers are decoded case-insensitively. The default read budget is 1 MiB. Set `maxBodyBytes` to a non-negative safe integer to change it. Oversized bodies fail with `body-too-large`. Set `checkOpenApi: true` to compare the generated operation, observed status, media types, header shapes and schemas with an override-free endpoint. Compare the served document separately. Accept preferences, streaming endpoints and upgrades are outside this check. It makes no requests and adds no middleware.
+Buffered responses support JSON, text and empty bodies. JSON checks reject excess fields unless the schema allows them. A present problem status must match HTTP. Declared response headers are decoded case-insensitively. The default read budget is 1 MiB. Set `maxBodyBytes` to a non-negative safe integer to change it. Oversized bodies fail with `body-too-large`. Set `checkOpenApi: true` to compare the generated operation, observed status, media types, header shapes and schemas with an override-free endpoint. Compare the served document separately. The verifier makes no requests and adds no middleware.
+
+HEAD responses must have zero body bytes. For a HEAD request handled by a GET endpoint, pass `requestMethod: request.method` so the verifier applies HEAD semantics.
+
+For `StreamNdjson`, `StreamSse` and `StreamUint8Array`, verification reads through EOF by default. For a live response, set `streamSampleSize` to a positive safe integer and apply a test timeout. The result's `stream` field reports `mode`, `coverage` (`"complete"` or `"sample"`) and `count` in records, dispatched events or bytes. An early EOF fails a requested sample. The same byte budget applies to streams. The caller owns the original response and should consume or cancel it after the test. Upgrades and reconnection are outside this check.
 
 ## Trusted operation rules
 
