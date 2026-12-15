@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Separate RFC 9457 adoption, malformed declarations and inspection gaps in the dashboard and JSON report. Link advice to the relevant RFC section.
+
 - Support trusted consumer operation rules through HttpApiSpectral.rulesLayer with collision checks and a per-rule deadline.
 
 - Add the opt-in server preset and six configurable operation and API metadata rules.

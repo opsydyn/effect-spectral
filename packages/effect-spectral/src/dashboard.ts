@@ -1,6 +1,7 @@
 import { Match } from "effect"
 import type { Snapshot } from "./quality.js"
 import type { Report } from "./lint.js"
+import type { Problem, Gap } from "./problem-review.js"
 import { styles } from "./styles.js"
 
 type Finding = Report["findings"][number]
@@ -37,13 +38,23 @@ export function icon(name: keyof typeof icons) {
   return `<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${icons[name]}"/></svg>`
 }
 const severity = { warn: "Warning", error: "Error", info: "Info", hint: "Hint" }
+const categories = {
+  adoption: "Adoption",
+  malformed: "Malformed",
+  uninspected: "Uninspected",
+} as const
+const standard = (section: string) =>
+  `<a class="standard" rel="noreferrer" href="https://www.rfc-editor.org/rfc/rfc9457.html#section-${escape(section)}">RFC 9457 §${escape(section)} ${icon("external")}</a>`
+const label = (problem: Problem | undefined) =>
+  (problem && `<span class="kind">${categories[problem.category]}</span>`) || ""
+const reference = (problem: Problem | undefined) => (problem && standard(problem.section)) || ""
 const row = (f: Finding) => `<details><summary>
 <span class="route"><b>${escape(f.method ?? "API")}</b> ${escape(f.path ?? location(f))}</span>
-<span><strong>${escape(f.message)}</strong><small>${escape(f.code)}</small></span>
+<span>${label(f.problem)}<strong>${escape(f.message)}</strong><small>${escape(f.code)}</small></span>
 <span class="severity" data-level="${f.severity}">${severity[f.severity]}</span><span class="arrow">${icon("expand")}</span></summary>
 <section class="advice"><h3>Suggested fix</h3><p>${escape(f.recommendation)}</p>
 <dl><dt>Target</dt><dd><code>${escape(f.operationId ?? "API metadata")}</code></dd>
-<dt>JSON Pointer</dt><dd><code>${escape(f.pointer || "(root)")}</code></dd></dl></section></details>`
+<dt>JSON Pointer</dt><dd><code>${escape(f.pointer || "(root)")}</code></dd></dl>${reference(f.problem)}</section></details>`
 function status(snapshot: Snapshot) {
   return Match.value(snapshot.state).pipe(
     Match.when("failed", () => ({
@@ -56,6 +67,11 @@ function status(snapshot: Snapshot) {
     Match.when(
       "ready",
       () =>
+        (snapshot.report?.uninspected?.length && {
+          state: "attention",
+          signal: icon("alert"),
+          title: "Documentation review incomplete",
+        }) ||
         (snapshot.report?.findings.length && {
           state: "attention",
           signal: icon("alert"),
@@ -65,15 +81,34 @@ function status(snapshot: Snapshot) {
     Match.exhaustive,
   )
 }
-const tabs = ["All", "Summaries", "Descriptions"] as const
+const baseTabs = ["All", "Summaries", "Descriptions"] as const
+const problemTabs = Object.values(categories)
+function tabsFor(findings: ReadonlyArray<Finding>) {
+  const present = problemTabs.filter((tab) =>
+    findings.some((f) => f.problem && categories[f.problem.category] === tab),
+  )
+  return [...baseTabs, ...present]
+}
 const includes = (tab: string, f: Finding) =>
   Match.value(tab).pipe(
     Match.when("Summaries", () => f.code.endsWith("summary")),
     Match.when("Descriptions", () => f.code.endsWith("description")),
-    Match.orElse(() => true),
+    Match.when("All", () => true),
+    Match.orElse((name) => Boolean(f.problem && categories[f.problem.category] === name)),
   )
 const matches = (search: string) => (f: Finding) =>
-  [f.path, f.method, f.operationId, f.code, f.pointer, f.message, f.severity, severity[f.severity]]
+  [
+    f.path,
+    f.method,
+    f.operationId,
+    f.code,
+    f.pointer,
+    f.message,
+    f.severity,
+    severity[f.severity],
+    f.problem?.category,
+    f.problem?.section,
+  ]
     .join(" ")
     .toLowerCase()
     .includes(search)
@@ -133,9 +168,12 @@ function findingsPanel(findings: ReadonlyArray<Finding>, path: string, tab: stri
   const predicate = matches(term.toLowerCase())
   const searched = findings.filter(predicate)
   const results = searched.filter((f) => includes(tab, f))
-  const links = tabs.map((label) => filterLink(label, term, tab, searched)).join("")
+  const links = tabsFor(findings)
+    .map((label) => filterLink(label, term, tab, searched))
+    .join("")
   const reset =
-    ((term || tab !== tabs[0]) && `<a class="reset" href="${escape(path)}#findings">Reset</a>`) ||
+    ((term || tab !== baseTabs[0]) &&
+      `<a class="reset" href="${escape(path)}#findings">Reset</a>`) ||
     ""
   const empty = `<div class="empty"><strong>No matching findings</strong><p>Try a different route, operation or rule.</p><a href="${escape(path)}">Clear filters</a></div>`
   return `<section aria-labelledby="findings">
@@ -163,6 +201,12 @@ export function pageHeader({ path, apiTitle, skip, section, linked }: Page) {
  <body>${skip}<header><nav aria-label="Documentation"><a class="brand" href="${escape(path)}">${icon("mark")}Effect Spectral</a><a href="/docs">API docs ${icon("external")}</a><a href="/openapi.json">OpenAPI ${icon("external")}</a></nav></header>${navigation}
 `
 }
+const gapRow = (gap: Gap) =>
+  `<li><code>${escape(gap.pointer)}</code><p>${escape(gap.message)}</p>${standard(gap.section)}</li>`
+const gaps = (notes: ReadonlyArray<Gap>) =>
+  (notes.length &&
+    `<section class="gaps" aria-labelledby="uninspected"><h2 id="uninspected">Uninspected checks <span>${notes.length}</span></h2><p>Review these parts manually. They do not affect the policy result.</p><ul>${notes.map(gapRow).join("")}</ul></section>`) ||
+  ""
 export const render = (
   snapshot: Snapshot,
   path: string,
@@ -171,8 +215,8 @@ export const render = (
   linked: boolean,
 ) => {
   const term = query.get("q")?.trim() ?? ""
-  const tab = tabs.find((label) => label === query.get("tab")) ?? "All"
   const findings = snapshot.report?.findings ?? []
+  const tab = tabsFor(findings).find((label) => label === query.get("tab")) ?? "All"
   const { state, signal, title } = status(snapshot)
   const skip = (findings.length && '<a class="skip" href="#findings">Skip to findings</a>') || ""
   const panel = (findings.length && findingsPanel(findings, path, tab, term)) || ""
@@ -187,6 +231,7 @@ export const render = (
  <div><strong>${title}</strong><div class="metadata">${policyLine(snapshot.report)}</div></div>
  <small class="run">Run #${snapshot.attempt} · ${time(snapshot.completedAt)}</small></div>
  ${coveragePanel(snapshot.report)}</div>
+ ${gaps(snapshot.report?.uninspected ?? [])}
  ${panel}
  <footer>Effect Spectral &nbsp; / &nbsp; OpenAPI 3.1</footer></main></body></html>`
 }

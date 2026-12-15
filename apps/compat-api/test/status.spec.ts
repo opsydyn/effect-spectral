@@ -24,6 +24,7 @@ test("the healthy app serves the audited spec beside Scalar", async ({ request }
         {
           code: "rfc9457-problem-details",
           severity: "warn",
+          problem: { category: "adoption", section: "3" },
           pointer: "/paths/~1v1~1ready/get/responses/503",
         },
       ],
@@ -42,6 +43,19 @@ test("the dashboard identifies the service and explains its non-blocking JSON wa
   await expect(page.getByRole("status")).toContainText("Documentation needs attention")
   await expect(page.getByRole("status")).toContainText("Policy passed")
   await expect(page.locator("summary")).toHaveCount(1)
+  await page.setViewportSize({ width: 360, height: 780 })
+  await page.getByRole("link", { name: "Adoption 1" }).press("Enter")
+  await expect(page.locator("summary")).toContainText("Adoption")
+  await page.getByRole("button", { name: "Re-run" }).click()
+  await expect(page.getByRole("link", { name: "Adoption 1" })).toHaveAttribute(
+    "aria-current",
+    "true",
+  )
   await page.locator("summary").press("Enter")
+  await expect(page.getByRole("link", { name: "RFC 9457 §3" })).toHaveAttribute(
+    "href",
+    "https://www.rfc-editor.org/rfc/rfc9457.html#section-3",
+  )
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360)
   await expect(page.getByText(/Use HttpApiSchema.asProblem/)).toBeVisible()
 })

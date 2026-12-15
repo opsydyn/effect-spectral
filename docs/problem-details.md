@@ -22,6 +22,22 @@ All seven rules are off under recommended. Strict uses the following defaults. O
 { "preset": "strict", "rules": { "rfc9457-problem-details": "error" } }
 ```
 
+## Review the dashboard
+
+Open `/docs/quality` and use the filters above Findings. Each category appears when a corresponding finding exists. The label describes what the check found and stays the same when a team changes severity. Expand a row to see the remedy, operation, JSON Pointer and an RFC Editor link. Following the link sends no referrer.
+
+| Filter      | Meaning                                                | Action                                                                                                      |
+| ----------- | ------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------- |
+| Adoption    | The error response lacks the preferred representation. | Review client compatibility before adding or replacing a media type.                                        |
+| Malformed   | The declaration or example fails an enabled rule.      | Check the value against the linked section and rerun the check.                                             |
+| Uninspected | A rule could not establish the required shape.         | Resolve the reference or review the schema manually. Existing strict failures continue to block by default. |
+
+The separate **Uninspected checks** panel lists constraints and examples that were skipped without producing a policy finding. A policy can pass while the dashboard says **Documentation review incomplete**. For example, an explicit object can pass the shape check while an `allOf` constraint or an externally stored example remains unchecked. Findings from known bad values remain visible alongside these notes.
+
+The JSON report adds `problem.category` and `problem.section` to built-in Problem Details findings. Categories are `adoption`, `malformed` and `uninspected`. Sections follow [the representation](https://www.rfc-editor.org/rfc/rfc9457.html#section-3) and [individual members](https://www.rfc-editor.org/rfc/rfc9457.html#section-3.1). The optional top-level `uninspected` array holds supplementary notes with `pointer`, `section` and `message`. Consumers looking for all review work should inspect both locations. Existing thresholds apply to findings only. A missing local reference may also trigger Spectral's own `invalid-ref` error.
+
+The checker flags composition at the root or standard members, ignored constraints beside schema references, unreachable schema references and named examples without inline values. It reports recognised limits only for enabled checks. Empty notes do not establish complete schema evaluation. Review [the local evidence](evidence/p9-dashboard.json) before changing gates.
+
 ## Use native Effect encoding
 
 ```ts
@@ -44,7 +60,7 @@ The [Elysia 1.5.3 rule](https://github.com/opsydyn/elysia-spectral/blob/116fbf8/
 | Problem object declaring status 404 | None             | Status consistency error |
 | Problem object declaring status 503 | None             | None                     |
 
-**Next priorities.** Compare declared responses with observed headers and payloads across content negotiation and middleware failures. Track stable problem type identities and conflicting titles across operations, allowing localisation. Show unsupported or uninspected schemas separately in the dashboard. Keep organisation-specific requirements such as a mandatory trace ID in an explicitly registered policy. Share fixtures before extracting shared implementation.
+**Next priorities.** Compare declared responses with observed headers and payloads across content negotiation and middleware failures. Track stable problem type identities and conflicting titles across operations, allowing localisation. Keep organisation-specific requirements such as a mandatory trace ID in an explicitly registered policy. Share fixtures before extracting shared implementation.
 
 ## Boundaries and replay
 

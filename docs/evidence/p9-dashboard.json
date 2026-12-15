@@ -1,0 +1,62 @@
+{
+  "phase": "P9.4",
+  "date": "2026-12-15",
+  "baseCommit": "e1d28a8",
+  "scope": "Local working tree",
+  "checks": {
+    "commands": ["bun install --frozen-lockfile", "bun run check"],
+    "tasksPassed": 13,
+    "seconds": 11.028,
+    "passed": { "examples": 89, "properties": 8, "model": 6, "devAppE2E": 34, "compatApiE2E": 5 }
+  },
+  "dashboard": {
+    "playwright": {
+      "viewport": [360, 780],
+      "checks": [
+        "Adoption filter by keyboard",
+        "Selected filter persists after refresh",
+        "RFC 9457 section 3 link target",
+        "No horizontal overflow"
+      ]
+    },
+    "http": [
+      "Separate malformed status and uninspected reference filters",
+      "Escaped example pointer",
+      "No false clean state for passing partial inspection"
+    ],
+    "regressions": [
+      "Inactive rules emit no inspection notes",
+      "Spectral invalid-ref retained",
+      "Explicit defect preserved alongside composition and reference siblings",
+      "Five member sections checked"
+    ]
+  },
+  "installed": {
+    "command": "bun moon run root:qualify",
+    "passed": true,
+    "seconds": 15.231,
+    "archiveSha256": "29ddf62edc4e70c5d2653ffb057ba4e4123be2eb33411bf680c0617747aed85a",
+    "runtimes": ["Bun 1.4.4", "Node 24.15.0"],
+    "cliExit": { "malformedStatus": 1, "externalExampleWithReviewNote": 0, "matchingStatus": 0 }
+  },
+  "mutation": {
+    "tool": "Mutant Café 0.2.0",
+    "directory": "packages/effect-spectral",
+    "command": "bun run mutant-cafe --file src/problem-review.ts --warm --jobs 2 --output <temporary>/mutants",
+    "seconds": 8.97,
+    "selected": 7,
+    "run": 7,
+    "caught": 7,
+    "survivors": [],
+    "timeouts": 0,
+    "unviable": 0,
+    "untested": 0,
+    "unreliable": 0,
+    "notMutated": 8
+  },
+  "gaps": [
+    "Recognised inspection limits only",
+    "Mutation run scoped to problem-review.ts",
+    "No hosted CI, VoiceOver or human release review"
+  ]
+}

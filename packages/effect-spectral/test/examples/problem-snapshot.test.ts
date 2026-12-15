@@ -102,3 +102,80 @@ function* literals() {
   ])
 }
 it.effect("matches every enum and schema example against the response", () => Effect.gen(literals))
+function* partial() {
+  const schema = { type: "object", allOf: [ref] }
+  const examples = { "private/key": { externalValue: "https://private.invalid/hidden" } }
+  const report = yield* inspect({ 404: issue({ schema, examples }) })
+  expect(report.passed).toBeTruthy()
+  expect(report.findings).toEqual([])
+  expect(report.uninspected?.map((gap) => gap.pointer).sort()).toEqual([
+    "/paths/~1items/get/responses/404/content/Application~1Problem+JSON; charset=utf-8/examples/private~1key",
+    "/paths/~1items/get/responses/404/content/Application~1Problem+JSON; charset=utf-8/schema",
+  ])
+  expect(report.uninspected?.map((gap) => gap.message).join(" ")).not.toContain("private.invalid")
+}
+it.effect("distinguishes skipped composition and external examples from a complete pass", () =>
+  Effect.gen(partial),
+)
+function* blocked() {
+  const report = yield* inspect({ 404: issue({ schema: ref, example: { status: 500 } }) }, ref)
+  expect(report.findings).toEqual(
+    expect.arrayContaining([
+      expect.objectContaining({
+        code: "rfc9457-object-schema",
+        problem: { category: "uninspected", section: "3" },
+      }),
+      expect.objectContaining({
+        code: "rfc9457-status-consistency",
+        problem: { category: "malformed", section: "3.1.2" },
+      }),
+    ]),
+  )
+  expect(report.passed).toBeFalsy()
+}
+it.effect(
+  "keeps unresolved references blocking and checks their inline examples independently",
+  () => Effect.gen(blocked),
+)
+function* memberOnly() {
+  const get = {
+    summary: "X",
+    description: "Lookup",
+    responses: {
+      404: issue({ schema: ref, examples: { remote: { $ref: "#/components/examples/Issue" } } }),
+    },
+  }
+  const document = decode({
+    openapi: "3.1.0",
+    info: { title: "X", description: "Lookup", version: "1" },
+    paths: { "/items": { get } },
+  })
+  const normal = yield* inspectDocumentation(document, resolvePolicy({}))
+  expect(normal.uninspected).toBeUndefined()
+  const policy = resolvePolicy({
+    rules: { "rfc9457-status-consistency": "error", "rfc9457-title-string": "error" },
+  })
+  const report = yield* inspectDocumentation(document, policy)
+  expect(report.findings).toEqual(normal.findings)
+  expect(report.findings.map((f) => f.code)).toEqual(["invalid-ref", "invalid-ref"])
+  expect(report.passed).toBeFalsy()
+  expect(report.uninspected).toHaveLength(2)
+}
+it.effect("reports shared gaps once when only member checks are enabled", () =>
+  Effect.gen(memberOnly),
+)
+function* combined() {
+  const schema = { ...ref, properties: { title: { type: "string" } } }
+  const status = { type: "string", anyOf: [{ type: "integer" }] }
+  const report = yield* inspect(
+    { 404: issue({ schema }) },
+    { type: "object", properties: { status } },
+  )
+  expect(report.findings).toMatchObject([
+    { code: "rfc9457-status-consistency", problem: { category: "malformed" } },
+  ])
+  expect(report.uninspected?.map((note) => note.section).sort()).toEqual(["3", "3.1.2"])
+}
+it.effect("retains known defects alongside skipped reference siblings and composition", () =>
+  Effect.gen(combined),
+)

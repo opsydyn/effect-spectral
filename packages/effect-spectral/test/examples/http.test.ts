@@ -192,3 +192,52 @@ async function scopedRules({ onTestFinished }: import("vitest").TestContext) {
   expect(inspect).toHaveBeenCalledTimes(2)
 }
 it("captures injected rules at route installation and keeps callback errors private", scopedRules)
+
+const qualityPage = new URL("http://localhost/docs/quality")
+function qualityFor(schema: unknown, examples: unknown) {
+  const content = { "application/problem+json": { schema, examples } }
+  const endpoint = HttpApiEndpoint.get("find", "/lookup")
+    .annotate(OpenApi.Override, { responses: { 404: { description: "Missing", content } } })
+    .annotate(OpenApi.Description, "Look up a title")
+    .annotate(OpenApi.Summary, "Lookup")
+  const catalog = HttpApiGroup.make("catalog")
+    .add(endpoint)
+    .annotate(OpenApi.Description, "Catalog")
+  const service = HttpApi.make("Lookup").add(catalog).annotate(OpenApi.Description, "Books")
+  return HttpRouter.toWebHandler(HttpApiSpectral.layer(service, { preset: "strict" }), {
+    disableLogger: true,
+  })
+}
+async function incomplete({ onTestFinished }: import("vitest").TestContext) {
+  const app = qualityFor(
+    { type: "object", oneOf: [{ type: "object" }] },
+    { "<script>/a": { externalValue: "https://private.invalid/hidden" } },
+  )
+  onTestFinished(app.dispose)
+  const html = await (await app.handler(new Request(qualityPage))).text()
+  expect(html).toContain("Documentation review incomplete")
+  expect(html).toContain("Policy passed")
+  expect(html).toContain("Uninspected checks <span>2")
+  expect(html).toContain("&lt;script&gt;~1a")
+  expect(html).not.toContain("private.invalid")
+  expect(html).not.toContain("All documentation checks passed")
+}
+it("shows partial inspection even with a passing policy and no findings", incomplete)
+async function filtered({ onTestFinished }: import("vitest").TestContext) {
+  const app = qualityFor(
+    { $ref: "https://private.invalid/problem" },
+    { bad: { value: { status: 500 } } },
+  )
+  onTestFinished(app.dispose)
+  const page = async (tab: string) =>
+    (await app.handler(new Request(qualityPage.href + "?tab=" + tab))).text()
+  const skipped = await page("Uninspected")
+  expect(skipped).toContain("Bundle the referenced schema")
+  expect(skipped).not.toContain("private.invalid")
+  expect(skipped).not.toContain("rfc9457-status-consistency")
+  const invalid = await page("Malformed")
+  expect(invalid).toContain("rfc9457-status-consistency")
+  expect(invalid).toContain("https://www.rfc-editor.org/rfc/rfc9457.html#section-3.1.2")
+  expect(invalid).not.toContain("Bundle the referenced schema")
+}
+it("filters malformed examples separately from uninspected references", filtered)

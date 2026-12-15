@@ -25,6 +25,8 @@ spec.components.schemas.Problem = {
 writeFileSync("wrong-status.json", JSON.stringify(spec))
 spec.components.schemas.Problem.properties.status.const = 503
 writeFileSync("valid-problem.json", JSON.stringify(spec))
+response.content["application/problem+json"].examples = { archived: { externalValue: "https://example.invalid/problem" } }
+writeFileSync("partial-problem.json", JSON.stringify(spec))
 JS
 check_exit() {
   local expected=$1
@@ -66,6 +68,9 @@ for runtime in node bun; do
   node -e 'const r=require("./output.json"); require("node:assert/strict").deepEqual([r.passed,r.findings.map(f=>[f.code,f.severity])],[true,[["rfc9457-problem-details","warn"]]])'
   check_exit 1 "${command[@]}" lint wrong-status.json
   node -e 'require("node:assert/strict").deepEqual(require("./output.json").findings.map(f=>f.code),["rfc9457-status-consistency"])'
+  node -e 'require("node:assert/strict").deepEqual(require("./output.json").findings[0].problem,{category:"malformed",section:"3.1.2"})'
+  check_exit 0 "${command[@]}" lint partial-problem.json
+  node -e 'const r=require("./output.json");require("node:assert/strict").deepEqual([r.passed,r.findings,r.uninspected.map(n=>n.pointer)],[true,[],["/paths/~1v1~1ready/get/responses/503/content/application~1problem+json/examples/archived"]])'
   check_exit 0 "${command[@]}" lint valid-problem.json
   node -e 'require("node:assert/strict").deepEqual(require("./output.json").findings,[])'
   check_exit 1 "${command[@]}" lint library-v1.json

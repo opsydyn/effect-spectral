@@ -106,6 +106,8 @@ Only inject trusted code. Callbacks have process privileges and synchronous work
 
 ## RFC 9457 Problem Details
 
+The dashboard separates adoption, malformed declarations and uninspected findings. Expand a finding to read the relevant RFC section. The JSON report adds `finding.problem.category` and `finding.problem.section` for these rules. Existing severity overrides and thresholds still apply. Check the optional `report.uninspected` list for skipped constraints or examples even when policy passes. Each entry includes a JSON Pointer, section and review guidance.
+
 Strict warns when a 4xx or 5xx response lacks `application/problem+json`. This is an adoption policy. [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457.html#section-3) describes the representation. Set `{"rules":{"rfc9457-problem-details":"error"}}` to require it or choose `off` to keep an existing JSON contract.
 
 For declared problem responses, strict checks the object schema and standard members at error severity. The IDs are `rfc9457-object-schema`, `rfc9457-type-uri`, `rfc9457-instance-uri`, `rfc9457-title-string`, `rfc9457-detail-string` and `rfc9457-status-consistency`. Recommended leaves all seven off. Members are optional and extensions are allowed.

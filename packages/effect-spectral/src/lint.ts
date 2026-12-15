@@ -1,3 +1,4 @@
+import { problemReview, type Gap, type ReviewRun } from "./problem-review.js"
 import { prepareRules, inspectRules, type OperationRule } from "./custom.js"
 import { serverRules, serverGuidance } from "./server-rules.js"
 import { levels, resolvePolicy, decodePolicy, type Policy, type Options } from "./policy.js"
@@ -58,12 +59,12 @@ const required = (
   resolved: false,
   then: { field, function: validate },
 })
-const createEngine = ({ rules }: Policy, spec: Documentation) => {
+const createEngine = ({ rules }: Policy, spec: Documentation, review: ReviewRun) => {
   const engine = new Spectral({ resolver: new Resolver() })
   engine.setRuleset({
     rules: {
       ...serverRules(rules, operations, spec, encodeSegment),
-      ...problemRules(rules, operations, spec.components?.schemas ?? {}, encodeSegment),
+      ...problemRules(review, rules, operations, spec.components?.schemas ?? {}, encodeSegment),
       "info-description": required("$.info", "description", rules["info-description"]),
       "operation-description": required(operations, "description", rules["operation-description"]),
       "effect-operation-summary": required(
@@ -113,7 +114,7 @@ const problemGuidance = Match.type<string>().pipe(
   Match.when(
     "rfc9457-problem-details",
     () =>
-      "Use HttpApiSchema.asProblem for an error class or HttpApiSchema.asJson with application/problem+json for a structured error.",
+      "This policy encourages a common error format. Use HttpApiSchema.asProblem for an error class or HttpApiSchema.asJson with application/problem+json for a structured error.",
   ),
   Match.when(
     "rfc9457-object-schema",
@@ -155,28 +156,34 @@ const guidance = Match.type<string>().pipe(
   ),
   Match.orElse((code) => serverGuidance.get(code) ?? problemGuidance(code)),
 )
-const normalize = (spec: Documentation) => (diagnostic: ISpectralDiagnostic) => ({
-  code: String(diagnostic.code),
-  message: diagnostic.message,
-  recommendation: guidance(String(diagnostic.code)),
-  severity: levels[diagnostic.severity],
-  pointer: diagnostic.path.map(escapeSegment).join(""),
-  ...operationDetails(spec, diagnostic.path),
-})
+const normalize = (spec: Documentation, review: ReviewRun) => (diagnostic: ISpectralDiagnostic) => {
+  const pointer = diagnostic.path.map(escapeSegment).join("")
+  return {
+    code: String(diagnostic.code),
+    message: diagnostic.message,
+    recommendation: guidance(String(diagnostic.code)),
+    severity: levels[diagnostic.severity],
+    pointer,
+    ...review.describe(String(diagnostic.code), pointer),
+    ...operationDetails(spec, diagnostic.path),
+  }
+}
 
 type Finding = Readonly<ReturnType<ReturnType<typeof normalize>>>
 export type Report = {
   readonly policy: Policy & {
     readonly custom?: ReadonlyArray<Pick<OperationRule, "id" | "severity">>
   }
+  readonly uninspected?: ReadonlyArray<Gap>
   readonly passed: boolean
   readonly coverage: ReturnType<typeof coverage>
   readonly findings: ReadonlyArray<Finding>
 }
 function* inspect(spec: Documentation, policy: Policy) {
   const rules = yield* prepareRules(policy)
+  const review = problemReview()
   const engine = yield* Effect.try({
-    try: () => createEngine(policy, spec),
+    try: () => createEngine(policy, spec, review),
     catch: (cause) => new RulesetError({ cause }),
   })
   const diagnostics = yield* Effect.tryPromise({
@@ -184,12 +191,19 @@ function* inspect(spec: Documentation, policy: Policy) {
     catch: (cause) => new ExecutionError({ cause }),
   })
   const additional = yield* inspectRules(rules, spec, encodeSegment)
-  const findings = [...diagnostics.map(normalize(spec)), ...additional]
+  const findings = [...diagnostics.map(normalize(spec, review)), ...additional]
   const custom = rules.map(({ id, severity }) => ({ id, severity }))
   const applied = (custom.length && { ...policy, custom }) || policy
   const limit = { error: 0, warn: 1, info: 2, hint: 3, never: -1 }[policy.failOn]
   const passed = findings.every((finding) => levels.indexOf(finding.severity) > limit)
-  const report: Report = { policy: applied, passed, coverage: coverage(spec), findings }
+  const uninspected = review.notes()
+  const report: Report = {
+    policy: applied,
+    passed,
+    coverage: coverage(spec),
+    findings,
+    ...(uninspected.length && { uninspected }),
+  }
   return report
 }
 export const inspectDocumentation = Effect.fnUntraced(inspect)

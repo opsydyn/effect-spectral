@@ -49,6 +49,14 @@ function* members() {
     .annotate({ identifier: "Broken" })
     .pipe(status, problem)
   const report = yield* HttpApiSpectral.lint(endpoint(error), strict)
+  const links = report.findings.filter((f) => f.problem).map((f) => [f.code, f.problem?.section])
+  expect(Object.fromEntries(links)).toEqual({
+    "rfc9457-type-uri": "3.1.1",
+    "rfc9457-status-consistency": "3.1.2",
+    "rfc9457-title-string": "3.1.3",
+    "rfc9457-detail-string": "3.1.4",
+    "rfc9457-instance-uri": "3.1.5",
+  })
   expect(codes(report)).toEqual([
     "rfc9457-detail-string",
     "rfc9457-instance-uri",
@@ -96,4 +104,18 @@ function* overrides() {
 }
 it.effect("keeps recommended unchanged and honours explicit severity overrides", () =>
   Effect.gen(overrides),
+)
+
+function* categories() {
+  const error = Schema.String.pipe(status, problem)
+  const report = yield* HttpApiSpectral.lint(endpoint(error), strict)
+  expect(report.findings).toContainEqual(
+    expect.objectContaining({
+      code: "rfc9457-object-schema",
+      problem: { category: "malformed", section: "3" },
+    }),
+  )
+}
+it.effect("identifies malformed problem bodies with the relevant RFC section", () =>
+  Effect.gen(categories),
 )

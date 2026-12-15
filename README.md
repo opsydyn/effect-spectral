@@ -46,6 +46,8 @@ Findings include a JSON Pointer to the closest existing node. Operation findings
 
 ## Read coverage and recommendations
 
+For [Problem Details](docs/problem-details.md#review-the-dashboard), filter by adoption, malformed declarations or uninspected findings. Check the separate review notes even when the policy passes.
+
 Each finding includes a `recommendation` with the Effect annotation to review. The dashboard displays this same text. Coverage describes the whole generated document even when you filter the findings. It never changes the policy result.
 
 `report.coverage` contains five pairs of `documented` and `total` counts. A zero denominator appears as N/A. Count text only if at least one character remains after trimming.
