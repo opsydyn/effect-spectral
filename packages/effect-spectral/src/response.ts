@@ -1,4 +1,4 @@
-import { verifyStream } from "./response-stream.js"
+import { verifyStream, type Progress } from "./response-stream.js"
 import { openApiDrift, type PublicationIssue } from "./response-openapi.js"
 import { readBody } from "./response-body.js"
 import { acceptsHeaders } from "./response-headers.js"
@@ -14,6 +14,7 @@ import {
 
 type Reason =
   | PublicationIssue
+  | "expected-sse"
   | "short-stream"
   | "invalid-stream-sample"
   | "invalid-event"
@@ -136,6 +137,7 @@ function accepts(schema: Schema.Top, value: unknown) {
   return Exit.isSuccess(decode(value))
 }
 const isGet = Schema.is(Schema.Literal("GET"))
+const isSse = Schema.is(Schema.Literal("sse"))
 const isHead = Schema.is(Schema.Literal("HEAD"))
 const emptyFailure = Match.type<"body-too-large" | "body-unavailable">().pipe(
   Match.when("body-too-large", () => "unexpected-body" as const),
@@ -206,6 +208,7 @@ function* checkRepresentation(
   method: string,
   accepted: ReadonlyArray<Variant>,
   limit: number,
+  progress: Progress | undefined,
 ) {
   const { response, streamSampleSize: sample } = input
   const error = (reason: Reason) => new ResponseContractError({ ...observed, reason })
@@ -216,6 +219,10 @@ function* checkRepresentation(
   const validSample = sample !== undefined && Number.isSafeInteger(sample) && sample > 0
   const sampling = entry !== undefined && validSample
   yield* Effect.void.pipe(
+    Effect.filterOrFail(
+      () => progress === undefined || isSse(entry?.mode),
+      () => error("expected-sse"),
+    ),
     Effect.filterOrFail(
       () => sample === undefined || sampling,
       () => error("invalid-stream-sample"),
@@ -231,7 +238,7 @@ function* checkRepresentation(
     Effect.map(() => undefined),
   )
   function inspect(schema: HttpApiSchema.StreamSchema) {
-    return verifyStream(response, schema, limit, sample).pipe(
+    return verifyStream(response, schema, limit, sample, progress).pipe(
       Effect.mapError(error),
       Effect.catchDefect(() => Effect.fail(error("contract-error"))),
     )
@@ -258,6 +265,20 @@ export const verifyResponse = <
       HttpApiGroup.EndpointsWithIdentifier<Groups, NoInfer<Group>>
     >
   },
+) => verifyConnectedResponse(api, input, undefined)
+export const verifyConnectedResponse = <
+  Id extends string,
+  Groups extends HttpApiGroup.Constraint,
+  Group extends HttpApiGroup.Identifier<Groups>,
+>(
+  api: HttpApi.HttpApi<Id, Groups>,
+  input: Input & {
+    readonly group: Group
+    readonly endpoint: HttpApiEndpoint.Identifier<
+      HttpApiGroup.EndpointsWithIdentifier<Groups, NoInfer<Group>>
+    >
+  },
+  progress: Progress | undefined,
 ) => {
   function* verify() {
     const { group, endpoint, response, expectedStatus, expectedMediaType } = input
@@ -331,7 +352,7 @@ export const verifyResponse = <
         () => error(drift || "contract-error"),
       ),
     )
-    const stream = yield* verifyRepresentation(input, observed, method, accepted, limit)
+    const stream = yield* verifyRepresentation(input, observed, method, accepted, limit, progress)
     const metadata = { ...observed, method, path: route.path } as const
     return { ...metadata, stream } as const
   }

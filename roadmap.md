@@ -95,8 +95,9 @@ The reference implementation lives in `apps/dev-app`. Mount Scalar, the generate
 - [x] Replay generated problem statuses, scoped mutation testing and installed cross-framework qualification. [Local evidence](docs/evidence/p10-response.json).
 - [x] Verify declared headers, bound cloned reads and detect generated OpenAPI response drift after overrides. [Extension evidence](docs/evidence/p10-contract.json).
 - [x] Check declared HEAD and GET fallback, finite and sampled NDJSON, server-sent events and raw byte streams. [Stream evidence](docs/evidence/p10-stream.json).
+- [x] Verify [SSE recovery and HTTP/1.1 WebSocket upgrades](docs/transport-verification.md), including cursor replay, cancellation during each phase, nonce validation and subprotocol negotiation. [Transport evidence](docs/evidence/p10-transport.json).
 
-Upgraded connections and SSE reconnect journeys remain outside response verification.
+WebSocket frames, extension negotiation and application-specific event ordering remain outside these checks.
 
 ## Assurance work alongside each milestone
 

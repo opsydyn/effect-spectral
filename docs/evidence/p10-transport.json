@@ -1,0 +1,96 @@
+{
+  "phase": "P10 SSE recovery and WebSocket handshakes",
+  "date": "2026-12-15",
+  "baseCommit": "0d3341a",
+  "scope": "Local working tree, Bun 1.4.4, Node 24.15.0, Effect 4.2.1",
+  "checks": {
+    "commands": ["bun install --frozen-lockfile", "bun run check"],
+    "tasksPassed": 13,
+    "seconds": 20.58,
+    "passed": {
+      "examples": 128,
+      "properties": 9,
+      "model": 6,
+      "devAppE2E": 34,
+      "compatApiE2E": 5
+    }
+  },
+  "behavior": {
+    "SSE": {
+      "file": "packages/effect-spectral/test/examples/recovery.test.ts",
+      "clock": "Effect TestClock",
+      "cases": [
+        "retry after 50ms with cursor",
+        "interrupt connect, read and backoff",
+        "reset empty ID",
+        "connection failure, EOF and retry exhaustion",
+        "transport failure before and after validated progress",
+        "reject malformed events, explicit failures and HTTP 204",
+        "enforce SSE declaration and byte budget",
+        "reject silent header normalization"
+      ]
+    },
+    "websocket": {
+      "file": "packages/effect-spectral/test/examples/websocket.test.ts",
+      "cases": [
+        "RFC 6455 nonce and accept",
+        "changed nonce, stale accept",
+        "method, host, status, version, connection tokens and upgrade",
+        "case-sensitive subprotocol negotiation and unsupported extensions"
+      ]
+    }
+  },
+  "installed": {
+    "command": "bun moon run root:qualify-parity",
+    "seconds": 38.014,
+    "archiveSha256": "af62a5ab73006d2cfb4507e9c41ce58ee9a6f390170baf06369e31b1fbc1e1c8",
+    "readmeAndCli": ["Bun", "Node"],
+    "transport": "qualification/cli/transport.test.ts.in",
+    "bunLoopback": [
+      "Two connections for two events, observed cursor sequence [null, a]",
+      "Native Bun WebSocket upgrade with random 16-byte key and observed 101 over TCP"
+    ],
+    "pinnedElysiaFixtureReplay": true
+  },
+  "mutation": {
+    "tool": "Mutant Café 0.2.0",
+    "directory": "packages/effect-spectral",
+    "preliminary": {
+      "command": "bun run mutant-cafe --file src/recovery.ts --file src/websocket.ts --warm --jobs 2 --output <temp>/mutants",
+      "seconds": 65.77,
+      "selected": 25,
+      "run": 25,
+      "skipped": 0,
+      "caught": 25,
+      "missed": 0,
+      "timeouts": 0,
+      "unviable": 0,
+      "untested": 0,
+      "unreliable": 0,
+      "notMutated": 37,
+      "survivors": []
+    },
+    "final": {
+      "command": "bun run mutant-cafe --file src/recovery.ts --file src/websocket.ts --file src/response-stream.ts --warm --jobs 2 --output <temp>/repeat",
+      "seconds": 110.3,
+      "selected": 54,
+      "run": 54,
+      "skipped": 0,
+      "caught": 54,
+      "missed": 0,
+      "timeouts": 0,
+      "unviable": 0,
+      "untested": 0,
+      "unreliable": 0,
+      "notMutated": 78,
+      "survivors": []
+    }
+  },
+  "gaps": [
+    "Loopback transport proof on Bun only",
+    "Synthetic interruption tests, no browser EventSource or hosted reconnect test",
+    "No ordering or deduplication guarantee",
+    "HTTP/1.1 handshake only, no extension, frame or close verification",
+    "No hosted CI or release approval"
+  ]
+}

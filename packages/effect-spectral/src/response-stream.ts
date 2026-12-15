@@ -1,8 +1,12 @@
-import { ByteSize, Effect, Match, Option, Schema, Stream } from "effect"
+import { ByteSize, Duration, Effect, Match, Option, Schema, Stream } from "effect"
 import { Ndjson, Sse } from "effect/encoding"
 import { HttpApiSchema } from "effect/http-api"
 import { openReader } from "./response-body.js"
 
+export type Progress = {
+  readonly event: (id: string | undefined) => void
+  readonly retry: (millis: number) => void
+}
 type Declaration = HttpApiSchema.StreamSchema
 type Bytes = Stream.Stream<Uint8Array, "body-unavailable" | "body-too-large">
 type Reader = ReadableStreamDefaultReader<Uint8Array>
@@ -51,11 +55,24 @@ function records(source: Bytes, entry: HttpApiSchema.StreamNdjson<Schema.Top>) {
     Stream.map(() => 1),
   )
 }
-function events(source: Bytes, entry: Extract<Declaration, { _tag: "StreamSse" }>) {
+function events(
+  source: Bytes,
+  entry: Extract<Declaration, { _tag: "StreamSse" }>,
+  progress: Progress | undefined,
+) {
+  function retry(signal: Sse.Retry) {
+    progress?.retry(Duration.toMillis(signal.duration))
+    return "stream-retry" as const
+  }
   const validate = decode(entry.events)
   function validateEvent({ event, id, data }: Sse.Event) {
+    function record() {
+      progress?.event(id)
+      return Effect.void
+    }
     const parsed = validate({ event, id, data }).pipe(
       Effect.mapError(() => "invalid-event" as const),
+      Effect.tap(record),
     )
     return Match.value(event).pipe(
       Match.when("effect/http-api/stream/failure", () => Effect.fail("stream-failure" as const)),
@@ -65,7 +82,7 @@ function events(source: Bytes, entry: Extract<Declaration, { _tag: "StreamSse" }
   const issue = Match.type<unknown>().pipe(
     Match.when("body-unavailable", () => "body-unavailable" as const),
     Match.when("body-too-large", () => "body-too-large" as const),
-    Match.when(Sse.Retry.is, () => "stream-retry" as const),
+    Match.when(Sse.Retry.is, retry),
     Match.orElse(() => "invalid-event" as const),
   )
   const decoder = Sse.decode()
@@ -77,10 +94,10 @@ function events(source: Bytes, entry: Extract<Declaration, { _tag: "StreamSse" }
     Stream.map(() => 1),
   )
 }
-function units(source: Bytes, entry: Declaration) {
+function units(source: Bytes, entry: Declaration, progress: Progress | undefined) {
   return Match.value(entry).pipe(
     Match.tag("StreamNdjson", (schema) => records(source, schema)),
-    Match.tag("StreamSse", (schema) => events(source, schema)),
+    Match.tag("StreamSse", (schema) => events(source, schema, progress)),
     Match.tag("StreamUint8Array", () => Stream.map(source, (chunk) => chunk.byteLength)),
     Match.exhaustive,
   )
@@ -90,6 +107,7 @@ function* inspect(
   entry: Declaration,
   limit: number,
   sample: number | undefined,
+  progress: Progress | undefined,
 ) {
   const target = sample ?? Infinity
   const coverage = Match.value(sample).pipe(
@@ -98,7 +116,7 @@ function* inspect(
   )
   function run(reader: Reader) {
     const source = chunks(reader, limit)
-    return units(source, entry).pipe(
+    return units(source, entry, progress).pipe(
       Stream.scan(
         () => 0,
         (count, size) => count + size,
@@ -108,7 +126,12 @@ function* inspect(
       Effect.map(Option.getOrElse(() => 0)),
     )
   }
-  const reader = yield* openReader(response)
+  // Reconnecting journeys own the body. A single-response check leaves it with the caller.
+  const source = Match.value(progress).pipe(
+    Match.when(undefined, () => () => response.clone()),
+    Match.orElse(() => () => response),
+  )
+  const reader = yield* openReader(source)
   const count = Option.match(reader, { onSome: run, onNone: () => Effect.succeed(0) })
   return yield* count.pipe(
     Effect.filterOrFail(

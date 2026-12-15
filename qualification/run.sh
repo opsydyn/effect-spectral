@@ -55,6 +55,7 @@ fi
 
 cp "$root/qualification/cli/wire.ts.in" cli/wire.ts
 cp "$root/qualification/cli/response.test.ts.in" cli/response.test.ts
+cp "$root/qualification/cli/transport.test.ts.in" cli/transport.test.ts
 cp "$root/qualification/cli/problem.test.ts.in" cli/problem.test.ts
 cp "$root/qualification/cli/status.test.ts.in" cli/status.test.ts
 cp "$root/apps/compat-api/src/api.ts" http.ts
@@ -83,6 +84,7 @@ bun run tsc "${typecheck[@]}" cli/*.ts
 bun run status
 bun cli/problem.test.ts
 bun cli/response.test.ts
+bun cli/transport.test.ts
 case ${1:-} in
   --parity)
     bash "$root/qualification/parity/run.sh" "${ELYSIA_ROOT:-$root/../elysia-spectral}" "$work/reference"

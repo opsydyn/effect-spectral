@@ -1,3 +1,7 @@
+import { verifyWebSocketUpgrade } from "./websocket.js"
+export { WebSocketUpgradeError } from "./websocket.js"
+import { verifySse } from "./recovery.js"
+export { SseConnectionError } from "./recovery.js"
 import { verifyResponse } from "./response.js"
 export { ResponseContractError } from "./response.js"
 import { Rules, rulesLayer } from "./custom.js"
@@ -87,6 +91,8 @@ export const HttpApiSpectral = {
   Policy: policySchema,
   rulesLayer,
   verifyResponse,
+  verifySse,
+  verifyWebSocketUpgrade,
   compare,
   audit,
   lint,
