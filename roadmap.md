@@ -111,6 +111,13 @@ Raw frame fragmentation, masking, negotiated extensions and application-specific
 - [x] P11.4 · [Inspect Triangle of Trust reports](docs/ci-evidence.md#review-in-the-dashboard) in HTML and JSON. Show PR regressions, survivors and keyboard-accessible replay commands. [Local evidence](docs/evidence/p11-trust-dashboard.json).
 - [ ] Verify hosted artifact publication and download on a main run and a PR. Rehearse a blocked regression before enabling required checks.
 
+## P12 · Dashboard fault injection and exploration
+
+- [x] Exercise the shared cache with Tear under overlapping requests, cancellation, inspection failure, runtime timeout and retry. Record and replay scheduler choices.
+- [x] Include the bounded simulation campaign in workspace checks and the trust report. Verify concurrent HTTP readers and replay a deliberate stale-report regression.
+- [x] Trial a bounded Bombadil session on loopback and rerun the saved trace. [Assessment](docs/dashboard-simulation.md) · [Local evidence](docs/evidence/p12.json).
+- [ ] Validate a dashboard-specific liveness property against a deliberate UI deadlock before adopting nightly exploration.
+
 ## Assurance work alongside each milestone
 
 Use inherited Moon tasks scoped to participating projects. This table is the target schedule. Only tasks present in Moon configuration are executable. Leave caching off until lockfiles, toolchains, configs, seeds and all source inputs are hashed. Never cache fresh exploration.

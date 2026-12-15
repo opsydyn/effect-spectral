@@ -1,0 +1,112 @@
+{
+  "milestone": "P12",
+  "environment": "macOS arm64 local working tree",
+  "revision": "e454e207d999269bb0d26dd110b2e3cb8f08f0c4",
+  "workspace": "dirty",
+  "commands": [
+    "bun install --frozen-lockfile",
+    "MOON_CONCURRENCY=2 bun run trust",
+    "bun moon run root:qualify-parity"
+  ],
+  "durationMs": 102699,
+  "gate": {
+    "passed": true,
+    "reasons": []
+  },
+  "tasks": 14,
+  "examples": 152,
+  "properties": 9,
+  "model": 9,
+  "playwright": [43, 5],
+  "mutation": {
+    "version": "0.2.0",
+    "recordedAt": "2026-12-15T23:08:58.195Z",
+    "caught": 46,
+    "missed": 0,
+    "timeout": 0,
+    "unviable": 2,
+    "unreliable": 0,
+    "untested": 0,
+    "budgetSkipped": 0,
+    "notMutated": 17,
+    "files": ["runtime-history.ts", "runtime-review.ts"],
+    "survivors": [],
+    "binding": {
+      "version": 1,
+      "revision": "e454e207d999269bb0d26dd110b2e3cb8f08f0c4",
+      "workspace": "dirty",
+      "sha256": "777081aa39086c5c0940a9191c83ee5216b99089a8378ea2fdc3c23fd168f671",
+      "seconds": 87
+    }
+  },
+  "tarballSha256": "a503fbb906637c947ec50f45319e4383a3b412c452400870c63c05535313c696",
+  "tear": {
+    "version": "0.3.1",
+    "scope": "Dashboard cache under EffectHostScheduler",
+    "seeds": [
+      1201, 1202, 1203, 1204, 1205, 1206, 1207, 1208, 1209, 1210, 1211, 1212, 1213, 1214, 1215,
+      1216, 1217, 1218, 1219, 1220, 1221, 1222, 1223, 1224
+    ],
+    "results": {
+      "passed": 24,
+      "failed": 0,
+      "failures": [],
+      "durationMs": 992.232177734375
+    },
+    "distinctSchedules": 24,
+    "decisions": 2023,
+    "control": {
+      "fault": "Isolated copy retained the old report after successful refresh",
+      "expected": "ready/3/3/ready",
+      "failedRuns": 2,
+      "trace": {
+        "snapshots": [
+          "ready/1/1/ready",
+          "failed/2/1/unavailable",
+          "failed/2/1/unavailable",
+          "failed/2/1/unavailable",
+          "ready/3/1/ready"
+        ],
+        "cancelled": true,
+        "starts": 3,
+        "loads": 3,
+        "stable": true,
+        "retained": true,
+        "seed": 1201,
+        "picks": [
+          1, 1, 1, 0, 0, 0, 0, 1, 0, 0, 0, 3, 0, 0, 2, 0, 1, 1, 0, 1, 1, 1, 0, 0, 0, 1, 0, 1, 0, 0,
+          2, 0, 1, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 1, 1,
+          0, 0, 0, 1, 1, 1, 1, 0, 0, 1, 1, 1, 0, 0, 1, 0, 0, 1, 1, 1, 0, 0, 0, 1, 1, 1, 1, 0
+        ],
+        "events": [
+          "read",
+          "refresh",
+          "concurrent read + refresh",
+          "cancel initiator",
+          "inspection fault",
+          "evidence timeout",
+          "cached read",
+          "retry",
+          "late read"
+        ]
+      },
+      "jqCompactTraceSha256": "b4e5d16775343d285492e25ab74ee761748cae7268fc52e70d6f20369dadb533"
+    }
+  },
+  "bombadil": {
+    "version": "0.8.1",
+    "sha256": "9ecba2e924612e403701975580e1f61b4cae1e2c1521aaa3a4d65c2ffda78d89",
+    "origin": "http://127.0.0.1:43989/docs/quality",
+    "seconds": 8,
+    "actionsLogged": 145,
+    "rerunClicks": 6,
+    "traceSha256": "444f2863dc95ba5ad5add92841fc1477e9b926c5d26c57b440477e93cf720e89",
+    "reproduction": "Reproduction finished",
+    "scope": "Default browser specification only. Raw screenshots excluded. No custom liveness property."
+  },
+  "gaps": [
+    "Local checks only. Hosted environment unverified.",
+    "Tear simulates Effect fibers and virtual time. The HTTP overlap test runs separately.",
+    "Mutation scope remains runtime-history and runtime-review."
+  ]
+}

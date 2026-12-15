@@ -40,7 +40,7 @@ function dimensions(r: Report) {
  <div><h3>Specify</h3>${suite("Properties", specify.properties)}${suite("Models", specify.modelSuite)}
  ${link("models", "Replay models")} ${link("properties", "Replay properties")}</div>
  <div><h3>Verify</h3>${suite("Examples", verify.examples)}${suite("Dashboard", verify.dashboard)}${suite("Compatibility", verify.compatibility)}</div>
- <div><h3>Attack</h3><p>Exploration · ${escape(attack.exploration)}</p><p>Simulation · ${escape(attack.simulation)}</p></div>
+ <div><h3>Attack</h3><p>Exploration · ${escape(attack.exploration)}</p><p>Simulation · ${escape(attack.simulation)}</p>${(attack.traces && link("simulation", "Replay simulation")) || ""}</div>
  <div><h3>Mutate</h3>${mutations(r)}${link("mutation", "Replay mutations")}</div></div>`
 }
 function baseline({ expected, actual, changes }: Report["comparison"]) {
@@ -127,6 +127,24 @@ function workspace({ expected }: Report["comparison"]) {
       ),
   })
 }
+function simulation({ traces }: Report["attack"]) {
+  const trials = traces ?? []
+  const failures = trials.filter((t) => !passed(t.status))
+  const rows = failures.map(
+    (t) => "Seed " + t.seed + " · " + t.events.join(" → ") + " · " + t.snapshots.join(" → "),
+  )
+  const seeds = trials.map((t) => t.seed).join(", ")
+  return (
+    (traces &&
+      replay(
+        "simulation",
+        "bun moon run effect-spectral:test-simulation",
+        "<p>Recorded seeds · " + seeds + "</p>" + list(rows),
+      )) ||
+    ""
+  )
+}
+const passed = Schema.is(Schema.Literal("passed"))
 function actions(r: Report) {
   const campaigns = r.specify.properties?.campaigns ?? []
   const properties = campaigns.map(
@@ -145,6 +163,7 @@ function actions(r: Report) {
       "bun moon run root:trust-mutation",
       `<p>Rerun the scope and compare survivor IDs · ${scope}</p>`,
     ) +
+    simulation(r.attack) +
     workspace(r.comparison)
   )
 }

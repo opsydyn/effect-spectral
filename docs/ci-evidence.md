@@ -14,7 +14,7 @@ To rehearse locally, extract the trusted main artifact to `reports/main/` and ru
 
 - **Specify** records property campaign names, seeds, requested run counts, status and model test totals. The runtime section includes lifecycle counts, tool versions, traces and replay metadata when available. [Replay saved counterexamples](runtime-dashboard.md#replay-counterexamples) with the model task.
 - **Verify** records Vitest examples and both Playwright suites. Skips, flaky browser results, missing or empty suites and failed checks block the gate.
-- **Attack** marks simulation and autonomous exploration unsupported. Neither contributes passing evidence.
+- **Attack** requires 24 [Tear schedules](dashboard-simulation.md) and replay checks. The report includes seeds, scheduler choices and observed snapshots. Bombadil runs separately. Its local traces do not count toward the gate.
 - **Mutate** records the tool version, two target files, outcome counts, up to twenty survivor IDs, elapsed seconds and Git binding. The denominator includes caught and missed mutants. Review unviable cases and unmutated locations separately. Timeout, unreliable, untested or budget-skipped outcomes block the gate. Use `bun moon run root:trust-mutation` to rerun this scope.
 
 [Policy](../qualification/trust-policy.json) requires at least 90% caught among conclusive outcomes. Against main, any decrease in this ratio or in a model’s state, transition or transition-pair coverage blocks the PR. These limits use percentage points and exact ratios before display rounding. A missing or duplicated baseline model also blocks. Counts cannot identify a changed transition hidden by an unchanged ratio. There is no overall trust score.

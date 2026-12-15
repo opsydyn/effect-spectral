@@ -110,8 +110,21 @@ const suite = {
   durationMs: 10,
   complete: true,
   failures: [],
+  traces: [],
   campaigns: [{ seed: 42, numRuns: 10, name: "test", status: "passed" }],
 }
+const traces = Array.from({ length: 24 }, (_, index) => ({
+  seed: 1201 + index,
+  picks: [index % 2],
+  events: ["read"],
+  snapshots: ["ready"],
+  cancelled: true,
+  retained: true,
+  stable: true,
+  starts: 3,
+  loads: 3,
+  status: "passed",
+}))
 const current = {
   revision,
   ci: true,
@@ -121,6 +134,7 @@ const current = {
   baseline: revision,
   policy,
   suites: {
+    simulation: { ...suite, passed: 24, traces },
     examples: suite,
     properties: suite,
     modelSuite: suite,
@@ -147,6 +161,10 @@ async function compareEvidence() {
   expect(evaluate({ ...current, workspace: "dirty" }, prior).gate.reasons).toEqual([
     "CI checkout is not clean",
   ])
+  const empty = { ...current.suites, simulation: suite }
+  expect(evaluate({ ...current, suites: empty }, prior).gate.reasons).toContain(
+    "Incomplete Tear schedules",
+  )
   expect(evaluate(current).gate.reasons).toEqual(["Main baseline unavailable"])
 }
 test("requires fresh checks, matching mutation revisions and clean CI evidence", compareEvidence)

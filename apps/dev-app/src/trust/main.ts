@@ -5,7 +5,7 @@ import app from "../../package.json" with { type: "json" }
 import library from "../../../../packages/effect-spectral/package.json" with { type: "json" }
 import { decodeBaseline, evaluate, targets, type Evidence } from "./report.js"
 import { thresholds } from "./policy.js"
-import { unit, browser, readBrowser, readVitest } from "./results.js"
+import { attack, unit, browser, readBrowser, readVitest } from "./results.js"
 const decodeModel = Schema.decodeUnknownEffect(
   Schema.fromJsonString(HttpApiSpectral.RuntimeEvidence),
   { onExcessProperty: "error" },
@@ -50,6 +50,7 @@ const mutation = Effect.fnUntraced(boundMutation, Effect.option)
 const reference = Effect.fnUntraced(baseline, Effect.option)
 function* collect(start: number) {
   const tests = yield* examples("examples", start)
+  const simulation = yield* examples("simulation", start)
   const modelSuite = yield* examples("model", start)
   const properties = yield* examples("properties", start)
   const dashboard = yield* browsers("dev-app", start)
@@ -61,7 +62,7 @@ function* collect(start: number) {
   )
   const extra = Option.match(score, { onNone: () => ({}), onSome: (mutation) => ({ mutation }) })
   return {
-    suites: { examples: tests, modelSuite, properties, dashboard, compatibility },
+    suites: { simulation, examples: tests, modelSuite, properties, dashboard, compatibility },
     runtime: { version: 1, checks, ...extra },
   } as const
 }
@@ -108,6 +109,7 @@ function* publish() {
       bun: Bun.version,
       node,
       playwright: app.devDependencies["@playwright/test"],
+      tear: library.devDependencies["@anomaly/tear"],
       fastCheck: library.devDependencies["fast-check"],
       effect: app.dependencies.effect,
     },
@@ -125,9 +127,9 @@ function* publish() {
       scope: targets,
       outcomes: current.runtime.mutation ?? null,
     },
-    attack: { simulation: "unsupported", exploration: "unsupported" },
+    attack: attack(current.suites.simulation),
     gaps: [
-      "Tear and Bombadil are not integrated.",
+      "Tear simulates the cache in process. Bombadil browser traces stay local and outside this gate.",
       "Mutation scope is runtime-review.ts and runtime-history.ts. Unviable cases are excluded from the denominator.",
     ],
   }

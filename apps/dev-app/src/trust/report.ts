@@ -1,7 +1,7 @@
 import { Option, Schema } from "effect"
 import { HttpApiSpectral, type RuntimeEvidence } from "@opsydyn/effect-spectral"
 import { compareRuns, gates, type thresholds } from "./policy.js"
-import type { browser, unit } from "./results.js"
+import { campaignComplete, type browser, type unit } from "./results.js"
 
 type Policy = typeof thresholds.Type
 type Tests = ReturnType<typeof unit> | ReturnType<typeof browser>
@@ -95,10 +95,20 @@ function execution(mutation: RuntimeEvidence["mutation"]) {
     mutation && mutation.timeout + mutation.unreliable + mutation.untested + mutation.budgetSkipped
   return [...issue(gaps === 0, "Incomplete mutation execution")]
 }
-const required = ["examples", "properties", "modelSuite", "dashboard", "compatibility"]
+const required = [
+  "simulation",
+  "examples",
+  "properties",
+  "modelSuite",
+  "dashboard",
+  "compatibility",
+]
 export const targets = ["runtime-history.ts", "runtime-review.ts"]
 function hasCampaigns(test: Tests | null | undefined) {
   return Boolean(test && "campaigns" in test && test.campaigns.some((c) => c.numRuns > 0))
+}
+function simulated(test: Tests | null | undefined) {
+  return Boolean(test && "traces" in test && campaignComplete(test.traces))
 }
 function integrity(input: Evidence) {
   return [
@@ -109,6 +119,7 @@ function integrity(input: Evidence) {
     ...required
       .map((name): [string, Tests | null] => [name, input.suites[name] ?? null])
       .flatMap(suiteIssues),
+    ...issue(simulated(input.suites.simulation), "Incomplete Tear schedules"),
     ...issue(hasCampaigns(input.suites.properties), "Missing property campaigns"),
     ...issue(
       input.runtime.mutation?.files.toSorted().join(",") === targets.join(","),

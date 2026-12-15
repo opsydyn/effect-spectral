@@ -23,6 +23,7 @@ tasks:
         "effect-spectral:test",
         "effect-spectral:test-properties",
         "effect-spectral:test-model",
+        "effect-spectral:test-simulation",
         "dev-app:typecheck",
         "dev-app:test-e2e",
         "compat-api:typecheck",

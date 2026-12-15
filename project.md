@@ -10,6 +10,8 @@ The initial assessment used Effect 4.2.1 and the [Elysia reference](https://gith
 
 ## Product contract
 
+- [Simulate concurrent dashboard requests](docs/dashboard-simulation.md) with pinned Tear and virtual time. Preserve decisions and failures. Keep exploratory browser traces private and separate from merge gates.
+
 - Publish [workspace assurance evidence](docs/ci-evidence.md) separately from consumer HTTP reports. Compare main-bound PRs with the exact base revision and verify mutation provenance. Display the recorded gate independently in the opt-in dashboard, with reviewed replay commands and visible revision differences.
 
 - Serve [runtime evidence](docs/runtime-dashboard.md) only when explicitly configured. Keep its availability, outcomes and recording times separate from the documentation result. Share one evidence load per layer run and label stale data. Generate model evidence in the workspace with Moon, Vitest and XState v6. Keep test tooling and artifact I/O outside the published library. Preserve bounded prior model runs, surface regressions and revision drift, replay saved XState counterexamples and report conclusive mutation results separately from unmeasured cases.

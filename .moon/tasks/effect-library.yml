@@ -28,3 +28,8 @@ tasks:
     command: "bun run vitest run test/model --reporter=default --reporter=./reporter/main.ts --reporter=json --outputFile.json=../../reports/inputs/model.json"
     options:
       cache: false
+
+  test-simulation:
+    command: "bun run vitest run test/simulation --reporter=default --reporter=json --outputFile.json=../../reports/inputs/simulation.json"
+    options:
+      cache: false

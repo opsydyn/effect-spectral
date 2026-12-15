@@ -26,6 +26,11 @@ async function blocked({ page, request }: PlaywrightTestArgs) {
   await expect(
     panel.getByText("bun moon run effect-spectral:test-properties", { exact: true }),
   ).toBeVisible()
+  await panel.getByRole("link", { name: "Replay simulation" }).press("Enter")
+  await expect(
+    panel.getByText("bun moon run effect-spectral:test-simulation", { exact: true }),
+  ).toBeVisible()
+  await expect(panel.getByText(/Seed 1201 · read → refresh → retry · ready/)).toBeVisible()
   await panel.getByRole("link", { name: "Replay workspace" }).press("Enter")
   await expect(
     panel.getByText("TRUST_BASE=" + "a".repeat(40) + " bun run trust", { exact: true }),

@@ -25,3 +25,9 @@ tasks:
     options:
       cache: false
       runInCI: false
+  test-explore:
+    command: "bash ../../qualification/explore.sh"
+    deps: ["^:build", "effect-spectral:test-model"]
+    options:
+      cache: false
+      runInCI: false

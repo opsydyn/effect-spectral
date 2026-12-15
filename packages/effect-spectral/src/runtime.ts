@@ -126,6 +126,13 @@ const base = Schema.NullOr(commit)
 const gate = Schema.Struct({ passed: Schema.Boolean, reasons: messages }).check(
   Schema.makeFilter((g) => g.passed === (g.reasons.length === 0)),
 )
+const schedule = Schema.Struct({
+  seed: count,
+  status: label,
+  events: Schema.Array(label).check(Schema.isMaxLength(32)),
+  snapshots: Schema.Array(label).check(Schema.isMaxLength(32)),
+})
+const schedules = Schema.Array(schedule).check(Schema.isMaxLength(100))
 export const trustReport = Schema.Struct({
   version: Schema.Literal(1),
   revision,
@@ -142,7 +149,11 @@ export const trustReport = Schema.Struct({
   }),
   specify: Schema.Struct({ properties, modelSuite: tests }),
   verify: Schema.Struct({ examples: tests, dashboard: tests, compatibility: tests }),
-  attack: Schema.Struct({ simulation: label, exploration: label }),
+  attack: Schema.Struct({
+    simulation: label,
+    exploration: label,
+    traces: Schema.optionalKey(schedules),
+  }),
   mutate: Schema.Struct({
     outcomes: Schema.NullOr(mutation),
     scope: Schema.Array(label).check(Schema.isMaxLength(20)),

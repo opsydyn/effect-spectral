@@ -114,7 +114,8 @@
     "passed": false,
     "reasons": [
       "WebSocket lifecycle · transitions 25/25 → 24/25",
-      "Mutation effectiveness 46/46 → 45/46"
+      "Mutation effectiveness 46/46 → 45/46",
+      "Incomplete Tear schedules"
     ]
   },
   "comparison": {
@@ -219,8 +220,16 @@
     }
   },
   "attack": {
-    "simulation": "unsupported",
-    "exploration": "unsupported"
+    "simulation": "Tear · failed or incomplete",
+    "exploration": "Bombadil · separate trial",
+    "traces": [
+      {
+        "seed": 1201,
+        "status": "failed",
+        "events": ["read", "refresh", "retry"],
+        "snapshots": ["ready/3/1/ready"]
+      }
+    ]
   },
   "gaps": ["<img src=x>"]
 }

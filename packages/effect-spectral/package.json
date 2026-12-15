@@ -41,6 +41,7 @@
     "@stoplight/spectral-ref-resolver": "1.0.5"
   },
   "devDependencies": {
+    "@anomaly/tear": "0.3.1",
     "@effect/vitest": "4.2.1",
     "@xstate/test": "2.0.0-beta.7",
     "effect": "4.2.1",
