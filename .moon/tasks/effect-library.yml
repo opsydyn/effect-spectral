@@ -6,11 +6,11 @@ tasks:
     options:
       cache: false
   test:
-    command: "bun run vitest run test/examples"
+    command: "bun run vitest run test/examples --reporter=default --reporter=json --outputFile.json=../../reports/inputs/examples.json"
     options:
       cache: false
   test-properties:
-    command: "bun run vitest run test/properties"
+    command: "bun run vitest run test/properties --reporter=default --reporter=json --outputFile.json=../../reports/inputs/properties.json"
     options:
       cache: false
 
@@ -25,6 +25,6 @@ tasks:
       cache: false
 
   test-model:
-    command: "bun run vitest run test/model --reporter=default --reporter=./reporter/main.ts"
+    command: "bun run vitest run test/model --reporter=default --reporter=./reporter/main.ts --reporter=json --outputFile.json=../../reports/inputs/model.json"
     options:
       cache: false

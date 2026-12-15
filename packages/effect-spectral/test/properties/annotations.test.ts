@@ -1,3 +1,4 @@
+import { campaign } from "./campaign.js"
 import { expect, it } from "vitest"
 import { HttpApi, HttpApiEndpoint, HttpApiGroup, OpenApi } from "effect/http-api"
 import * as fc from "fast-check"
@@ -9,6 +10,6 @@ const verifySummary = (summary: string) => {
 }
 const summaries = fc.string({ minLength: 1 })
 const preservesSummary = fc.property(summaries, verifySummary)
-it("preserves the exact summary supplied by the contract author", () => {
-  fc.assert(preservesSummary, { seed: 808, numRuns: 100 })
+it("preserves the exact summary supplied by the contract author", ({ task }) => {
+  fc.assert(preservesSummary, campaign(task, 808, 100))
 })

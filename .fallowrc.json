@@ -1,1 +1,1 @@
-{ "entry": ["packages/effect-spectral/reporter/main.ts"] }
+{ "entry": ["packages/effect-spectral/reporter/main.ts", "apps/dev-app/src/trust/main.ts"] }

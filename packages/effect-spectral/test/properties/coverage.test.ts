@@ -1,3 +1,4 @@
+import { campaign } from "./campaign.js"
 import { expect, it } from "vitest"
 import { Effect } from "effect"
 import { HttpApi, HttpApiEndpoint, HttpApiGroup, OpenApi } from "effect/http-api"
@@ -17,5 +18,5 @@ async function verifyCoverage(summary: string, description: string) {
   expect(findings.length + coverage.summaries.documented + coverage.descriptions.documented).toBe(2)
 }
 const consistent = fc.asyncProperty(words, words, verifyCoverage)
-it("accounts for both operation fields in either coverage or findings", () =>
-  fc.assert(consistent, { seed: 808, numRuns: 64 }))
+it("accounts for both operation fields in either coverage or findings", ({ task }) =>
+  fc.assert(consistent, campaign(task, 808, 64)))

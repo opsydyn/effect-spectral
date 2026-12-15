@@ -2,6 +2,7 @@ import { defineConfig } from "@playwright/test"
 export default defineConfig({
   testDir: "./test",
   workers: 1,
+  reporter: [["list"], ["json", { outputFile: "../../reports/inputs/dev-app.json" }]],
   use: { baseURL: "http://127.0.0.1:43981", trace: "retain-on-failure" },
   webServer: [
     {

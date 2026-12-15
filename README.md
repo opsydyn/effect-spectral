@@ -133,7 +133,7 @@ bun moon run effect-spectral:test-properties
 bun moon run effect-spectral:test-mutation-effect
 ```
 
-The aggregate check covers strict Oxlint, Oxfmt, Fallow, TypeScript, build, Vitest, XState and Playwright. Mutation testing runs separately. Use `bun run format` to apply formatting. Caching is disabled during qualification.
+The aggregate check covers strict Oxlint, Oxfmt, Fallow, TypeScript, build, Vitest, XState and Playwright. Use `bun run trust` for [the CI regression gates and consolidated Triangle of Trust report](docs/ci-evidence.md), including scoped mutation testing. Use `bun run format` to apply formatting. Caching is disabled during qualification.
 
 The [initial P1 snapshot](docs/evidence/p1.json) records 12 examples and two properties. The pointer property found a regression on a literal `~0` in a route. The fixed version passes the same seed. The [original P2 snapshot](docs/evidence/p2.json) records the earlier v5 run.
 

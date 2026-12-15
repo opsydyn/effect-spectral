@@ -205,6 +205,8 @@ For regression review, pass optional `head` (full current Git hash or `unknown`)
 
 An optional `mutation` summary takes `version`, `recordedAt`, counts for `caught`, `missed`, `timeout`, `unviable`, `unreliable`, `untested`, `budgetSkipped` and `notMutated`, and up to twenty entries each in `files` and `survivors`. Only caught and missed mutants enter the percentage. All other counts stay visible. Never send runner logs or raw fixtures through the dashboard.
 
+An optional `mutation.binding` records `version` (1), Git `revision`, `workspace` (clean or dirty), the raw outcomes file’s `sha256` and elapsed `seconds`. Verify the digest before passing this metadata to the layer. The dashboard compares supplied revisions with the configured head. The layer performs no Git or filesystem operations.
+
 Read `runtime.state` and `runtime.evidence` separately from `report.passed` in the quality JSON. Invalid or unavailable sources retain the last valid evidence with a warning. Only supply safe display text. Commands appear as text and never execute in the dashboard.
 
 ## Compare versions

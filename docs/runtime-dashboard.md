@@ -42,7 +42,9 @@ The [close-initiator regression](../packages/effect-spectral/test/fixtures/count
 
 ## Read mutation effectiveness
 
-Run `bun moon run effect-spectral:test-mutation-effect` separately, then refresh. The dev app reads the default `packages/effect-spectral/mutants.out/outcomes.json` up to 16 MiB. Mutant Café schema version 2 must have consistent counts, recognized outcomes and unique mutant IDs. Missing or invalid results show unavailable evidence. The panel uses the file modification time, tool version and up to twenty file basenames and survivor IDs. Raw logs, paths and diagnostics stay local. The artifact has no Git revision and may refer to a different scope or an older run.
+Run `bun moon run root:trust-mutation` and refresh. The dev app verifies the SHA-256 in `reports/inputs/binding.json` against `mutants.json` before displaying the recorded revision and workspace state. A mismatched digest makes the evidence unavailable. To generate all suites together see [Triangle of Trust in CI](ci-evidence.md).
+
+Only when the binding file is absent does the dev app read the legacy `packages/effect-spectral/mutants.out/outcomes.json` from `bun moon run effect-spectral:test-mutation-effect`. That report shows an unknown revision. Both readers limit input to 16 MiB and require Mutant Café schema version 2, consistent counts, recognised outcomes and unique mutant IDs. Raw paths and diagnostics stay local.
 
 Effectiveness is caught divided by caught plus missed. Zero conclusive outcomes display N/A. Timeouts, unviable, unreliable, untested, budget-skipped and unmutated counts remain separate. This figure measures the listed scope only.
 

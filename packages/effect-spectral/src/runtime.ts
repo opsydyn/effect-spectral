@@ -65,7 +65,15 @@ const check = Schema.Union([
   }),
   Schema.Struct({ ...common, outcome: Schema.Literals(["failed", "detected"]), trace }),
 ])
+const binding = Schema.Struct({
+  version: Schema.Literal(1),
+  revision: Schema.String.check(Schema.isPattern(/^(?:[a-f0-9]{40}|[a-f0-9]{64})$/)),
+  workspace: Schema.Literals(["clean", "dirty"]),
+  sha256: Schema.String.check(Schema.isPattern(/^[a-f0-9]{64}$/)),
+  seconds: count,
+})
 const mutation = Schema.Struct({
+  binding: Schema.optionalKey(binding),
   version: label,
   recordedAt,
   caught: count,

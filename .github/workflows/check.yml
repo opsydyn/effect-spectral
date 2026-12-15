@@ -2,14 +2,40 @@ name: Workspace checks
 on:
   push:
   pull_request:
+  workflow_dispatch:
 permissions:
+  actions: read
   contents: read
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 25
+    env:
+      MOON_CONCURRENCY: "2"
+      TRUST_BASE: ${{ github.event_name == 'pull_request' && github.base_ref == 'main' && github.event.pull_request.base.sha || '' }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Find successful main checks for the exact base commit
+        id: baseline
+        if: env.TRUST_BASE != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          run=$(gh api --method GET "repos/$GITHUB_REPOSITORY/actions/workflows/check.yml/runs" \
+            -f branch=main -f status=success -f head_sha="$TRUST_BASE" -f per_page=100 |
+            bash qualification/main-run.sh)
+          echo "run=$run" >> "$GITHUB_OUTPUT"
+      - uses: actions/download-artifact@v8
+        if: steps.baseline.outputs.run != ''
+        continue-on-error: true
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ steps.baseline.outputs.run }}
+          name: triangle-of-trust-${{ steps.baseline.outputs.run }}
+          path: reports/main
       - uses: actions/setup-node@v4
         with:
           node-version: "24.15.0"
@@ -19,6 +45,19 @@ jobs:
       - run: bun install --frozen-lockfile
       - run: bun run playwright install --with-deps chromium --only-shell
         working-directory: apps/dev-app
-      - run: bun run check
+      - run: bun run trust
+      - name: Summarise evidence
+        if: ${{ !cancelled() && hashFiles('reports/trust/summary.md') != '' }}
+        run: cat reports/trust/summary.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: triangle-of-trust-${{ github.run_id }}
+          path: |
+            reports/trust/triangle.json
+            reports/trust/summary.md
+          if-no-files-found: error
+          retention-days: 30
+          overwrite: true
       - name: Check the private tarball, README and status service
         run: bun moon run root:qualify

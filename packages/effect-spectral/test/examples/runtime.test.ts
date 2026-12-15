@@ -325,8 +325,19 @@ async function regression({ onTestFinished }: TestContext) {
       files: ["runtime.ts"],
     },
   }
+  const binding = {
+    version: 1,
+    revision: "b".repeat(40),
+    workspace: "dirty",
+    seconds: 10,
+    sha256: "c".repeat(64),
+  }
+  const load = vi
+    .fn()
+    .mockReturnValueOnce({ ...input })
+    .mockReturnValue({ ...input, mutation: { ...input.mutation, binding } })
   const app = HttpRouter.toWebHandler(
-    HttpApiSpectral.layer(api, { runtimeEvidence: Effect.succeed({ ...input }) }),
+    HttpApiSpectral.layer(api, { runtimeEvidence: Effect.sync(load) }),
     { disableLogger: true },
   )
   onTestFinished(app.dispose)
@@ -349,8 +360,13 @@ async function regression({ onTestFinished }: TestContext) {
     "first",
     "2 unreliable",
     "3 budget-skipped",
+    "Report modified 2026-12-15 · Revision unknown",
   ])
     expect(page).toContain(token)
+  await app.handler(request("POST"))
+  expect(await (await app.handler(new Request(url))).text()).toContain(
+    "Report modified 2026-12-15 · Same revision · bbbbbbbbbbbb (dirty)",
+  )
 }
 it(
   "separates model regressions, revision drift and mutation effectiveness from static policy",

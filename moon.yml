@@ -54,3 +54,14 @@ tasks:
     options:
       cache: false
       runInCI: false
+  trust-mutation:
+    command: "bash qualification/mutation.sh"
+    options:
+      cache: false
+      runInCI: false
+  trust:
+    command: "bun apps/dev-app/src/trust/main.ts"
+    deps: ["effect-spectral:build"]
+    options:
+      cache: false
+      runInCI: false

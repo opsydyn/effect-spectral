@@ -1,3 +1,4 @@
+import { campaign } from "./campaign.js"
 import { Effect } from "effect"
 import * as fc from "fast-check"
 import { expect, it } from "vitest"
@@ -30,5 +31,5 @@ async function permute(values: string[]) {
   const changed = await Effect.runPromise(HttpApiSpectral.compare(narrow, wide))
   expect(changed.changes).toMatchObject([{ code: "response-anyOf-changed" }])
 }
-it("ignores branch and required order while detecting an extra literal response", () =>
-  fc.assert(fc.asyncProperty(variants, permute), { seed: 808, numRuns: 64 }))
+it("ignores branch and required order while detecting an extra literal response", ({ task }) =>
+  fc.assert(fc.asyncProperty(variants, permute), campaign(task, 808, 64)))

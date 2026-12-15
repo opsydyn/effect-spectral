@@ -1,3 +1,4 @@
+import { revision } from "./runtime-review.js"
 import { Match, Option } from "effect"
 import type { RuntimeEvidence, RuntimeSnapshot } from "./runtime.js"
 import { escape } from "./escape.js"
@@ -29,11 +30,20 @@ function score(m: Mutation) {
     ),
   )
 }
-function effectiveness(m: Mutation) {
+function origin(m: Mutation, head?: string) {
+  return Option.match(Option.fromUndefinedOr(m.binding), {
+    onNone: () => "Revision unknown",
+    onSome: (b) => {
+      const status = revisions[revision(b.revision, head)]
+      return status + " · " + escape(b.revision.slice(0, 12)) + " (" + b.workspace + ")"
+    },
+  })
+}
+function effectiveness(m: Mutation, head?: string) {
   const survivors = m.survivors.map(escape).join(", ")
   return `<div class="runtime-summary"><h3>Mutation effectiveness · Mutant Café ${escape(m.version)}</h3>
  <p><strong>${score(m)}</strong> caught among conclusive results · ${m.missed} survived</p>
- <small>Report modified ${escape(m.recordedAt)} · Revision unknown · ${m.files.map(escape).join(", ")}</small>
+ <small>Report modified ${escape(m.recordedAt)} · ${origin(m, head)} · ${m.files.map(escape).join(", ")}</small>
  <p>${m.timeout} timed out · ${m.unviable} unviable · ${m.unreliable} unreliable · ${m.untested} untested · ${m.budgetSkipped} budget-skipped · ${m.notMutated} not mutated</p>
  ${(survivors && "<p>Survivor IDs (up to 20) · " + survivors + "</p>") || ""}</div>`
 }
@@ -71,7 +81,7 @@ export function history(e: RuntimeEvidence | null) {
     <section class="past-runs" tabindex="-1" id="run-history" aria-label="Model run history">
     <small>Newest first · States, transitions and pairs</small>${runs || "<p>No previous runs recorded.</p>"}
     <a href="#runtime">Back to runtime contracts</a></section></div>`
-  const mutation = e?.mutation && effectiveness(e.mutation)
+  const mutation = e?.mutation && effectiveness(e.mutation, e.head)
   const missing =
     e?.history && '<div class="runtime-summary">Mutation effectiveness unavailable</div>'
   return (prior || "") + (mutation || missing || "")

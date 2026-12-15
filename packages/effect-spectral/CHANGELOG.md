@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Display optional Git revision and workspace information for mutation evidence.
+
 - Review previous runtime checks, Git revision differences, coverage losses and scoped mutation results.
 - Accept optional model provenance on version 1 runtime checks and show freshness at inspection.
 

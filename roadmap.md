@@ -107,6 +107,8 @@ Raw frame fragmentation, masking, negotiated extensions and application-specific
 - [x] Exercise the [dashboard](docs/runtime-dashboard.md) with a live in-process handler and the recorded P10 WebSocket model. Check narrow screens, keyboard access and the installed package. [Local evidence](docs/evidence/p11-dashboard.json).
 - [x] P11.1 · Generate versioned WebSocket and cache lifecycle reports with Moon, Vitest and XState v6. Display Git and tool provenance, per-module counts and age at inspection. [Run and replay](docs/runtime-dashboard.md#generate-model-evidence) · [Local evidence](docs/evidence/p11-generation.json).
 - [x] P11.2 · [Keep five prior runs and check Git HEAD](docs/runtime-dashboard.md#compare-runs), replay saved XState failures and show Mutant Café effectiveness alongside coverage. [Local evidence](docs/evidence/p11-history.json).
+- [x] P11.3 · [Consolidate CI evidence](docs/ci-evidence.md), bind mutation outcomes to Git and gate regressions against the exact main base. [Local evidence](docs/evidence/p11-ci.json).
+- [ ] Verify hosted artifact publication and download on a main run and a PR. Rehearse a blocked regression before enabling required checks.
 
 ## Assurance work alongside each milestone
 

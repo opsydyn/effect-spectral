@@ -1,0 +1,5 @@
+{
+  "minimumMutationPercent": 90,
+  "maximumMutationDrop": 0,
+  "maximumCoverageDrop": 0
+}

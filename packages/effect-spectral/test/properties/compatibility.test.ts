@@ -1,3 +1,4 @@
+import { campaign } from "./campaign.js"
 import { Effect } from "effect"
 import { expect, it } from "vitest"
 import * as fc from "fast-check"
@@ -24,8 +25,8 @@ async function verifyGuarantees(fields: string[], summary: string) {
 }
 const keys = fc.uniqueArray(fc.string({ minLength: 1 }), { minLength: 1, maxLength: 12 })
 const guarantees = fc.asyncProperty(keys, fc.string(), verifyGuarantees)
-it("keeps required field identity across reordering and documentation edits", () =>
-  fc.assert(guarantees, { seed: 808, numRuns: 100 }))
+it("keeps required field identity across reordering and documentation edits", ({ task }) =>
+  fc.assert(guarantees, campaign(task, 808, 100)))
 function payload(required: readonly string[], key: string) {
   const schema = {
     type: "object",
@@ -50,5 +51,5 @@ async function directions(fields: string[], key: string) {
   expect(relaxed.changes).toEqual([])
 }
 const requests = fc.asyncProperty(keys, fc.string(), directions)
-it("compares required request keys inside referenced array items", () =>
-  fc.assert(requests, { seed: 808, numRuns: 100 }))
+it("compares required request keys inside referenced array items", ({ task }) =>
+  fc.assert(requests, campaign(task, 808, 100)))

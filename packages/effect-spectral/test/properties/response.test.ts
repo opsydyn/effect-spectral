@@ -1,3 +1,4 @@
+import { campaign } from "./campaign.js"
 import { Effect, Schema } from "effect"
 import { HttpApi, HttpApiEndpoint, HttpApiGroup, HttpApiSchema } from "effect/http-api"
 import * as fc from "fast-check"
@@ -25,5 +26,5 @@ async function checkStatus(status: number, media: string) {
 }
 const status = fc.oneof(fc.constant(503), fc.integer({ min: 100, max: 599 }))
 const media = fc.constantFrom("APPLICATION/PROBLEM+JSON", "application/problem+json; charset=utf-8")
-it("rejects mismatched body status even when the declared schema permits any number", () =>
-  fc.assert(fc.asyncProperty(status, media, checkStatus), { seed: 10503, numRuns: 64 }))
+it("rejects mismatched body status even when the declared schema permits any number", ({ task }) =>
+  fc.assert(fc.asyncProperty(status, media, checkStatus), campaign(task, 10503, 64)))

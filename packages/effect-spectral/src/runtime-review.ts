@@ -4,7 +4,7 @@ import type { RuntimeEvidence } from "./runtime.js"
 type Check = RuntimeEvidence["checks"][number]
 type Counts = NonNullable<Check["lifecycle"]>["states"]
 const unknown = Schema.is(Schema.Literal("unknown"))
-function revision(recorded?: string, head?: string) {
+export function revision(recorded?: string, head?: string) {
   const unavailable = !recorded || !head || unknown(recorded) || unknown(head)
   return Match.value(unavailable).pipe(
     Match.when(Boolean, () => "unknown" as const),

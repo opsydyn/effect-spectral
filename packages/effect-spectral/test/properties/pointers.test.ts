@@ -1,3 +1,4 @@
+import { campaign } from "./campaign.js"
 import { expect, it } from "vitest"
 import { Effect } from "effect"
 import { HttpApi, HttpApiEndpoint, HttpApiGroup, OpenApi } from "effect/http-api"
@@ -23,5 +24,5 @@ const suffixes = fc.string({
   maxLength: 12,
 })
 const roundTrip = fc.asyncProperty(suffixes, verifyPointer)
-it("round-trips operation pointers and honors explicit IDs", () =>
-  fc.assert(roundTrip, { seed: 808, numRuns: 32 }))
+it("round-trips operation pointers and honors explicit IDs", ({ task }) =>
+  fc.assert(roundTrip, campaign(task, 808, 32)))

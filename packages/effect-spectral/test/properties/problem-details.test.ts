@@ -1,3 +1,4 @@
+import { campaign } from "./campaign.js"
 import { Effect } from "effect"
 import * as fc from "fast-check"
 import { expect, it } from "vitest"
@@ -38,5 +39,5 @@ function pairWith(status: number) {
 }
 const pair = code.chain(pairWith)
 const consistency = fc.asyncProperty(pair, ([status, other]) => compareStatuses(status, other))
-it("matches problem examples against the exact consuming response status", () =>
-  fc.assert(consistency, { seed: 9457, numRuns: 64 }))
+it("matches problem examples against the exact consuming response status", ({ task }) =>
+  fc.assert(consistency, campaign(task, 9457, 64)))
