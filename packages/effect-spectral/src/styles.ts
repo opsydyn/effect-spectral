@@ -97,6 +97,11 @@ details[open] .arrow{transform:rotate(180deg)}
 .advice dl{display:grid;grid-template-columns:auto 1fr;gap:5px 16px;color:var(--soft);font-size:13px}
 .empty{text-align:center;padding:28px}
 footer{padding:24px 0 44px}
+.runtime-summary{border-top:1px solid var(--line);padding:14px 20px;overflow-wrap:anywhere;font-size:14px;line-height:1.6}
+.past-runs{display:none;margin-top:12px;background:#f7f8fc;border-radius:8px;padding:14px;scroll-margin-top:14px}
+.past-runs:target{display:block}
+.past-runs ul+ul{border-top:1px solid var(--line);padding-top:10px}
+.runtime-summary ul{padding-left:18px}
 .runtime{margin-top:20px}
 .runtime-head,.runtime article{padding:16px 24px;align-items:center;gap:12px}
 .runtime-head{display:flex;justify-content:space-between;flex-wrap:wrap}

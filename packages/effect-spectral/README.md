@@ -201,6 +201,10 @@ The first read and each explicit refresh load the source once per shared run. Us
 
 Model checks may include `provenance` with the task, full Git revision or `unknown`, workspace state (`clean`, `dirty` or `unknown`), versions (`moon`, `vitest`, `xstate`, `xstateTest`) and test counts (`passed`, `failed`, `skipped`). On successful inspection with at least one such check, `runtime.assessedAt` records UTC and `runtime.freshness` follows check order. A check with provenance is fresh for 24 hours from recording, stale thereafter or future-dated if ahead of the clock. Other checks have unknown freshness. Refresh to reassess. Age alone cannot confirm revision identity.
 
+For regression review, pass optional `head` (full current Git hash or `unknown`) and `history` (up to five earlier `{ checks }` objects, newest first) in the version 1 report. The dashboard compares each check with a unique match by name and task in the immediately preceding run. Read `runtime.review` in check order for revision status, whether a match exists and changes. A matching revision can still have a dirty working tree. History and Git lookup belong to the caller.
+
+An optional `mutation` summary takes `version`, `recordedAt`, counts for `caught`, `missed`, `timeout`, `unviable`, `unreliable`, `untested`, `budgetSkipped` and `notMutated`, and up to twenty entries each in `files` and `survivors`. Only caught and missed mutants enter the percentage. All other counts stay visible. Never send runner logs or raw fixtures through the dashboard.
+
 Read `runtime.state` and `runtime.evidence` separately from `report.passed` in the quality JSON. Invalid or unavailable sources retain the last valid evidence with a warning. Only supply safe display text. Commands appear as text and never execute in the dashboard.
 
 ## Compare versions

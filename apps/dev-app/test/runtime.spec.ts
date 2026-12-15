@@ -1,3 +1,5 @@
+import { Effect, Option } from "effect"
+import { parseMutation } from "../src/evidence.js"
 import { test, expect, type PlaywrightTestArgs } from "@playwright/test"
 
 async function evidence({ page, request }: PlaywrightTestArgs) {
@@ -8,6 +10,8 @@ async function evidence({ page, request }: PlaywrightTestArgs) {
   )
   const socket = panel.getByRole("article").filter({ hasText: "WebSocket lifecycle" })
   await expect(socket).toContainText("Fresh")
+  await expect(socket).toContainText(/Same revision|Revision unknown/)
+  await expect(panel).toContainText("Mutation effectiveness")
   await expect(socket).toContainText("effect-spectral:test-model")
   await expect(socket).toContainText("XState 6.")
   await expect(socket.getByRole("progressbar", { name: "States" })).toHaveAttribute("value", "6")
@@ -60,7 +64,15 @@ async function evidence({ page, request }: PlaywrightTestArgs) {
       ],
     },
   })
+  expect(snapshot.runtime.evidence.history.length).toBeLessThanOrEqual(5)
+  expect(snapshot.runtime.review[1].revision).toMatch(/^(same|unknown)$/)
   expect(snapshot.report.findings).toHaveLength(5)
+  await panel.getByRole("link", { name: /Previous runs/ }).press("Enter")
+  const history = panel.getByRole("region", { name: "Model run history" })
+  await expect(history).toBeFocused()
+  await expect(history.getByRole("list")).toHaveCount(snapshot.runtime.evidence.history.length)
+  await history.getByRole("link", { name: "Back to runtime contracts" }).press("Enter")
+  await expect(history).toBeHidden()
 }
 test(
   "shows handler evidence and generated model coverage alongside filtered Spectral findings",
@@ -83,3 +95,38 @@ async function replay({ page }: PlaywrightTestArgs) {
   await expect(page.getByRole("searchbox")).toHaveValue("tracks")
 }
 test("opens the recorded counterexample and replay by keyboard at 320px", replay)
+
+const sample = `{"schemaVersion":2,"tool":"mutant.cafe","toolVersion":"0.2.0","selected":4,"run":3,"budgetSkipped":1,"notMutated":[{}],"results":[
+ {"outcome":"caught","mutant":{"id":"aaaaaaaaaaaaaaaaaaaaaaaa","file":"/private/src/reader.ts"}},
+ {"outcome":"missed","mutant":{"id":"bbbbbbbbbbbbbbbbbbbbbbbb","file":"/private/src/reader.ts"},"output":"private raw error"},
+ {"outcome":"unreliable","mutant":{"id":"cccccccccccccccccccccccc","file":"src/reader.ts"}}
+]}`
+async function read(text: string) {
+  const program = Effect.gen(() => parseMutation(text, 0))
+  const safe = Effect.option(program)
+  const result = await Effect.runPromise(safe)
+  return Option.getOrUndefined(result)
+}
+test("imports only conclusive mutation counts, gaps and safe survivor metadata", async () => {
+  expect(await read(sample)).toEqual({
+    version: "0.2.0",
+    recordedAt: "1970-01-01T00:00:00.000Z",
+    caught: 1,
+    missed: 1,
+    unreliable: 1,
+    timeout: 0,
+    unviable: 0,
+    untested: 0,
+    budgetSkipped: 1,
+    notMutated: 1,
+    files: ["reader.ts"],
+    survivors: ["bbbbbbbbbbbbbbbbbbbbbbbb"],
+  })
+  for (const text of [
+    sample.replace('"run":3', '"run":2'),
+    sample.replace("cccccccccccccccccccccccc", "aaaaaaaaaaaaaaaaaaaaaaaa"),
+    sample.replace("unreliable", "passing"),
+    "{}",
+  ])
+    expect(await read(text)).toBeUndefined()
+})

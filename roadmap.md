@@ -105,8 +105,8 @@ Raw frame fragmentation, masking, negotiated extensions and application-specific
 - [x] Attach versioned, optional runtime checks to the shared quality snapshot. Preserve static policy results and label stale, missing and invalid evidence.
 - [x] Present lifecycle coverage, ordered traces, expected and observed states and replay metadata. Keep controls separate from real failures.
 - [x] Exercise the [dashboard](docs/runtime-dashboard.md) with a live in-process handler and the recorded P10 WebSocket model. Check narrow screens, keyboard access and the installed package. [Local evidence](docs/evidence/p11-dashboard.json).
-
 - [x] P11.1 · Generate versioned WebSocket and cache lifecycle reports with Moon, Vitest and XState v6. Display Git and tool provenance, per-module counts and age at inspection. [Run and replay](docs/runtime-dashboard.md#generate-model-evidence) · [Local evidence](docs/evidence/p11-generation.json).
+- [x] P11.2 · [Keep five prior runs and check Git HEAD](docs/runtime-dashboard.md#compare-runs), replay saved XState failures and show Mutant Café effectiveness alongside coverage. [Local evidence](docs/evidence/p11-history.json).
 
 ## Assurance work alongside each milestone
 

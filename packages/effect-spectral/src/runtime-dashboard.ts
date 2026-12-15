@@ -1,3 +1,4 @@
+import { history, comparison } from "./runtime-history.js"
 import { Match, Option } from "effect"
 import { escape } from "./escape.js"
 import type { RuntimeSnapshot, RuntimeEvidence } from "./runtime.js"
@@ -79,7 +80,7 @@ function origin(item: Check, index: number, runtime: RuntimeSnapshot) {
       const status = runtime.freshness?.[index] ?? "unknown"
       return `<p><strong>${ages[status]}</strong> · ${escape(p.task)} · <code title="${escape(p.revision)}">${escape(p.revision.slice(0, 12))}</code> (${p.workspace})</p>
       <small>Moon ${escape(p.moon)} · Vitest ${escape(p.vitest)} · XState ${escape(p.xstate)} · @xstate/test ${escape(p.xstateTest)}</small>
-      <p>${p.passed} passed · ${p.failed} failed · ${p.skipped} skipped</p>`
+      ${comparison(runtime.review?.[index])}<p>${p.passed} passed · ${p.failed} failed · ${p.skipped} skipped</p>`
     },
   })
 }
@@ -110,7 +111,7 @@ function content(runtime: RuntimeSnapshot) {
       '<p class="runtime-empty">No runtime checks recorded.</p>') ||
     ""
   return `<section class="runtime overview" aria-labelledby="runtime"><div class="runtime-head"><h2 tabindex="-1" id="runtime">Runtime contracts</h2>
- <small>Separate from documentation policy${assessed || ""}</small></div>${warning}${empty}${checks.map((item, index) => row(item, index, runtime)).join("")}</section>`
+ <small>Separate from documentation policy${assessed || ""}</small></div>${warning}${empty}${checks.map((item, index) => row(item, index, runtime)).join("")}${history(runtime.evidence)}</section>`
 }
 export const runtimePanel = (runtime: RuntimeSnapshot | undefined) =>
   Option.match(Option.fromUndefinedOr(runtime), { onNone: () => "", onSome: content })

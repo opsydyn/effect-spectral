@@ -1,4 +1,4 @@
-import { record } from "./measure.js"
+import { campaign, record } from "./measure.js"
 import type { TestContext } from "vitest"
 import { resolvePolicy } from "../../src/policy.js"
 import { Deferred, Effect, Fiber, Queue, Scope, Exit } from "effect"
@@ -141,12 +141,13 @@ it("refresh starts a new run after success", async () => {
 const seed = 808
 async function verifySequences({ task }: TestContext) {
   const complete = record(task, model.id, seed)
+  const run = campaign(task, model.id, seed)
   const { coverage } = await propertyTest(model, {
-    sut,
+    sut: { ...sut, complete: run.complete },
     seed,
     numRuns: 100,
     maxCommands: 24,
-    failures: false,
+    failures: run.failures,
     events: {
       read: fc.constant({}),
       refresh: fc.constant({}),

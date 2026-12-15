@@ -1,3 +1,5 @@
+import { createTestFailureStore, ModelTestFailureError } from "@xstate/test"
+import { Match } from "effect"
 import type { TestContext } from "vitest"
 type Dimension = {
   readonly covered: readonly string[]
@@ -37,6 +39,7 @@ function metrics(root: string, coverage: Coverage, seed: number) {
 }
 declare module "vitest" {
   interface TaskMeta {
+    counterexample?: ReturnType<typeof describeFailure>
     measurement?: ReturnType<typeof metrics> | { readonly replay: ReturnType<typeof replay> }
   }
 }
@@ -45,4 +48,44 @@ export function record(task: TestContext["task"], root: string, seed: number) {
   return (coverage: Coverage) => {
     task.meta.measurement = metrics(root, coverage, seed)
   }
+}
+function tokensFor(error: ModelTestFailureError, seed: number) {
+  const tokens = error.replay
+  return {
+    ...replay(tokens?.seed ?? seed),
+    ...(tokens?.path && { path: tokens.path }),
+    ...(tokens?.replayPath && { replayPath: tokens.replayPath }),
+  }
+}
+function describeFailure(error: ModelTestFailureError, seed: number) {
+  const events =
+    error.fixture?.timeline.map(({ command }) =>
+      Match.value(command).pipe(
+        Match.when({ type: "event" }, (c) => c.event.type),
+        Match.orElse((c) => c.type),
+      ),
+    ) ?? []
+  return {
+    replay: tokensFor(error, seed),
+    trace: {
+      reason: "XState counterexample",
+      events,
+    },
+  }
+}
+export function campaign(task: TestContext["task"], root: string, seed: number) {
+  const store = createTestFailureStore({ dir: "../../reports/counterexamples", key: root })
+  const regressions = createTestFailureStore({ dir: "test/fixtures/counterexamples" })
+  async function load(key: string) {
+    const reviewed = await regressions.load(key)
+    const saved = await store.load(key)
+    return [...reviewed, ...saved]
+  }
+  const failures = { key: root, load, onFailure: store.onFailure }
+  function complete({ failure }: { readonly failure?: unknown }) {
+    const counterexample =
+      failure instanceof ModelTestFailureError && describeFailure(failure, seed)
+    Object.assign(task.meta, counterexample && { counterexample })
+  }
+  return { failures, complete }
 }

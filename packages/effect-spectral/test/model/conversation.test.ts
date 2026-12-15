@@ -1,4 +1,4 @@
-import { record } from "./measure.js"
+import { campaign, record } from "./measure.js"
 import { expect, it, type TestContext } from "vitest"
 import { Effect, Schema } from "effect"
 import { createMachine, types } from "xstate"
@@ -98,12 +98,13 @@ it("replays a server-initiated closure and late message", async () => {
 const seed = 6455
 async function sequences({ task }: TestContext) {
   const complete = record(task, model.id, seed)
+  const run = campaign(task, model.id, seed)
   const { coverage } = await propertyTest(model, {
-    sut,
+    sut: { ...sut, complete: run.complete },
     seed,
     numRuns: 2000,
     maxCommands: 16,
-    failures: false,
+    failures: run.failures,
     events: {
       open: fc.constant({}),
       send: fc.constant({}),

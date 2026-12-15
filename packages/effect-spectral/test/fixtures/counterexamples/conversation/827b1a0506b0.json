@@ -1,0 +1,48 @@
+{
+  "formatVersion": 1,
+  "key": "conversation",
+  "summary": "Property observation diverged",
+  "replay": {
+    "engine": "fast-check",
+    "seed": 6455,
+    "path": "22",
+    "replayPath": "BF:B",
+    "numShrinks": 0
+  },
+  "fixture": {
+    "formatVersion": 2,
+    "machine": {
+      "id": "conversation"
+    },
+    "start": {
+      "type": "input"
+    },
+    "timeline": [
+      {
+        "kind": "event",
+        "command": {
+          "type": "event",
+          "event": {
+            "type": "open"
+          },
+          "phase": "generated",
+          "origin": "generator",
+          "caseId": "[\"event-case\",\"open\",\"default\"]"
+        }
+      },
+      {
+        "kind": "event",
+        "command": {
+          "type": "event",
+          "event": {
+            "type": "leave"
+          },
+          "phase": "generated",
+          "origin": "generator",
+          "caseId": "[\"event-case\",\"leave\",\"default\"]"
+        }
+      }
+    ],
+    "failedAt": 3
+  }
+}

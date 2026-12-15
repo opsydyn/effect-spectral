@@ -6,7 +6,7 @@ See the [private release candidate](docs/release.md) for package checks, consume
 
 Use a [trusted operation rule](packages/effect-spectral/README.md#trusted-operation-rules) to add team conventions to the library or dashboard. Supply the rules through one Effect Layer. The standalone CLI keeps its closed JSON policy.
 
-The [runtime contracts panel](docs/runtime-dashboard.md) shows observed checks, recorded lifecycle coverage, failure traces and replay information alongside Spectral findings. The development app probes its own tracks handler. Moon generates versioned WebSocket and quality-cache model results with Git provenance and freshness on each model run. The archived injected fault remains separate.
+The [runtime contracts panel](docs/runtime-dashboard.md) shows observed checks, recorded lifecycle coverage, failure traces and replay information alongside Spectral findings. The development app probes its own tracks handler. Moon generates versioned WebSocket and quality-cache model results with Git provenance and freshness on each model run. The dashboard compares the latest two model runs, checks the recorded Git revision and shows local Mutant Café outcomes. [Replay a counterexample](docs/runtime-dashboard.md#replay-counterexamples) before rerunning the seeded campaigns.
 
 ## Verify a handler response
 

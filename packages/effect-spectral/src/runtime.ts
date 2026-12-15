@@ -1,3 +1,4 @@
+import { review } from "./runtime-review.js"
 import { Match, DateTime, Effect, Option, Schema } from "effect"
 
 const label = Schema.String.check(Schema.isPattern(/\S/), Schema.isMaxLength(256))
@@ -35,9 +36,10 @@ const recordedAt = Schema.String.check(
   Schema.isPattern(/^\d{4}-\d{2}-\d{2}(?:T\d{2}:\d{2}:\d{2}(?:\.\d{3})?Z)?$/),
   Schema.makeFilter(validDate),
 )
+const revision = Schema.String.check(Schema.isPattern(/^(?:[a-f0-9]{40}|[a-f0-9]{64}|unknown)$/))
 const provenance = Schema.Struct({
   task: label,
-  revision: Schema.String.check(Schema.isPattern(/^(?:[a-f0-9]{40}|[a-f0-9]{64}|unknown)$/)),
+  revision,
   workspace: Schema.Literals(["clean", "dirty", "unknown"]),
   moon: label,
   vitest: label,
@@ -63,7 +65,30 @@ const check = Schema.Union([
   }),
   Schema.Struct({ ...common, outcome: Schema.Literals(["failed", "detected"]), trace }),
 ])
+const mutation = Schema.Struct({
+  version: label,
+  recordedAt,
+  caught: count,
+  missed: count,
+  timeout: count,
+  unviable: count,
+  unreliable: count,
+  untested: count,
+  budgetSkipped: count,
+  notMutated: count,
+  survivors: Schema.Array(label).check(Schema.isMaxLength(20)),
+  files: Schema.Array(label).check(Schema.isMaxLength(20)),
+}).check(
+  Schema.makeFilter(
+    (m) => m.survivors.length <= m.missed && Number.isSafeInteger(m.caught + m.missed),
+  ),
+)
+const prior = Schema.Struct({ checks: Schema.Array(check).check(Schema.isMaxLength(100)) })
+const runs = Schema.Array(prior).check(Schema.isMaxLength(5))
 export const runtimeSchema = Schema.Struct({
+  history: Schema.optionalKey(runs),
+  head: Schema.optionalKey(revision),
+  mutation: Schema.optionalKey(mutation),
   version: Schema.Literal(1),
   checks: Schema.Array(check).check(Schema.isMaxLength(100)),
 })
@@ -85,6 +110,7 @@ function age(item: RuntimeEvidence["checks"][number], now: number) {
   )
 }
 export type RuntimeSnapshot = {
+  readonly review?: ReturnType<typeof review>
   readonly freshness?: ReadonlyArray<ReturnType<typeof age>>
   readonly assessedAt?: string
   readonly state: "ready" | "invalid" | "unavailable"
@@ -101,7 +127,10 @@ export function readRuntime(source: EvidenceSource | undefined, previous?: Runti
         assessedAt: DateTime.formatIso(now),
         freshness: current.checks.map((item) => age(item, DateTime.toEpochMillis(now))),
       }
-      return { runtime: { state: "ready" as const, evidence: current, ...assessment } }
+      const comparison = (current.history || current.head) && { review: review(current) }
+      return {
+        runtime: { state: "ready" as const, evidence: current, ...assessment, ...comparison },
+      }
     }
     return Option.match(decode(input), { onNone: invalid, onSome: ready })
   }

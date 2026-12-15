@@ -63,23 +63,49 @@ function results(module: TestModule | undefined) {
 function runFailed(incomplete: boolean, module: TestModule | undefined, failures: number) {
   return incomplete || failedState(module?.state()) || Boolean(failures)
 }
-function summarize(module: TestModule | undefined, incomplete: boolean) {
+function observations(module: TestModule | undefined) {
   const { passed, failed, skipped, tests } = results(module)
   const measurements = tests.map((t) => t.meta()).filter((meta) => "measurement" in meta)
   const measurement = measurements[0]?.measurement
   const measured =
     measurements.length === 1 && measurement !== undefined && "lifecycle" in measurement
+  return { passed, failed, skipped, tests, measurement, measured }
+}
+function evidence(module: TestModule | undefined) {
+  const { passed, failed, skipped, tests, measurement, measured } = observations(module)
+  const counterexample = tests.map((t) => t.meta().counterexample).find(Boolean)
+  const details = (counterexample && { replay: counterexample.replay }) || measurement
+  return { passed, failed, skipped, measured, details, counterexample }
+}
+function summarize(module: TestModule | undefined, incomplete: boolean) {
+  const { passed, failed, skipped, measured, details, counterexample } = evidence(module)
   const counts = { passed, failed: failed.length, skipped }
   const fault = runFailed(incomplete, module, failed.length)
   const result = Match.value({ fault, skipped, measured }).pipe(
     Match.when({ fault: true }, () => ({
       outcome: "failed",
-      trace: { reason: "Model run failed or interrupted", events: failed.map((t) => t.name) },
+      trace: counterexample?.trace ?? {
+        reason: "Model run failed or interrupted",
+        events: failed.map((t) => t.name),
+      },
     })),
     Match.when({ skipped: 0, measured: true }, () => ({ outcome: "passed" })),
     Match.orElse(() => ({ outcome: "skipped", note: "Incomplete model run" })),
   )
-  return { counts, result, measurement }
+  return {
+    counts,
+    result,
+    measurement: details,
+  }
+}
+const decode = Schema.decodeUnknownEffect(Schema.fromJsonString(runtimeSchema), {
+  onExcessProperty: "error",
+})
+function* priorRuns() {
+  const fs = yield* FileSystem.FileSystem
+  const text = yield* fs.readFileString("../../reports/runtime.json")
+  const last = yield* decode(text)
+  return [{ checks: last.checks }, ...(last.history ?? [])].slice(0, 5)
 }
 const validate = Schema.decodeUnknownEffect(runtimeSchema, { onExcessProperty: "error" })
 const encode = Schema.encodeEffect(Schema.fromJsonString(runtimeSchema))
@@ -99,7 +125,10 @@ function* publish(modules: readonly TestModule[], incomplete: boolean) {
       ...result,
     }
   }
-  const report = yield* validate({ version: 1, checks: models.map(check) })
+  const read = Effect.gen(priorRuns)
+  const saved = yield* Effect.option(read)
+  const history = Option.getOrElse(saved, () => [])
+  const report = yield* validate({ version: 1, checks: models.map(check), history })
   const json = yield* encode(report)
   const fs = yield* FileSystem.FileSystem
   yield* fs.makeDirectory("../../reports", { recursive: true })

@@ -262,6 +262,7 @@ async function freshness({ onTestFinished }: TestContext) {
     runtime: { state: "ready", freshness: ["stale", "future", "unknown"], evidence: value },
   })
   const page = await (await app.handler(new Request(url))).text()
+  expect(page).toMatch(/@xstate\/test 2\.0\.0-beta\.7<\/small>\s*<p>8 passed/)
   for (const token of [
     "Assessed ",
     "aaaaaaaaaaaa",
@@ -293,4 +294,149 @@ function* boundary() {
 }
 test.effect("reassesses age at exactly 24 hours without rewriting the recording", () =>
   Effect.gen(boundary),
+)
+
+async function regression({ onTestFinished }: TestContext) {
+  const previous = {
+    name: check.name,
+    source: check.source,
+    recordedAt: "2026-12-14",
+    provenance: { ...provenance, failed: 0 },
+    outcome: "passed",
+    lifecycle: { ...check.lifecycle, states: { covered: 6, total: 6 } },
+  }
+  const input = {
+    version: 1,
+    head: "b".repeat(40),
+    checks: [{ ...check, provenance }],
+    history: [{ checks: [previous] }],
+    mutation: {
+      version: "0.2.0",
+      recordedAt: "2026-12-15",
+      caught: 8,
+      missed: 2,
+      timeout: 1,
+      unviable: 0,
+      unreliable: 2,
+      untested: 0,
+      budgetSkipped: 3,
+      notMutated: 4,
+      survivors: ["first", "second"],
+      files: ["runtime.ts"],
+    },
+  }
+  const app = HttpRouter.toWebHandler(
+    HttpApiSpectral.layer(api, { runtimeEvidence: Effect.succeed({ ...input }) }),
+    { disableLogger: true },
+  )
+  onTestFinished(app.dispose)
+  const snapshot = await (await app.handler(request())).json()
+  expect(snapshot).toMatchObject({
+    report: { passed: true },
+    runtime: {
+      state: "ready",
+      review: [{ revision: "different", changes: ["New failure", "States 6/6 → 5/6"] }],
+    },
+  })
+  const page = await (await app.handler(new Request(url))).text()
+  for (const token of [
+    "Different revision",
+    "New failure",
+    "States 6/6 → 5/6",
+    "Previous runs",
+    "8 / 10",
+    "80%",
+    "first",
+    "2 unreliable",
+    "3 budget-skipped",
+  ])
+    expect(page).toContain(token)
+}
+it(
+  "separates model regressions, revision drift and mutation effectiveness from static policy",
+  regression,
+)
+
+async function recovery({ onTestFinished }: TestContext) {
+  const failed = { ...check, provenance }
+  const recovered = {
+    name: check.name,
+    recordedAt: check.recordedAt,
+    source: check.source,
+    provenance,
+    outcome: "passed",
+    lifecycle: { states: { covered: 10, total: 12 }, transitions: { covered: 19, total: 30 } },
+  }
+  const skipped = {
+    ...recovered,
+    name: "Other",
+    outcome: "skipped",
+    provenance: { ...provenance, revision: "unknown" },
+  }
+  const data = {
+    version: 1,
+    head: provenance.revision,
+    checks: [recovered, skipped],
+    history: [{ checks: [{ ...recovered, name: "Other" }, failed] }],
+  }
+  const app = HttpRouter.toWebHandler(
+    HttpApiSpectral.layer(api, { runtimeEvidence: Effect.succeed({ ...data }) }),
+    { disableLogger: true },
+  )
+  onTestFinished(app.dispose)
+  const snapshot = await (await app.handler(request())).json()
+  expect(snapshot.runtime.review).toEqual([
+    { revision: "same", compared: true, changes: ["Recovered", "Transitions 18/25 → 19/30"] },
+    { revision: "unknown", compared: true, changes: ["Check skipped"] },
+  ])
+  const html = await (await app.handler(new Request(url))).text()
+  for (const token of [
+    "Same revision",
+    "Recovered",
+    "Revision unknown",
+    "open → leave",
+    "6455 · 22 · BF:B",
+    "5/6 · 18/25",
+    "Mutation effectiveness unavailable",
+  ])
+    expect(html).toContain(token)
+  expect(html).not.toContain("<script>")
+}
+it("matches runs by model and task, comparing ratios with changed denominators", recovery)
+function* missing() {
+  const old = { ...check, provenance }
+  const absent = {
+    name: check.name,
+    recordedAt: check.recordedAt,
+    source: check.source,
+    provenance,
+    outcome: "skipped",
+  }
+  const prior = { checks: [old] }
+  const input = { version: 1, checks: [absent], head: "unknown" }
+  function load(history: ReadonlyArray<typeof prior>) {
+    const value = { ...input, history }
+    return readRuntime(Effect.succeed({ ...value }))
+  }
+  expect(yield* load([prior])).toMatchObject({
+    runtime: {
+      review: [
+        {
+          revision: "unknown",
+          compared: true,
+          changes: ["States unavailable", "Transitions unavailable"],
+        },
+      ],
+    },
+  })
+  for (const cases of [[], [{ checks: [old, old] }]])
+    expect(yield* load(cases)).toMatchObject({
+      runtime: { review: [{ compared: false, changes: [] }] },
+    })
+  expect(yield* load(Array.from({ length: 6 }, () => prior))).toMatchObject({
+    runtime: { state: "invalid" },
+  })
+}
+test.effect("never invents a regression baseline or treats missing coverage as zero", () =>
+  Effect.gen(missing),
 )

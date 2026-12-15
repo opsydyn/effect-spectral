@@ -1,0 +1,99 @@
+{
+  "phase": "P11.2 model history and regression detection",
+  "date": "2026-12-15",
+  "scope": "Local working tree",
+  "base": "c9ca672e5aa3dbd925c14b22b5b058abae130a15",
+  "checks": {
+    "commands": ["bun install --frozen-lockfile", "MOON_CONCURRENCY=2 bun run check"],
+    "tasksPassed": 13,
+    "seconds": 13.901,
+    "passed": {
+      "examples": 148,
+      "properties": 9,
+      "model": 9,
+      "devAppE2E": 37,
+      "compatApiE2E": 5
+    },
+    "browser": "Chromium, ten previous checks across five runs. Keyboard activation at 1280 and 320 pixels. History uses fragment navigation after the original disclosure control interfered with six findings tests."
+  },
+  "history": {
+    "file": "reports/runtime.json",
+    "previousRuns": 5,
+    "model": "WebSocket lifecycle",
+    "outcomesOldestFirst": ["failed", "passed", "passed", "failed", "failed", "passed"],
+    "testCases": [
+      "New failure and revision mismatch with passing static policy",
+      "Changed denominators and recovery",
+      "Unavailable measurement, absent and ambiguous baselines",
+      "Unknown revision",
+      "Oversized history rejected"
+    ]
+  },
+  "counterexample": {
+    "command": "bun moon run effect-spectral:test-model",
+    "control": "Temporarily changed the leave event driver from client to server, then restored it.",
+    "fixture": "packages/effect-spectral/test/fixtures/counterexamples/conversation/827b1a0506b0.json",
+    "events": ["open", "leave"],
+    "replay": {
+      "command": "bun moon run effect-spectral:test-model",
+      "seed": 6455,
+      "path": "22",
+      "replayPath": "BF:B"
+    },
+    "expected": "clientClosing",
+    "observed": "serverClosing",
+    "localReplay": "failed",
+    "reviewFixtureReplay": "failed",
+    "restored": "passed"
+  },
+  "mutation": {
+    "tool": "Mutant Café 0.2.0",
+    "directory": "packages/effect-spectral",
+    "command": "bun run mutant-cafe --file src/runtime-review.ts --file src/runtime-history.ts --warm --jobs 2 --output <temp>/mutants",
+    "focused": {
+      "selected": 42,
+      "run": 42,
+      "skipped": 0,
+      "notMutated": 17,
+      "caught": 40,
+      "missed": 0,
+      "unviable": 2,
+      "timeout": 0,
+      "unreliable": 0,
+      "untested": 0,
+      "survivors": []
+    },
+    "unviable": [
+      "src/runtime-review.ts:18:59: replace loss.present -> v is Counts with true [c63b448c49f6a624b349e2f5]",
+      "src/runtime-review.ts:18:59: replace loss.present -> v is Counts with false [f4c643a81b9f920bfce002bf]"
+    ],
+    "diagnosis": "TS1225 on the generated type predicate. Neither mutation compiled.",
+    "rendererAfterKeyboardChange": {
+      "selected": 17,
+      "run": 17,
+      "skipped": 0,
+      "notMutated": 7,
+      "caught": 17,
+      "missed": 0,
+      "unviable": 0,
+      "timeout": 0,
+      "unreliable": 0,
+      "untested": 0,
+      "survivors": []
+    },
+    "displayedExample": "The existing default compatibility and shapes report contains 49 caught and 75 not mutated. The focused runs used isolated output directories."
+  },
+  "installed": {
+    "command": "bun moon run root:qualify-parity",
+    "seconds": 32.809,
+    "archiveSha256": "3c36efe97fea3e26c4f74c9d750680907ac3e77ebe35d375c0e555a8980d027a",
+    "runtimes": ["Bun", "Node"],
+    "elysia": "116fbf84aca879ced27f35020d56662d002f36cf"
+  },
+  "limits": [
+    "One workspace writer. Five previous runs. No cross-machine history.",
+    "A Git match does not establish dirty-tree equivalence.",
+    "Mutation revision unavailable. The percentage excludes inconclusive results.",
+    "Browser never executes commands. Hosted CI and publication not verified."
+  ]
+}

@@ -2,17 +2,19 @@
 
 Run `bun moon run dev-app:dev` and open [Runtime contracts](http://127.0.0.1:43980/docs/quality#runtime). The panel appears between documentation coverage and findings. Search and category filters apply only to Spectral findings.
 
-![Runtime panel showing handler, lifecycle coverage and the recorded reversed close initiator trace](screenshots/runtime.png)
+![Runtime panel showing handler, model comparison, archived control and mutation scope](screenshots/runtime.png)
 
-[View the 320px layout](screenshots/runtime-mobile.png)
+[View the 320px layout](screenshots/runtime-mobile.png) · [Inspect previous runs](screenshots/runtime-history.png)
+
+The two failures shown in history are controlled close-initiator replays. The screenshot shows the existing compatibility and shapes mutation report. The [P11.2 verification](evidence/p11-history.json) records a separate focused run.
 
 ## Generate model evidence
 
 Run `bun moon run effect-spectral:test-model` from the workspace root. The uncached task runs Vitest with a [workspace reporter](../packages/effect-spectral/reporter/main.ts). Both `dev-app:dev` and `dev-app:test-e2e` depend on it. The reporter validates a version 1 report and atomically replaces the ignored `reports/runtime.json` on test completion. No test dependencies ship with the library.
 
-Each model file contributes a Vitest result with passed, failed and skipped counts. The seeded XState v6 property test records the seed before execution and adds completed runs and measured coverage when available. State nodes exclude the machine root. Denominators include uncovered, unreachable and unknown entries. The edge and replay examples contribute to Vitest counts only. Missing or partial runs are skipped. Failure traces contain failed test names in declaration order and omit raw errors and stacks. An interrupted run or unhandled error marks both checks failed. A hard kill before publication can leave an older artifact in place.
+Each model file contributes a Vitest result with passed, failed and skipped counts. The seeded XState v6 property test records the seed before execution and adds completed runs and measured coverage when available. State nodes exclude the machine root. Denominators include uncovered, unreachable and unknown entries. The edge and replay examples contribute to Vitest counts only. Missing or partial runs are skipped. Failure traces use event names for model counterexamples and failed test names for other failures. They omit raw errors and stacks. An interrupted run or unhandled error marks both checks failed. A hard kill before publication can leave an older artifact in place.
 
-The dashboard shows the Moon target, installed tool versions, shortened Git HEAD and working tree state sampled at publication. The full revision is in JSON. A dirty tree cannot be reproduced from HEAD alone. Git metadata can be unknown. **Fresh** means the report was less than 24 hours old at inspection. **Stale** starts at 24 hours. **Future timestamp** signals clock skew. This is an age check only. Compare the revision separately. A refresh reads the artifact again without running tests.
+The dashboard shows the Moon target, installed tool versions, shortened Git HEAD and working tree state sampled at publication. The full revision is in JSON. A dirty tree cannot be reproduced from HEAD alone. Git metadata can be unknown. **Fresh** means the report was less than 24 hours old at inspection. **Stale** starts at 24 hours. **Future timestamp** signals clock skew. This is an age check only. The revision comparison is independent of age. A refresh reads the artifact again without running tests.
 
 The demo accepts local files up to 64 KiB. Missing or empty results show a skipped model check. Unreadable, malformed or oversized files trigger the shared source failure warning. Static findings remain available. Inspect the generated report before sharing it.
 
@@ -23,6 +25,26 @@ bun moon run effect-spectral:test-model -- --testTimeout=1
 bun moon run effect-spectral:test-model -- -t "checks generated lifecycle"
 bun moon run effect-spectral:test-model
 ```
+
+## Compare runs
+
+The Moon reporter stores up to five previous model runs, newest first, alongside the latest checks in the same atomic file. A missing or invalid earlier file starts a new history. Keep one writer per workspace. Choose **Previous runs** to open the history. The first run has no baseline. Refresh reads the file without appending a run. The in-process handler and archived control stay outside model history.
+
+Each current check gets an entry in `runtime.review`. The preceding run must have one matching name and Moon task. A passed check can become a new failure or be skipped. A failed check can recover. Coverage comparisons use exact fractions for states, transitions and transition pairs. A smaller fraction triggers a warning, even if the absolute covered count increased. Losing a previously measurable denominator shows unavailable coverage. These are advisory signals. They do not change the Spectral policy or the HTTP status.
+
+The dev app resolves Git HEAD on inspection. **Different revision** can appear alongside **Fresh**. Unknown revisions never count as matches. **Same revision** compares the two commits only. A dirty workspace at recording can contain uncommitted changes. Concurrent writers, repository identity and source tree hashes remain outside this check.
+
+## Replay counterexamples
+
+Run `bun moon run effect-spectral:test-model`. Before each seeded campaign, XState v6 replays the reviewed fixtures in `packages/effect-spectral/test/fixtures/counterexamples/<model>` and local fixtures in `reports/counterexamples/<model>`. A recurring divergence fails the run. A resolved fixture remains available on subsequent runs. New failures save the portable timeline and fast-check replay metadata locally. Review the fixture for sensitive data before promoting it to the test directory. Use trusted local fixtures only.
+
+The [close-initiator regression](../packages/effect-spectral/test/fixtures/counterexamples/conversation/827b1a0506b0.json) reproduces the two events `open → leave`. A temporary driver change sent the close from the server and failed both generation and replay. The corrected driver passes. The dashboard shows the generated seed and path tokens when supplied. Native fixture replay can omit the original path tokens. See [local verification](evidence/p11-history.json).
+
+## Read mutation effectiveness
+
+Run `bun moon run effect-spectral:test-mutation-effect` separately, then refresh. The dev app reads the default `packages/effect-spectral/mutants.out/outcomes.json` up to 16 MiB. Mutant Café schema version 2 must have consistent counts, recognized outcomes and unique mutant IDs. Missing or invalid results show unavailable evidence. The panel uses the file modification time, tool version and up to twenty file basenames and survivor IDs. Raw logs, paths and diagnostics stay local. The artifact has no Git revision and may refer to a different scope or an older run.
+
+Effectiveness is caught divided by caught plus missed. Zero conclusive outcomes display N/A. Timeouts, unviable, unreliable, untested, budget-skipped and unmutated counts remain separate. This figure measures the listed scope only.
 
 ## Read the evidence
 

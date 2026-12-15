@@ -1,3 +1,4 @@
+import { context } from "./evidence.js"
 import { HttpApiSpectral, type RuntimeEvidence } from "@opsydyn/effect-spectral"
 import { DateTime, Effect, Option, Result, Schema } from "effect"
 import previous from "../../../docs/evidence/p10-conversation.json" with { type: "json" }
@@ -32,7 +33,7 @@ function* loadModels() {
   yield* checkSize(file.size)
   const text = yield* Effect.tryPromise(() => file.slice(0, 65536).text())
   const report = yield* decode(text)
-  return report.checks
+  return report
 }
 
 const exists = Effect.tryPromise(() => Bun.file(location).exists())
@@ -60,9 +61,9 @@ function* inspect(handler: (request: Request) => Promise<Response>) {
       trace: { reason: error.reason, events: ["GET /tracks", String(error.status)] },
     }),
   })
-  const checks = yield* Effect.gen(loadModels).pipe(
+  const models = yield* Effect.gen(loadModels).pipe(
     Effect.when(exists),
-    Effect.map(Option.getOrElse(() => [])),
+    Effect.map(Option.getOrElse(() => ({ checks: [], history: [] }))),
   )
   const missing = {
     name: "Model evidence",
@@ -71,9 +72,13 @@ function* inspect(handler: (request: Request) => Promise<Response>) {
     outcome: "skipped",
     note: "No model results. Run bun moon run effect-spectral:test-model and refresh.",
   } as const
+  const { checks, history: prior } = models
+  const extra = yield* context()
   const generated = (checks.length && checks) || [missing]
   return {
     version: 1,
+    ...extra,
+    history: prior ?? [],
     checks: [current, ...generated, ...history],
   } as const satisfies RuntimeEvidence
 }
