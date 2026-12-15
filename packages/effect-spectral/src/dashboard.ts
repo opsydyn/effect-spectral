@@ -182,10 +182,10 @@ export const render = (
  <main><div class="heading"><div><small>${escape(apiTitle)}</small><h1>API quality</h1></div>
  <form method="post" action="${action}"><a href="${escape(path)}.json">${icon("json")}JSON report</a><button>${icon("refresh")}Re-run</button></form></div>
  <div class="overview">
- <aside data-state="${state}" role="status">
+ <div class="notice" data-state="${state}" role="status">
  <span class="signal">${signal}</span>
  <div><strong>${title}</strong><div class="metadata">${policyLine(snapshot.report)}</div></div>
- <small class="run">Run #${snapshot.attempt} · ${time(snapshot.completedAt)}</small></aside>
+ <small class="run">Run #${snapshot.attempt} · ${time(snapshot.completedAt)}</small></div>
  ${coveragePanel(snapshot.report)}</div>
  ${panel}
  <footer>Effect Spectral &nbsp; / &nbsp; OpenAPI 3.1</footer></main></body></html>`

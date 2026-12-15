@@ -20,7 +20,7 @@ header{background:#18192d}
 .versions code{font-weight:600;font-size:15px}
 [role=alert]{color:#a1221e}
 header nav,main,.views{width:min(1080px,100% - 64px);margin:auto}
-header nav,.heading,form,aside,.metadata,.tools,.filters,label{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header nav,.heading,form,.notice,.metadata,.tools,.filters,label{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 header nav{min-height:66px;gap:24px}
 header a{color:#e5e5fa;font-size:13px;gap:4px}
 header a:focus-visible{outline-color:#bfbcff}
@@ -39,8 +39,8 @@ h2{font-size:23px;letter-spacing:-.035em;scroll-margin-top:16px}
 .heading button:hover{background:#3827a7}
 .heading form a{color:#414760}
 .overview,.rows{border:1px solid var(--line);border-radius:14px;background:white;box-shadow:0 2px 4px #22224405}
-aside{padding:22px 24px;gap:16px}
-aside strong{font-size:18px;letter-spacing:-.025em}
+.notice{padding:22px 24px;gap:16px}
+.notice strong{font-size:18px;letter-spacing:-.025em}
 .signal{display:grid;place-items:center;border-radius:50%;width:40px;height:40px;background:#fff0ce;color:#915006}
 .signal svg{width:24px;height:24px;stroke-width:2.6}
 .metadata{gap:10px;margin-top:5px}
@@ -103,9 +103,10 @@ footer{padding:24px 0 44px}
  .brand{font-size:15px;gap:6px}
  .brand svg{width:24px}
  .heading{margin:22px 0 16px}
- aside{display:grid;grid-template-columns:28px 1fr;align-items:start;gap:10px;padding:16px}
+ .notice{padding:16px}
+ .notice[role=status]{display:grid;grid-template-columns:28px 1fr;align-items:start;gap:10px}
  .signal{width:28px;height:28px}
- aside strong{font-size:16px}
+ .notice strong{font-size:16px}
  .metadata{gap:6px}
  .metadata small,.run{font-size:12px}
  .run{margin:0;grid-column:1/-1}

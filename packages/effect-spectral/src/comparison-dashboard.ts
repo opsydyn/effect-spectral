@@ -68,10 +68,10 @@ function results(report: Report) {
       `<section aria-labelledby="changes"><div class="tools"><h2 id="changes">Contract changes <span>${rows.length}</span></h2></div>
  <div class="rows">${rows.map(changeRow).join("")}</div></section>`) ||
     ""
-  return `<div class="overview"><aside role="status" data-state="${state}">
+  return `<div class="overview"><div class="notice" role="status" data-state="${state}">
  <span class="signal">${signal}</span><div><strong>${title}</strong><small>${impacts}</small></div>
  <div class="versions"><div><small>Baseline</small><code>${escape(report.from)}</code></div>
- <span aria-hidden="true">→</span><div><small>Candidate</small><code>${escape(report.to)}</code></div></div></aside></div>
+ <span aria-hidden="true">→</span><div><small>Candidate</small><code>${escape(report.to)}</code></div></div></div></div>
  ${list}`
 }
 const failed = { error: "Comparison unavailable. Check the configured OpenAPI snapshots." }
@@ -80,7 +80,7 @@ function content(snapshot: Snapshot) {
   return Match.value(snapshot.body).pipe(
     Match.when(
       { error: Match.string },
-      ({ error }) => `<aside class="overview" role="alert">${error}</aside>`,
+      ({ error }) => `<div class="overview notice" role="alert">${error}</div>`,
     ),
     Match.orElse(results),
   )

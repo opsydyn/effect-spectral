@@ -84,3 +84,23 @@ async function lostResponses({ onTestFinished }: TestContext) {
   expect(html).toContain("Restore the status")
 }
 it("counts both lost statuses once per affected operation", lostResponses)
+
+async function announcements({ onTestFinished }: TestContext) {
+  const app = mount({
+    path: "/check",
+    compatibility: { baseline, previews: [{ label: "Invalid", document: {} }] },
+  })
+  onTestFinished(app.dispose)
+  for (const suffix of ["", "/compatibility"]) {
+    const response = await app.handler(request(suffix))
+    expect(response.status).toBe(200)
+    expect(await response.text()).toMatch(/<div\b[^>]*role="status"/)
+  }
+  const failure = await app.handler(request("/compatibility?preview=1"))
+  expect(failure.status).toBe(503)
+  expect(await failure.text()).toMatch(/<div\b[^>]*role="alert"[^>]*>Comparison unavailable/)
+}
+it(
+  "uses neutral containers for dashboard status and comparison failure announcements",
+  announcements,
+)

@@ -2,6 +2,8 @@
 
 `@opsydyn/effect-spectral@0.1.0-rc.1` is a private evaluation build. See the [shipped README](../packages/effect-spectral/README.md), [changelog](../packages/effect-spectral/CHANGELOG.md) and [local evidence](evidence/p7.json).
 
+See the [P8 readiness review](p8-readiness.md) for the tested revision, local package digest and outstanding accessibility work.
+
 ## Reproduce the candidate
 
 Use Node 24.15.0 and Bun 1.4.4 from the repository pins. Install Chromium as described in the [workspace instructions](../README.md#verification).

@@ -1,0 +1,186 @@
+{
+  "date": "2026-12-15",
+  "scope": "Local corrected private archive, working tree based on a544e86",
+  "tools": {
+    "bun": "1.4.4",
+    "node": "24.15.0",
+    "playwright": "1.66.0",
+    "chromium": "160.0.8195.19",
+    "axe-core": "4.14.1"
+  },
+  "release": {
+    "private": true,
+    "version": "0.1.0-rc.1",
+    "moonTasks": 13,
+    "tests": {
+      "examples": 62,
+      "property": 7,
+      "model": 6,
+      "browser": 39
+    },
+    "archiveChecks": [
+      "root:package-check",
+      "root:qualify",
+      "POSTCODES_REPLAY_CLOSED=1 bun moon run root:qualify-postcodes",
+      "bun moon run root:qualify-music"
+    ],
+    "archiveSha256": "f53c9de1564788347898683f8f0f1341608d5c219eb471a490f2deda9710f93d",
+    "sameDigest": true,
+    "fixtureSha256": "662df8fd98b3ce23964098798eb20e2b9db5da97b8a5db948d9ab733d1f10f9d",
+    "removalControl": {
+      "exit": 1,
+      "code": "response-removed",
+      "pointer": "/paths/~1v1~1ready/get/responses/503"
+    },
+    "closedPostcodesBlockingFindings": 5
+  },
+  "accessibility": {
+    "tags": ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"],
+    "scans": [
+      {
+        "state": "quality-1440",
+        "documentWidth": 1440,
+        "role": "status",
+        "violations": [],
+        "manual": []
+      },
+      {
+        "state": "filtered-1440",
+        "documentWidth": 1440,
+        "role": "status",
+        "violations": [],
+        "manual": []
+      },
+      {
+        "state": "empty-1440",
+        "documentWidth": 1440,
+        "role": "status",
+        "violations": [],
+        "manual": []
+      },
+      {
+        "state": "live-1440",
+        "documentWidth": 1440,
+        "role": "status",
+        "violations": [],
+        "manual": [[".versions > span"]]
+      },
+      {
+        "state": "query-1440",
+        "documentWidth": 1440,
+        "role": "status",
+        "violations": [],
+        "manual": [[".versions > span"]]
+      },
+      {
+        "state": "removed-1440",
+        "documentWidth": 1440,
+        "role": "status",
+        "violations": [],
+        "manual": [[".versions > span"]]
+      },
+      {
+        "state": "unavailable-1440",
+        "documentWidth": 1440,
+        "role": "alert",
+        "violations": [],
+        "manual": []
+      },
+      {
+        "state": "stale-1440",
+        "documentWidth": 1440,
+        "role": "status",
+        "violations": [],
+        "manual": []
+      },
+      {
+        "state": "quality-320",
+        "documentWidth": 320,
+        "role": "status",
+        "violations": [],
+        "manual": []
+      },
+      {
+        "state": "filtered-320",
+        "documentWidth": 320,
+        "role": "status",
+        "violations": [],
+        "manual": []
+      },
+      {
+        "state": "empty-320",
+        "documentWidth": 320,
+        "role": "status",
+        "violations": [],
+        "manual": []
+      },
+      {
+        "state": "live-320",
+        "documentWidth": 320,
+        "role": "status",
+        "violations": [],
+        "manual": [[".versions > span"]]
+      },
+      {
+        "state": "query-320",
+        "documentWidth": 320,
+        "role": "status",
+        "violations": [],
+        "manual": [[".versions > span"]]
+      },
+      {
+        "state": "removed-320",
+        "documentWidth": 320,
+        "role": "status",
+        "violations": [],
+        "manual": [[".versions > span"]]
+      },
+      {
+        "state": "unavailable-320",
+        "documentWidth": 320,
+        "role": "alert",
+        "violations": [],
+        "manual": []
+      },
+      {
+        "state": "stale-320",
+        "documentWidth": 320,
+        "role": "status",
+        "violations": [],
+        "manual": []
+      }
+    ],
+    "focusStops": {
+      "removed-1440": 10,
+      "quality-320": 18,
+      "removed-320": 10,
+      "quality-1440": 18
+    }
+  },
+  "pending": [
+    "Consumer and VoiceOver review",
+    "Independent fixture approval",
+    "Postcodes.io owner review",
+    "Repository and registry ownership",
+    "Hosted CI",
+    "Human release approval"
+  ],
+  "before": {
+    "revision": "a544e868953928c35a1174e64d675d585680576f",
+    "archiveSha256": "37c99e979a28db647152914cc2adcb17f7113284fe8951f9e943c8a2f5000a8d",
+    "tests": 113,
+    "scans": 12,
+    "issue": "aria-allowed-role on aside role=status in all 12 scans",
+    "focusAfterNavigation": {
+      "rerun": "BODY",
+      "preview2": "BODY",
+      "skip": "H2"
+    },
+    "browserOnlyTrial": {
+      "change": "Replace aside with div.notice and retarget CSS selectors",
+      "scans": 12,
+      "violations": 0,
+      "shipped": false
+    }
+  }
+}

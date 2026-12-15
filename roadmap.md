@@ -68,6 +68,8 @@ The reference implementation lives in `apps/dev-app`. Mount Scalar, the generate
 ## P8 · Developer experience and release readiness
 
 - [x] Refresh the quality dashboard beside Scalar. Show the API title, coverage and policy result. Keep filters on rerun and exercise keyboard navigation, mobile reflow, stale data and clean reports.
+- [x] [Review local accessibility and release readiness](docs/p8-readiness.md) on `a544e86` and reproduce the private archive twice.
+- [x] Correct dashboard status and alert semantics. [Rescan the installed archive](docs/evidence/p8-readiness.json) including unavailable comparison and stale refresh states.
 - [ ] Review the [desktop](docs/screenshots/dashboard.png) and [mobile](docs/screenshots/mobile.png) journeys with a consumer and verify VoiceOver behaviour.
 - [x] Show [compatibility changes](docs/compatibility.md#dashboard), affected operations and remediation for live contracts and optional previews.
 - [x] Package a [standalone CLI](packages/effect-spectral/README.md#standalone-cli) for linting and comparison outside the workspace.
