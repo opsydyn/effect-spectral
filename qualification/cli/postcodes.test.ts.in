@@ -1,4 +1,5 @@
-import { Api } from "../src/server/Api.ts"
+import { Api } from "../control/src/server/Api.ts"
+import { Api as Native } from "../src/server/Api.ts"
 import { HttpApiSpectral } from "@opsydyn/effect-spectral"
 import { Effect } from "effect"
 import assert from "node:assert/strict"
@@ -32,3 +33,37 @@ assert.deepEqual(
   ],
 )
 console.log("Postcodes migration requires review", migration.changes)
+
+const native = await Effect.runPromise(HttpApiSpectral.audit(Native))
+const publication = await Effect.runPromise(HttpApiSpectral.lint(Native, { preset: "strict" }))
+assert.deepEqual(native.document, await Bun.file("candidate.json").json())
+assert.equal(native.report.findings.length, 9)
+assert.equal(publication.findings.length, 14)
+const identity = await Effect.runPromise(
+  HttpApiSpectral.compare(native.document, structuredClone(native.document)),
+)
+assert.deepEqual(identity.changes, [])
+const actual = await Effect.runPromise(HttpApiSpectral.compare(beta, native.document))
+const opened = (prefix: string, suffix = "") => [
+  "response-object-opened",
+  "/paths/" + prefix + paths.schema + suffix + "/additionalProperties",
+]
+const postcode = { root: "~1postcodes~1{postcode}/get" }
+const expected = [
+  ...migration.changes.map(({ code, pointer }) => [code, pointer]),
+  opened(postcode.root),
+  opened(postcode.root, "/properties/codes"),
+  opened("~1postcodes/post", "/items"),
+  opened("~1places~1{code}/get"),
+  [
+    "request-allOf-changed",
+    "/paths/~1postcodes/post/requestBody/content/application~1json/schema/allOf",
+  ],
+]
+assert.ok(!actual.passed)
+assert.equal(actual.changes.length, 11)
+assert.deepEqual(
+  new Set(actual.changes.map(({ code, pointer }) => [code, pointer])),
+  new Set(expected),
+)
+console.log("Native Postcodes upgrade requires review", actual.changes)

@@ -57,6 +57,8 @@ case ${1:-} in
     git -C "${MLEKO_ROOT:-$root/../widmo}" show "6c6278e94126b90d0321e86503416ea3e5b3be2b:packages/opensubsonic-effect/src/generated/httpapi.ts" > httpapi.ts
     ;;
   --postcodes)
+    cp "$root/qualification/cli/postcodes-codecs.test.ts.in" cli/postcodes-codecs.test.ts
+    cp "$root/qualification/cli/postcodes-closed.test.ts.in" cli/postcodes-closed.test.ts
     cp "$root/qualification/cli/postcodes.test.ts.in" cli/postcodes.test.ts
     bash "$root/qualification/postcodes.sh" "${POSTCODES_ROOT:-$root/../postcodesio-effect-client}" "$work/beta"
     ;;
@@ -67,9 +69,24 @@ esac
 "$root/node_modules/.bin/oxfmt" --config "$root/.oxfmtrc.json" --check cli
 "$root/node_modules/.bin/fallow" dead-code cli --fail-on-issues --fail-on-parse-error
 "$root/node_modules/.bin/fallow" dead-code --unused-deps --unlisted-deps --fail-on-issues --fail-on-parse-error
-bun run tsc --module preserve --moduleResolution bundler --target es2024 --strict --noEmit --allowImportingTsExtensions cli/*.ts
+typecheck=(--module preserve --moduleResolution bundler --target es2024 --strict --noEmit --allowImportingTsExtensions)
+bun run tsc "${typecheck[@]}" cli/*.ts
 bun run status
 case ${1:-} in
   --music) bun run music; node cli/music.test.ts ;;
-  --postcodes) bun cli/postcodes.test.ts ;;
+  --postcodes)
+    # The historical lockfile has no Bun declarations. Share only the harness types.
+    bun run tsc "${typecheck[@]}" --typeRoots "$stage/node_modules/@types" --types bun "$work/beta/cli/postcodes-codecs.test.ts"
+    replay_postcodes() {
+      bun cli/postcodes-codecs.test.ts candidate "$1"
+      (cd "$work/beta" && bun cli/postcodes-codecs.test.ts beta "$1")
+    }
+    replay_postcodes original
+    bun cli/postcodes.test.ts
+    if [[ ${POSTCODES_REPLAY_CLOSED:-0} == 1 ]]; then
+      cp "${POSTCODES_ROOT:-$root/../postcodesio-effect-client}/generated/PostcodesProduction.ts" generated/
+      replay_postcodes closed
+      bun cli/postcodes-closed.test.ts
+    fi
+    ;;
 esac

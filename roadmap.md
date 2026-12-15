@@ -71,7 +71,9 @@ The reference implementation lives in `apps/dev-app`. Mount Scalar, the generate
 - [ ] Review the [desktop](docs/screenshots/dashboard.png) and [mobile](docs/screenshots/mobile.png) journeys with a consumer and verify VoiceOver behaviour.
 - [x] Show [compatibility changes](docs/compatibility.md#dashboard), affected operations and remediation for live contracts and optional previews.
 - [x] Package a [standalone CLI](packages/effect-spectral/README.md#standalone-cli) for linting and comparison outside the workspace.
-- [ ] Review the six Postcodes.io migration changes with the consumer owner.
+- [x] [Investigate Postcodes.io](docs/postcodes-compatibility.md) on both pinned runtimes and reproduce the strict decoder failure.
+- [x] Close the four lookup response shapes and replay single and bulk results against the strict beta decoder locally.
+- [ ] Review the six remaining response findings and bulk request handling with the consumer owner.
 - [ ] Run Mutant Café and review survivors before hosted CI and release review.
 
 ## Assurance work alongside each milestone

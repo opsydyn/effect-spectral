@@ -20,9 +20,9 @@ Run these tasks with trusted local Git checkouts. Each includes the status check
 
 ### Postcodes.io
 
-`bun moon run root:qualify-postcodes` reads [the server API](https://github.com/opsydyn/postcodesio-effect-client/blob/dbaf17e32c19e94acd63d2f1c9f7f5958ada5f7b/src/server/Api.ts) and two schema modules from `../postcodesio-effect-client` or `POSTCODES_ROOT`. The checkout must have its pinned Effect 4.0.0-beta.101 installed. The [adapter](../qualification/postcodes.sh) generates and hashes the original OpenAPI document. In a separate copy it updates unstable HTTP imports and switches TaggedErrorClass to TaggedError for Effect 4.2.1. It leaves the checkout untouched and makes no postcode requests.
+Run `bun moon run root:qualify-postcodes` with `../postcodesio-effect-client` or set `POSTCODES_ROOT` to a local Git checkout containing both [pinned revisions](postcodes-compatibility.md). The [probe](../qualification/postcodes.sh) extracts the four-path server API and its schemas into temporary directories. Frozen installs may need registry access. The sibling checkout needs no installed dependencies and remains untouched. No postcode requests are sent.
 
-The four-path trial checks identity comparisons and expects 9 recommended and 13 strict findings on 4.2.1. Comparing the beta document with the migrated document flags four anyOf changes on postcode fields and two oneOf changes on bulk lookup and outcode responses. Inspect the new integer bounds and composed schemas with the consumer owner. A passing probe means these differences were reproduced. Native beta support, wire compatibility and the full client remain unverified.
+The task passes when it reproduces the expected differences, including rejection by the older strict decoder. The original comparison remains blocked with eleven findings. The optional closed response replay leaves seven. See the [investigation and owner decision](postcodes-compatibility.md) before considering exceptions.
 
 ### OpenSubsonic
 

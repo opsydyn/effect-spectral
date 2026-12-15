@@ -1,0 +1,125 @@
+{
+  "scope": "Local four-path server API and generated codecs",
+  "baseline": {
+    "commit": "3679d93388e91d082115cd146656a62c01eb320f",
+    "effect": "4.0.0-beta.101"
+  },
+  "control": {
+    "effect": "4.2.1",
+    "generated": "baseline with adapted imports and tagged error constructor",
+    "changes": 6,
+    "recommended": 9,
+    "strict": 13
+  },
+  "candidate": {
+    "commit": "d862545ef52620ffb56154842e66060c06140b3f",
+    "effect": "4.2.1",
+    "recommended": 9,
+    "strict": 14
+  },
+  "command": "bun moon run root:qualify-postcodes",
+  "cliExit": 1,
+  "comparison": {
+    "from": "0.0.1",
+    "to": "0.0.1",
+    "passed": false,
+    "changes": [
+      {
+        "code": "response-object-opened",
+        "pointer": "/paths/~1postcodes~1{postcode}/get/responses/200/content/application~1json/schema/additionalProperties"
+      },
+      {
+        "code": "response-anyOf-changed",
+        "pointer": "/paths/~1postcodes~1{postcode}/get/responses/200/content/application~1json/schema/properties/eastings/anyOf"
+      },
+      {
+        "code": "response-anyOf-changed",
+        "pointer": "/paths/~1postcodes~1{postcode}/get/responses/200/content/application~1json/schema/properties/northings/anyOf"
+      },
+      {
+        "code": "response-anyOf-changed",
+        "pointer": "/paths/~1postcodes~1{postcode}/get/responses/200/content/application~1json/schema/properties/index_of_multiple_deprivation/anyOf"
+      },
+      {
+        "code": "response-anyOf-changed",
+        "pointer": "/paths/~1postcodes~1{postcode}/get/responses/200/content/application~1json/schema/properties/senedd_constituency_no/anyOf"
+      },
+      {
+        "code": "response-object-opened",
+        "pointer": "/paths/~1postcodes~1{postcode}/get/responses/200/content/application~1json/schema/properties/codes/additionalProperties"
+      },
+      {
+        "code": "response-object-opened",
+        "pointer": "/paths/~1postcodes/post/responses/200/content/application~1json/schema/items/additionalProperties"
+      },
+      {
+        "code": "response-oneOf-changed",
+        "pointer": "/paths/~1postcodes/post/responses/200/content/application~1json/schema/items/properties/result/oneOf"
+      },
+      {
+        "code": "request-allOf-changed",
+        "pointer": "/paths/~1postcodes/post/requestBody/content/application~1json/schema/allOf"
+      },
+      {
+        "code": "response-oneOf-changed",
+        "pointer": "/paths/~1outcodes~1{outcode}/get/responses/200/content/application~1json/schema/oneOf"
+      },
+      {
+        "code": "response-object-opened",
+        "pointer": "/paths/~1places~1{code}/get/responses/200/content/application~1json/schema/additionalProperties"
+      }
+    ],
+    "sha256": "951280b7493911fa7538df0110c322a3c1784ecc959ad9756caa136f65b0aabf",
+    "exceptions": [],
+    "candidateSha256": "853babff4ff1cbad3e77159e222adc189c42960f06278d6e2c337cadb106282a"
+  },
+  "ownerReview": "pending",
+  "closedReplay": {
+    "command": "POSTCODES_REPLAY_CLOSED=1 bun moon run root:qualify-postcodes",
+    "source": "Local regenerated PostcodesProduction.ts on candidate revision",
+    "generatedSha256": "53c6c00ff058ecc59867cda171b47ac2c2af7eba3c0b7381565d38de0b775e52",
+    "previousStrictDecoder": {
+      "single": "accepted",
+      "bulk": "accepted"
+    },
+    "cliExit": 1,
+    "comparison": {
+      "from": "0.0.1",
+      "to": "0.0.1",
+      "passed": false,
+      "changes": [
+        {
+          "code": "response-anyOf-changed",
+          "pointer": "/paths/~1postcodes~1{postcode}/get/responses/200/content/application~1json/schema/properties/eastings/anyOf"
+        },
+        {
+          "code": "response-anyOf-changed",
+          "pointer": "/paths/~1postcodes~1{postcode}/get/responses/200/content/application~1json/schema/properties/northings/anyOf"
+        },
+        {
+          "code": "response-anyOf-changed",
+          "pointer": "/paths/~1postcodes~1{postcode}/get/responses/200/content/application~1json/schema/properties/index_of_multiple_deprivation/anyOf"
+        },
+        {
+          "code": "response-anyOf-changed",
+          "pointer": "/paths/~1postcodes~1{postcode}/get/responses/200/content/application~1json/schema/properties/senedd_constituency_no/anyOf"
+        },
+        {
+          "code": "response-oneOf-changed",
+          "pointer": "/paths/~1postcodes/post/responses/200/content/application~1json/schema/items/properties/result/oneOf"
+        },
+        {
+          "code": "request-allOf-changed",
+          "pointer": "/paths/~1postcodes/post/requestBody/content/application~1json/schema/allOf"
+        },
+        {
+          "code": "response-oneOf-changed",
+          "pointer": "/paths/~1outcodes~1{outcode}/get/responses/200/content/application~1json/schema/oneOf"
+        }
+      ],
+      "sha256": "951280b7493911fa7538df0110c322a3c1784ecc959ad9756caa136f65b0aabf",
+      "exceptions": [],
+      "candidateSha256": "848a2a30372c51a38a961244fda4284053a4a02ee23618a03a4f50e18c6f4742"
+    }
+  }
+}
