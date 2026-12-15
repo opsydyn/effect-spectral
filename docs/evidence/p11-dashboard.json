@@ -1,0 +1,100 @@
+{
+  "phase": "P11 runtime evidence dashboard",
+  "date": "2026-12-15",
+  "baseCommit": "aa92126",
+  "scope": "Local working tree",
+  "toolchain": {
+    "effect": "4.2.1",
+    "bun": "1.4.4",
+    "node": "24.15.0"
+  },
+  "checks": {
+    "commands": ["bun install --frozen-lockfile", "bun run check"],
+    "tasksPassed": 13,
+    "seconds": 22.664,
+    "passed": {
+      "examples": 143,
+      "properties": 9,
+      "model": 9,
+      "devAppE2E": 36,
+      "compatApiE2E": 5
+    }
+  },
+  "qualitySnapshot": {
+    "file": "packages/effect-spectral/test/examples/runtime.test.ts",
+    "cases": 8,
+    "checks": [
+      "One load per concurrent HTML and JSON inspection",
+      "Runtime failure with static policy pass",
+      "Failed and malformed refresh retains labelled last valid evidence",
+      "Empty report clears history",
+      "Invalid counts, dates and unexpected fields rejected",
+      "Provider defect redaction",
+      "Unconfigured layer preserves HTML and JSON",
+      "Escaping and missing fields",
+      "Five-second timeout under Effect TestClock"
+    ]
+  },
+  "demo": {
+    "browser": "Chromium",
+    "file": "apps/dev-app/test/runtime.spec.ts",
+    "fresh": "In-process Record Library GET /tracks on quality refresh",
+    "archived": "docs/evidence/p10-conversation.json",
+    "checks": [
+      "Coverage and replay command survive findings filters",
+      "Keyboard trace navigation and focus return at 320px",
+      "JSON source outcomes and unchanged static findings"
+    ],
+    "screenshots": ["docs/screenshots/runtime.png", "docs/screenshots/runtime-mobile.png"]
+  },
+  "installed": {
+    "command": "bun moon run root:qualify-parity",
+    "seconds": 38.037,
+    "archiveSha256": "c97e5f867cea51234407b5cd80114fa7f61edc06db988e9220ecb12ef61030e6",
+    "readmeHtmlAndJson": ["Bun", "Node"],
+    "pinnedElysiaFixtureReplay": true
+  },
+  "mutation": {
+    "tool": "Mutant Café 0.2.0",
+    "directory": "packages/effect-spectral",
+    "command": "bun run mutant-cafe --file src/runtime.ts --file src/runtime-dashboard.ts --warm --jobs 2 --output <temp>/mutants",
+    "initial": {
+      "seconds": 80.35,
+      "selected": 49,
+      "run": 49,
+      "skipped": 0,
+      "caught": 47,
+      "missed": 2,
+      "timeouts": 0,
+      "unviable": 0,
+      "untested": 0,
+      "unreliable": 0,
+      "notMutated": 16,
+      "survivors": [
+        "src/runtime-dashboard.ts:31:19: replace field.onNone -> string with \"xyzzy\" [6488be66282246f8ee77a02c]",
+        "src/runtime-dashboard.ts:103:65: replace runtimePanel.onNone -> string with \"xyzzy\" [35ad7793a80976f7dc5bd5e9]"
+      ]
+    },
+    "regression": "Check visible command-only replay content and require no stray content between coverage and findings with no provider.",
+    "replay": {
+      "seconds": 80.85,
+      "selected": 49,
+      "run": 49,
+      "skipped": 0,
+      "caught": 49,
+      "missed": 0,
+      "timeouts": 0,
+      "unviable": 0,
+      "untested": 0,
+      "unreliable": 0,
+      "notMutated": 16,
+      "survivors": []
+    }
+  },
+  "gaps": [
+    "Consumer provides reviewed labels and controls artifact freshness",
+    "Dashboard does not execute replay commands or regenerate XState artifacts",
+    "Mutation scope limited to the evidence reader and panel renderer",
+    "No hosted CI or release approval"
+  ]
+}

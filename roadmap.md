@@ -100,6 +100,12 @@ The reference implementation lives in `apps/dev-app`. Mount Scalar, the generate
 
 Raw frame fragmentation, masking, negotiated extensions and application-specific correlation across messages remain outside these checks.
 
+## P11 · Runtime evidence dashboard
+
+- [x] Attach versioned, optional runtime checks to the shared quality snapshot. Preserve static policy results and label stale, missing and invalid evidence.
+- [x] Present lifecycle coverage, ordered traces, expected and observed states and replay metadata. Keep controls separate from real failures.
+- [x] Exercise the [dashboard](docs/runtime-dashboard.md) with a live in-process handler and the recorded P10 WebSocket model. Check narrow screens, keyboard access and the installed package. [Local evidence](docs/evidence/p11-dashboard.json).
+
 ## Assurance work alongside each milestone
 
 Use inherited Moon tasks scoped to participating projects. This table is the target schedule. Only tasks present in Moon configuration are executable. Leave caching off until lockfiles, toolchains, configs, seeds and all source inputs are hashed. Never cache fresh exploration.

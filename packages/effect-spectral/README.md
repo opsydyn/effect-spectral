@@ -171,6 +171,36 @@ Merge `qualityRoutes` with the API's HTTP router in development. GET `/docs/qual
 
 Keep these routes private. The layer provides no authentication. Leave it unmounted in production unless access is explicitly controlled. Store exported documents securely because examples can contain sensitive data.
 
+### Add runtime evidence
+
+Supply a trusted Effect through `runtimeEvidence`. This example attaches the successful conversation example above to the quality dashboard as a recorded sample.
+
+```ts
+import type { RuntimeEvidence } from "@opsydyn/effect-spectral"
+import { DateTime } from "effect"
+
+const sampleEvidence = {
+  version: 1,
+  checks: [
+    {
+      name: "WebSocket subscription",
+      source: "Local example transcript",
+      recordedAt: DateTime.formatIso(await Effect.runPromise(DateTime.now)),
+      outcome: "passed",
+      note: conversation.state,
+    },
+  ],
+} as const satisfies RuntimeEvidence
+const evidenceRoutes = HttpApiSpectral.layer(api, {
+  ...policy,
+  runtimeEvidence: Effect.succeed(sampleEvidence),
+})
+```
+
+The first read and each explicit refresh load the source once per shared run. Use a lazy Effect for fresh probes. Omitting the option preserves the original dashboard and JSON shape. `HttpApiSpectral.RuntimeEvidence` exposes the version 1 schema. Each check can include `lifecycle` counts for states, transitions and transition pairs, and a `replay` with a seed or command. Failed checks and detected injected faults require a `trace` with a reason and ordered event labels.
+
+Read `runtime.state` and `runtime.evidence` separately from `report.passed` in the quality JSON. Invalid or unavailable sources retain the last valid evidence with a warning. Only supply safe display text. Commands appear as text and never execute in the dashboard.
+
 ## Compare versions
 
 Pass a reviewed OpenAPI 3.1 baseline and the candidate document to `HttpApiSpectral.compare(baseline, document)` and run the returned Effect. Inspect `passed` and `changes`. Invalid or unsupported shapes can fail with `SchemaError`.

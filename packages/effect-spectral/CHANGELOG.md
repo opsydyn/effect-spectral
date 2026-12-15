@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Show optional runtime evidence, lifecycle counts, traces and replay metadata in shared HTML and JSON snapshots.
 - Add verifyWebSocketConversation with directional Effect schemas, ordered message expectations, byte limits and close validation.
 - Add bounded SSE reconnection and cancellation with verifySse, plus captured HTTP/1.1 handshake validation with verifyWebSocketUpgrade.
 - Verify HEAD, including explicit GET fallback, and support bounded full or sampled verification of NDJSON, SSE and byte streams.

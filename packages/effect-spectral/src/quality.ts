@@ -1,7 +1,9 @@
+import { readRuntime, type EvidenceSource, type RuntimeSnapshot } from "./runtime.js"
 import { Clock, Effect, identity, Fiber, Match, SynchronizedRef } from "effect"
 import type { Report, lint } from "./lint.js"
 
 export type Snapshot = {
+  readonly runtime?: RuntimeSnapshot
   readonly state: "ready" | "failed"
   readonly attempt: number
   readonly completedAt: number | null
@@ -24,7 +26,7 @@ const statusOf = Match.type<State>().pipe(
   Match.tag("Settled", ({ snapshot }) => snapshot.state),
   Match.exhaustive,
 )
-export const makeQuality = (run: ReturnType<typeof lint>) => {
+export const makeQuality = (run: ReturnType<typeof lint>, source?: EvidenceSource) => {
   const inspect = Effect.matchCause(run, { onSuccess: identity, onFailure: () => null })
   function* allocate() {
     const scope = yield* Effect.scope
@@ -38,9 +40,10 @@ export const makeQuality = (run: ReturnType<typeof lint>) => {
         completedAt: previous?.completedAt ?? null,
       })
       function* execute() {
-        const report = yield* inspect
+        const runtime = readRuntime(source, previous?.runtime)
+        const [report, extra] = yield* Effect.all([inspect, runtime], { concurrency: 2 })
         const now = yield* Clock.currentTimeMillis
-        const snapshot: Snapshot = Match.value(report).pipe(
+        const documentation: Snapshot = Match.value(report).pipe(
           Match.when(null, failed),
           Match.orElse((current) => ({
             state: "ready" as const,
@@ -49,6 +52,7 @@ export const makeQuality = (run: ReturnType<typeof lint>) => {
             completedAt: now,
           })),
         )
+        const snapshot: Snapshot = { ...documentation, ...extra }
         yield* SynchronizedRef.set(ref, { _tag: "Settled", snapshot })
         return snapshot
       }

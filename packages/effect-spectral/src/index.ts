@@ -1,3 +1,5 @@
+import { runtimeSchema, type EvidenceSource } from "./runtime.js"
+export type { RuntimeEvidence } from "./runtime.js"
 import { verifyWebSocketConversation } from "./conversation.js"
 export { WebSocketConversationError, type WebSocketEvent } from "./conversation.js"
 import { verifyWebSocketUpgrade } from "./websocket.js"
@@ -35,14 +37,22 @@ const layer = <Id extends string, Groups extends HttpApiGroup.Constraint>(
   {
     path = "/docs/quality",
     compatibility,
+    runtimeEvidence,
     ...policy
-  }: Options & { readonly path?: `/${string}`; readonly compatibility?: Compatibility } = {},
+  }: Options & {
+    readonly path?: `/${string}`
+    readonly compatibility?: Compatibility
+    readonly runtimeEvidence?: EvidenceSource
+  } = {},
 ) => {
   const dataPath = `${path}.json` as const
   function register(router: HttpRouter.HttpRouter) {
     function* install() {
       const rules = yield* Rules
-      const cache = yield* makeQuality(lint(api, policy).pipe(Effect.provideService(Rules, rules)))
+      const cache = yield* makeQuality(
+        lint(api, policy).pipe(Effect.provideService(Rules, rules)),
+        runtimeEvidence,
+      )
       const blocked = Effect.succeed(Response.empty({ status: 403 }))
       const title = Context.getOrElse(api.annotations, OpenApi.Title, () => api.identifier)
       const configured = Option.fromUndefinedOr(compatibility)
@@ -91,6 +101,7 @@ const layer = <Id extends string, Groups extends HttpApiGroup.Constraint>(
 }
 export const HttpApiSpectral = {
   Policy: policySchema,
+  RuntimeEvidence: runtimeSchema,
   rulesLayer,
   verifyResponse,
   verifySse,

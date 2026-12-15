@@ -1,3 +1,5 @@
+import { escape } from "./escape.js"
+import { runtimePanel } from "./runtime-dashboard.js"
 import { Match } from "effect"
 import type { Snapshot } from "./quality.js"
 import type { Report } from "./lint.js"
@@ -5,13 +7,6 @@ import type { Problem, Gap } from "./problem-review.js"
 import { styles } from "./styles.js"
 
 type Finding = Report["findings"][number]
-export const escape = (value: string) =>
-  value
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;")
-    .replaceAll("'", "&#39;")
 const location = (f: Finding) =>
   Match.value(f.pointer).pipe(
     Match.when(
@@ -231,6 +226,7 @@ export const render = (
  <div><strong>${title}</strong><div class="metadata">${policyLine(snapshot.report)}</div></div>
  <small class="run">Run #${snapshot.attempt} · ${time(snapshot.completedAt)}</small></div>
  ${coveragePanel(snapshot.report)}</div>
+ ${runtimePanel(snapshot.runtime)}
  ${gaps(snapshot.report?.uninspected ?? [])}
  ${panel}
  <footer>Effect Spectral &nbsp; / &nbsp; OpenAPI 3.1</footer></main></body></html>`

@@ -1,3 +1,4 @@
+import { probe } from "./runtime.js"
 import { BunHttpServer, BunRuntime } from "@effect/platform-bun"
 import { Config, Effect, Layer, Match } from "effect"
 import { HttpRouter } from "effect/http"
@@ -25,9 +26,16 @@ const catalog = HttpApiBuilder.group(api, "catalog", (handlers) =>
 const routes = HttpApiBuilder.layer(api, { openapiPath: "/openapi.json" }).pipe(
   Layer.provide(catalog),
 )
+const handlers = routes.pipe(Layer.provide(BunHttpServer.layerHttpServices))
+const open = Effect.try(() => HttpRouter.toWebHandler(handlers, { disableLogger: true }))
+const runtimeEvidence = Effect.acquireUseRelease(
+  open,
+  (app) => probe(app.handler),
+  (app) => Effect.promise(app.dispose),
+)
 const docs = HttpApiScalar.layer(api)
 const diagnostics = Match.type<string>().pipe(
-  Match.when("development", () => HttpApiSpectral.layer(api, { compatibility })),
+  Match.when("development", () => HttpApiSpectral.layer(api, { compatibility, runtimeEvidence })),
   Match.orElse(() => Layer.empty),
 )
 function* start() {

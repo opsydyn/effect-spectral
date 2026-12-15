@@ -97,7 +97,38 @@ details[open] .arrow{transform:rotate(180deg)}
 .advice dl{display:grid;grid-template-columns:auto 1fr;gap:5px 16px;color:var(--soft);font-size:13px}
 .empty{text-align:center;padding:28px}
 footer{padding:24px 0 44px}
+.runtime{margin-top:20px}
+.runtime-head,.runtime article{padding:16px 24px;align-items:center;gap:12px}
+.runtime-head{display:flex;justify-content:space-between;flex-wrap:wrap}
+.runtime-head h2{font-size:19px}
+.runtime article{display:grid;grid-template-columns:minmax(0,1fr) 116px minmax(0,1fr) 132px;border-top:1px solid var(--line)}
+.runtime-name small{margin-top:3px}
+.runtime-name p{color:var(--soft);font-size:13px}
+.outcome{justify-self:start;font-size:12px;font-weight:650;border-radius:6px;background:#eff0f5;color:var(--soft);padding:4px 9px}
+[data-result=passed]{background:#e1f7ef;color:#04654d}
+[data-result=failed]{background:#ffe8e6;color:#a1221e}
+[data-result=detected]{background:var(--tint);color:#4534a1}
+.runtime-metrics{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:14px}
+.runtime-metrics>div{display:flex;flex-direction:column;justify-content:space-between}
+.runtime dt{color:var(--soft);font-size:12px}
+.runtime dd{font-variant-numeric:tabular-nums;font-size:14px}
+.runtime progress{height:4px;margin-top:4px}
+.inspect{grid-column:4;justify-self:end;font-size:13px}
+.runtime-warning,.runtime-empty{padding:12px 24px;border-top:1px solid var(--line)}
+.runtime-warning{background:#fff3d9;color:#82500b}
+.runtime-detail{display:none;grid-column:1/-1;background:#f7f8fc;border-radius:8px;padding:18px;scroll-margin-top:14px}
+.runtime-detail:target{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.runtime-detail h4{margin:0 0 8px;color:var(--accent)}
+.runtime-detail ol{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0}
+.runtime-detail li+li:before{content:"→";margin-right:8px}
+.runtime-detail dl>div{display:grid;grid-template-columns:80px minmax(0,1fr);gap:10px;margin:4px 0}
+.runtime-detail a{grid-column:1/-1;justify-self:start;font-size:13px}
 @media(max-width:960px){
+ .runtime-detail:target{grid-template-columns:1fr}
+ .runtime article{grid-template-columns:1fr auto}
+ .runtime-metrics{grid-column:1/-1;grid-row:2}
+ .inspect{grid-column:1/-1;justify-self:start}
+ .runtime-head,.runtime article{padding:14px 16px}
  .coverage dl{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
  .versions{margin:0;width:100%;border-top:1px solid var(--line);padding-top:12px;grid-column:1/-1}
  .run{margin-left:56px;flex-basis:100%}

@@ -1,0 +1,85 @@
+import { DateTime, Effect, Option, Schema } from "effect"
+
+const label = Schema.String.check(Schema.isPattern(/\S/), Schema.isMaxLength(256))
+const count = Schema.Int.check(
+  Schema.isGreaterThanOrEqualTo(0),
+  Schema.isLessThanOrEqualTo(Number.MAX_SAFE_INTEGER),
+)
+const measure = Schema.Struct({ covered: count, total: count }).check(
+  Schema.makeFilter(({ covered, total }) => covered <= total),
+)
+const lifecycle = Schema.Struct({
+  states: measure,
+  transitions: measure,
+  transitionPairs: Schema.optionalKey(measure),
+})
+const trace = Schema.Struct({
+  reason: label,
+  events: Schema.Array(label).check(Schema.isMaxLength(64)),
+  index: Schema.optionalKey(count),
+  expected: Schema.optionalKey(label),
+  observed: Schema.optionalKey(label),
+})
+const replay = Schema.Struct({
+  command: Schema.optionalKey(label),
+  seed: Schema.optionalKey(Schema.Int),
+  path: Schema.optionalKey(label),
+  replayPath: Schema.optionalKey(label),
+  runs: Schema.optionalKey(count),
+}).check(Schema.makeFilter(({ command, seed }) => command !== undefined || seed !== undefined))
+function validDate(value: string) {
+  const date = DateTime.make(value)
+  return Option.isSome(date) && DateTime.formatIsoDateUtc(date.value) === value.slice(0, 10)
+}
+const recordedAt = Schema.String.check(
+  Schema.isPattern(/^\d{4}-\d{2}-\d{2}(?:T\d{2}:\d{2}:\d{2}(?:\.\d{3})?Z)?$/),
+  Schema.makeFilter(validDate),
+)
+const common = {
+  name: label,
+  source: label,
+  recordedAt,
+  lifecycle: Schema.optionalKey(lifecycle),
+  replay: Schema.optionalKey(replay),
+}
+const check = Schema.Union([
+  Schema.Struct({
+    ...common,
+    outcome: Schema.Literals(["passed", "skipped"]),
+    note: Schema.optionalKey(label),
+  }),
+  Schema.Struct({ ...common, outcome: Schema.Literals(["failed", "detected"]), trace }),
+])
+export const runtimeSchema = Schema.Struct({
+  version: Schema.Literal(1),
+  checks: Schema.Array(check).check(Schema.isMaxLength(100)),
+})
+export type RuntimeEvidence = typeof runtimeSchema.Type
+export type EvidenceSource = ReturnType<typeof Effect.fromResult<unknown, unknown>>
+export type RuntimeSnapshot = {
+  readonly state: "ready" | "invalid" | "unavailable"
+  readonly evidence: RuntimeEvidence | null
+}
+const decode = Schema.decodeUnknownOption(runtimeSchema, { onExcessProperty: "error" })
+export function readRuntime(source: EvidenceSource | undefined, previous?: RuntimeSnapshot) {
+  const evidence = previous?.evidence ?? null
+  const unavailable = () => ({ runtime: { state: "unavailable" as const, evidence } })
+  const invalid = () => ({ runtime: { state: "invalid" as const, evidence } })
+  function inspect(input: unknown) {
+    return Option.match(decode(input), {
+      onNone: invalid,
+      onSome: (current) => ({ runtime: { state: "ready" as const, evidence: current } }),
+    })
+  }
+  function load(run: EvidenceSource) {
+    return run.pipe(
+      Effect.timeout(5000),
+      Effect.map(inspect),
+      Effect.catchCause(() => Effect.succeed(unavailable())),
+    )
+  }
+  return Option.match(Option.fromUndefinedOr(source), {
+    onNone: () => Effect.succeed({}),
+    onSome: load,
+  })
+}

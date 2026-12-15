@@ -6,7 +6,8 @@ import {
   type HttpServerRequest,
 } from "effect/http"
 import { compare } from "./compatibility.js"
-import { escape, icon, pageHeader } from "./dashboard.js"
+import { escape } from "./escape.js"
+import { icon, pageHeader } from "./dashboard.js"
 
 export type Compatibility = {
   readonly baseline: unknown
