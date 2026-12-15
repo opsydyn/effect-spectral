@@ -85,7 +85,7 @@ Run the [compatibility trial](docs/compatibility.md) separately from documentati
 
 ## Consumer qualification
 
-Run `bun moon run root:qualify` with the [two pinned consumer checkouts](docs/consumer-qualification.md). The task verifies the private tarball on Bun and Node. OpenSubsonic documentation checks work, while its composed schemas prevent compatibility comparison.
+Run `bun moon run root:qualify` with the [two pinned consumer checkouts](docs/consumer-qualification.md). The task verifies the private tarball on Bun and Node. The OpenSubsonic probe checks documentation and verifies that widening a composed response flags both affected operations.
 
 ## Verification
 

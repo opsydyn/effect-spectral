@@ -72,8 +72,22 @@ A removed operation produces a single finding. Removed statuses suppress child m
 
 Pointers follow the expanded contract at the operation that uses a schema. They can differ from literal file pointers. Follow local `#/components/schemas/…` references in place when reading them. A shared schema may produce separate findings for several operations. Parameters use location and name in place of an array index. Header names are case insensitive, and operation parameters override path defaults. Required array positions refer to the baseline for lost outputs and the candidate for newly required inputs. Path and field segments use JSON Pointer escaping.
 
+### Composed schemas
+
+The checker compares decoded branches at each use of a schema. It ignores branch order, descriptions, required-field order and enum order. It expands local references before matching, including nested properties, array items and dictionary values. Sibling constraints still run through the ordinary rules.
+
+| Keyword | Block on input                                  | Block on output                                 |
+| ------- | ----------------------------------------------- | ----------------------------------------------- |
+| `allOf` | A new constraint branch                         | Loss of a constraint branch                     |
+| `anyOf` | Loss of an accepted alternative                 | A new possible alternative                      |
+| `oneOf` | Any change to branch membership or multiplicity | Any change to branch membership or multiplicity |
+
+For example, adding a null alternative to the OpenSubsonic search response produces `response-anyOf-changed` at both GET and POST uses of the shared response. The pointer ends at the composition keyword, so branch order has no effect on exception identity. Each waiver needs the candidate digest.
+
+An absent `anyOf` imposes no alternative restriction. Adding the first restriction can narrow accepted inputs. Removing the last restriction can widen outputs. A duplicate `oneOf` branch matters because a value matching two alternatives fails the exactly-one requirement. Replacing one branch with a different shape can trigger review even when the new shape is logically equivalent. The checker compares structure without proving set inclusion between arbitrary JSON schemas.
+
 ### Limits
 
-The walker follows nested properties, array items and local schema references. It makes no network requests. Unresolved, remote, cyclic or excessively deep references fail inspection. Traversal allows depth 64 and 10,000 schema visits per document. References to path items, response objects, request bodies and parameters are unsupported. The decoder rejects schema composition with allOf, anyOf or oneOf, type arrays and boolean schemas on traversed nodes.
+The walker makes no network requests. Each document has a depth limit of 64, a 10,000-visit budget for ordinary schemas and a separate 20,000-visit budget shared by all composition branches and their descendants. Repeated references consume visits. Unresolved, remote, cyclic or excessive traversal fails inspection. The decoder rejects empty composition lists, type arrays, boolean schemas, negation and conditional schemas. References to path items, response objects, request bodies and parameters remain unsupported.
 
-This is a focused comparison for Effect snapshots. It assumes valid input and does not prove compatibility. It skips constraints such as regex patterns, numeric bounds, schema-valued additionalProperties, authentication, response headers and semantic changes. It does not attempt general JSON Schema inclusion. Before release, compare a real API owner's reviewed snapshots and qualify those gaps against the requirements of that consumer. See [local verification](evidence/p4-evolution.json).
+Use validated OpenAPI input. Scalar literals, patterns and numeric bounds contribute to branch identity. The ordinary rules do not compare every standalone constraint. Authentication, headers on responses and behavioural changes still need independent review. See [the original checks](evidence/p4-evolution.json) and [composition evidence](evidence/p6.json).

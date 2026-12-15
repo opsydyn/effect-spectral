@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-15",
+  "scope": "Local macOS clean copy, P6 working tree based on b03a465",
+  "tools": { "bun": "1.4.4", "node": "24.15.0", "effect": "4.2.1", "mutant-cafe": "0.2.0" },
+  "check": {
+    "command": "bun install --frozen-lockfile && bun run check",
+    "tasksPassed": 11,
+    "durationMs": 10861,
+    "examples": 48,
+    "properties": 7,
+    "modelTests": 6,
+    "playwright": 21
+  },
+  "composition": {
+    "examples": 8,
+    "property": {
+      "file": "packages/effect-spectral/test/properties/composition.test.ts",
+      "seed": 808,
+      "runs": 64
+    },
+    "limits": { "depth": 64, "ordinaryVisits": 10000, "branchVisits": 20000 }
+  },
+  "qualification": {
+    "command": "bun moon run root:qualify",
+    "durationMs": 7282,
+    "sha256": "6c2f556f90731a865cb41895f8b9fc678771055908648fc8a812cd81e7991acd",
+    "tarballReproduced": true,
+    "installedDistMatches": true,
+    "isolatedCache": true,
+    "rosteriumStatus": "passed",
+    "openSubsonic": {
+      "commit": "6c6278e94126b90d0321e86503416ea3e5b3be2b",
+      "runtimes": ["Bun", "Node"],
+      "operations": 172,
+      "strictFindings": 78,
+      "unchangedFindings": 0,
+      "fault": "Added null to Search3Response.properties.subsonic-response.anyOf",
+      "code": "response-anyOf-changed",
+      "affected": ["GET /rest/search3", "POST /rest/search3"]
+    }
+  },
+  "mutation": {
+    "command": "cd packages/effect-spectral && bun run mutant-cafe --file src/compatibility.ts --file src/shapes.ts --jobs 2",
+    "durationMs": 56360,
+    "selected": 49,
+    "run": 49,
+    "caught": 49,
+    "scoreAmongExecuted": 1,
+    "survivors": [],
+    "timeouts": 0,
+    "notMutated": 75,
+    "scope": "Comparison and traversal code. Run before the final budget and sibling example additions."
+  },
+  "gaps": [
+    "Structural comparison may flag semantically equivalent rewrites",
+    "No approved production baseline",
+    "Hosted CI unverified",
+    "No live upstream service or registry publication"
+  ]
+}

@@ -43,13 +43,17 @@ The reference implementation lives in `apps/dev-app`. Mount Scalar, the generate
 
 ## P5 · Consumer adoption and release qualification
 
-**Local package checks passed with a known comparison gap.** The [consumer guide](docs/consumer-qualification.md) and [evidence](docs/evidence/p5.json) cover Rosterium status handlers and the Mleko OpenSubsonic contract. Run `bun moon run root:qualify` with both pinned repositories available.
+**Local package checks passed.** P6 addresses the original composition gap. The [consumer guide](docs/consumer-qualification.md) and [evidence](docs/evidence/p5.json) cover Rosterium status handlers and the Mleko OpenSubsonic contract. Run `bun moon run root:qualify` with both pinned repositories available.
 
 - [x] Install the tarball outside the workspace, verify build parity and typecheck the consumer.
 - [x] Exercise handler isolation, Scalar, OpenAPI parity, refresh and a deliberate removal.
 - [x] Check a generated contract on Bun and Node and record unsupported schema composition.
 - [ ] Obtain consumer review and an approved baseline. Confirm release scope for composed schemas.
 - [ ] Verify the release candidate on hosted CI and obtain human approval before publishing.
+
+## P6 · Composed schemas
+
+**Local comparison and consumer checks** — [Composition rules](docs/compatibility.md#composed-schemas) cover allOf, anyOf and oneOf, including nested references and branch reordering. [P6 evidence](docs/evidence/p6.json) records the OpenSubsonic regression and a deliberate change to a shared response. Logical equivalence of arbitrary JSON schemas remains outside scope.
 
 ## Assurance work alongside each milestone
 

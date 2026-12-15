@@ -1,7 +1,7 @@
 import assert from "node:assert/strict"
 import { OpenSubsonic } from "#music"
 import { HttpApiSpectral } from "@opsydyn/effect-spectral"
-import { Effect, Layer } from "effect"
+import { Effect, Layer, Schema } from "effect"
 import { HttpApiScalar, OpenApi } from "effect/http-api"
 import { HttpRouter } from "effect/http"
 
@@ -41,14 +41,34 @@ async function checkRoutes() {
 await checkRoutes().finally(async () => {
   await app.dispose()
 })
-const unsupported = await Effect.runPromise(
-  HttpApiSpectral.compare(document, document).pipe(Effect.flip),
+const unchanged = await Effect.runPromise(
+  HttpApiSpectral.compare(document, structuredClone(document)),
 )
-assert.equal(unsupported._tag, "SchemaError")
-assert.match(unsupported.message, /allOf/)
-console.log(
-  "OpenSubsonic",
-  report.coverage,
-  findings.length,
-  "strict findings. Comparison unsupported (allOf).",
-)
+assert.deepEqual(unchanged.changes, [])
+assert.ok(unchanged.passed)
+const search = document.components.schemas.Search3Response
+const response = Schema.Struct({
+  properties: Schema.Struct({
+    "subsonic-response": Schema.Struct({ anyOf: Schema.NonEmptyArray(Schema.Unknown) }),
+  }),
+})
+const matches = Schema.is(response)
+assert.ok(matches(search))
+const wrapper = search.properties["subsonic-response"]
+const widened = {
+  ...search,
+  properties: {
+    ...search.properties,
+    "subsonic-response": { ...wrapper, anyOf: [...wrapper.anyOf, { type: "null" }] },
+  },
+}
+const schemas = { ...document.components.schemas, Search3Response: widened }
+const candidate = { ...document, components: { ...document.components, schemas } }
+const result = await Effect.runPromise(HttpApiSpectral.compare(document, candidate))
+assert.ok(!result.passed)
+const expected = ["get", "post"].map((method) => ({
+  code: "response-anyOf-changed",
+  pointer: `/paths/~1rest~1search3/${method}/responses/200/content/application~1json/schema/properties/subsonic-response/anyOf`,
+}))
+assert.deepEqual(result.changes, expected)
+console.log("OpenSubsonic", report.coverage, findings.length, "strict findings", result.changes)

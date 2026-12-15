@@ -1,4 +1,4 @@
-import { Effect, Schema, Option, Match, Ref } from "effect"
+import { Effect, Schema, Option, Match, Ref, HashSet, Equal } from "effect"
 import { escape, walker } from "./shapes.js"
 import { methods } from "./coverage.js"
 
@@ -116,7 +116,7 @@ const shapeOrEmpty = (value: unknown) =>
     Match.orElse((schema) => schema),
   )
 function* projectDocument(spec: typeof document.Type) {
-  const { walk } = walker(spec.components?.schemas ?? {}, yield* Ref.make(0))
+  const { walk } = walker(spec.components?.schemas ?? {}, yield* Ref.make(0), yield* Ref.make(0))
   function* collect(entry: Entry) {
     const { pointer, op } = entry
     const input = request(entry)
@@ -145,18 +145,24 @@ function missing(
   return before.filter((x) => !retained.has(x.pointer)).map(({ pointer }) => ({ code, pointer }))
 }
 const outputCodes = {
+  side: "response",
   openness: "response-object-opened",
   values: "response-enum-widened",
   required: "response-required-removed",
   type: "response-type-changed",
 }
 const inputCodes = {
+  side: "request",
   openness: "request-object-closed",
   values: "request-enum-narrowed",
   required: "request-required-added",
   type: "request-type-changed",
 }
-function compareNode({ pointer, shape }: Node, other: Node, codes: typeof outputCodes) {
+function compareNode(
+  { pointer, shape, allOf, anyOf, oneOf }: Node,
+  other: Node,
+  codes: typeof outputCodes,
+) {
   const retained = new Set(other.shape.required)
   const lost = (shape.required ?? [])
     .map((field, i) => ({
@@ -174,7 +180,17 @@ function compareNode({ pointer, shape }: Node, other: Node, codes: typeof output
     shape.enum !== undefined &&
     (other.shape.enum === undefined || other.shape.enum.some((value) => !allowed.has(value)))
   const opened = shape.additionalProperties === false && other.shape.additionalProperties !== false
+  const widened =
+    HashSet.size(anyOf) > 0 &&
+    (HashSet.size(other.anyOf) === 0 || !HashSet.isSubset(other.anyOf, anyOf))
   return [
+    ...[{ code: codes.side + "-anyOf-changed", pointer: pointer + "/anyOf" }].filter(() => widened),
+    ...[{ code: codes.side + "-oneOf-changed", pointer: pointer + "/oneOf" }].filter(
+      () => !Equal.equals(oneOf, other.oneOf),
+    ),
+    ...[{ code: codes.side + "-allOf-changed", pointer: pointer + "/allOf" }].filter(
+      () => !HashSet.isSubset(allOf, other.allOf),
+    ),
     ...[{ code: codes.openness, pointer: pointer + "/additionalProperties" }].filter(() => opened),
     ...lost,
     ...[{ code: codes.values, pointer: pointer + "/enum" }].filter(() => values),

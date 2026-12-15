@@ -5,9 +5,10 @@ cd "$root"
 node_bin=$(node -p process.execPath)
 bun_bin=$(bun -e 'console.log(process.execPath)')
 export PATH="$(dirname "$bun_bin"):$(dirname "$node_bin"):$PATH"
-stage=$(mktemp -d "${TMPDIR:-/tmp}/effect-spectral-consumer.XXXXXXXX")
+work=$(mktemp -d "${TMPDIR:-/tmp}/effect-spectral-consumer.XXXXXXXX")
+stage="$work/consumer"
 echo "Isolated consumer $stage"
-mkdir "$stage/cli"
+mkdir -p "$stage/cli"
 cp qualification/consumer.json "$stage/package.json"
 cp qualification/bun.lock "$stage/"
 for name in music status; do
@@ -33,7 +34,8 @@ bun --version
   exit 2
 }
 shasum -a 256 *.tgz httpapi.ts http.ts httpContract.ts
-bun install --ignore-scripts --frozen-lockfile
+# A local tarball can change without a version change. Never reuse a prior installation.
+bun install --ignore-scripts --frozen-lockfile --cache-dir "$work/cache"
 diff -qr "$root/packages/effect-spectral/dist" node_modules/@opsydyn/effect-spectral/dist
 "$root/node_modules/.bin/oxlint" --config "$root/oxlint.config.ts" --deny-warnings cli
 "$root/node_modules/.bin/oxfmt" --config "$root/.oxfmtrc.json" --check cli
