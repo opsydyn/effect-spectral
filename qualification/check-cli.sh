@@ -9,6 +9,13 @@ cp "$root/apps/compat-api/baseline/status-v1.json" status-v1.json
 node --input-type=module <<'JS'
 import { readFileSync, writeFileSync } from "node:fs"
 const spec = JSON.parse(readFileSync("status-v1.json", "utf8"))
+writeFileSync("server.json", JSON.stringify({ preset: "server", rules: { "info-contact": "error" } }))
+const hosted = structuredClone(spec)
+hosted.servers = [{url:"/"}]
+hosted.info.contact = {name:"Ops"}
+writeFileSync("hosted.json", JSON.stringify(hosted))
+hosted.paths["/v1/ready"].get.operationId = hosted.paths["/v1/health"].get.operationId
+writeFileSync("duplicate.json", JSON.stringify(hosted))
 const response = spec.paths["/v1/ready"].get.responses["503"]
 response.content = { "application/problem+json": { schema: { $ref: "#/components/schemas/Problem" } } }
 spec.components.schemas.Problem = {
@@ -50,6 +57,10 @@ for runtime in node bun; do
   check_exit 2 "${command[@]}"
   check_exit 2 "${command[@]}" unknown
   check_exit 2 "${command[@]}" compare library-v1.json
+  check_exit 0 "${command[@]}" lint hosted.json server.json
+  node -e 'require("node:assert/strict").deepEqual(require("./output.json").findings,[])'
+  check_exit 1 "${command[@]}" lint duplicate.json server.json
+  node -e 'require("node:assert/strict").deepEqual(require("./output.json").findings.map(f=>f.pointer).sort(),["/paths/~1v1~1health/get/operationId","/paths/~1v1~1ready/get/operationId"])'
   check_exit 0 "${command[@]}" lint status-v1.json
   node -e 'const r=require("./output.json"); require("node:assert/strict").deepEqual([r.passed,r.findings.map(f=>[f.code,f.severity])],[true,[["rfc9457-problem-details","warn"]]])'
   check_exit 1 "${command[@]}" lint wrong-status.json

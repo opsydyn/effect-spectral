@@ -1,3 +1,4 @@
+import { serverRules, serverGuidance } from "./server-rules.js"
 import { levels, resolvePolicy, decodePolicy, type Policy, type Options } from "./policy.js"
 import { problemRules } from "./problem-details.js"
 import { coverage, methods, type Documentation } from "./coverage.js"
@@ -60,6 +61,7 @@ const createEngine = ({ rules }: Policy, spec: Documentation) => {
   const engine = new Spectral({ resolver: new Resolver() })
   engine.setRuleset({
     rules: {
+      ...serverRules(rules, operations, spec, encodeSegment),
       ...problemRules(rules, operations, spec.components?.schemas ?? {}, encodeSegment),
       "info-description": required("$.info", "description", rules["info-description"]),
       "operation-description": required(operations, "description", rules["operation-description"]),
@@ -150,7 +152,7 @@ const guidance = Match.type<string>().pipe(
     "effect-error-description",
     () => "Describe this status on the error Schema with .annotate({ description: ... }).",
   ),
-  Match.orElse(problemGuidance),
+  Match.orElse((code) => serverGuidance.get(code) ?? problemGuidance(code)),
 )
 const normalize = (spec: Documentation) => (diagnostic: ISpectralDiagnostic) => ({
   code: String(diagnostic.code),

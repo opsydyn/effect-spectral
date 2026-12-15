@@ -21,6 +21,7 @@ const response = Schema.Struct({
 })
 const operation = Schema.optionalKey(
   Schema.Struct({
+    tags: Schema.optionalKey(Schema.Unknown),
     operationId: Schema.optionalKey(text),
     description,
     summary: Schema.optionalKey(Schema.String),
@@ -44,7 +45,13 @@ const paths = Schema.Record(Schema.String, pathItem).check(
 const tag = Schema.Struct({ name: text, description })
 export const documentation = Schema.Struct({
   openapi: Schema.String.check(Schema.isPattern(/^3\.1\.\d+$/)),
-  info: Schema.Struct({ title: text, version: text, description }),
+  info: Schema.Struct({
+    title: text,
+    version: text,
+    description,
+    contact: Schema.optionalKey(Schema.Unknown),
+  }),
+  servers: Schema.optionalKey(Schema.Unknown),
   paths,
   tags: Schema.optionalKey(Schema.Array(tag)),
   components: Schema.optionalKey(

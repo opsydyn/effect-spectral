@@ -62,6 +62,8 @@ const checked = await Effect.runPromise(HttpApiSpectral.check(api, { failOn: "wa
 console.log(checked.passed) // true
 ```
 
+Use `{"preset":"server"}` for deployed HTTP APIs. Missing summaries, empty or blank operation tags (`effect-operation-tags`) and duplicate IDs (`operation-operationId-unique`) are errors. Missing descriptions, operation IDs (`operation-operationId`), 2xx or 3xx responses (`operation-success-response`) and server URLs (`oas3-api-servers`) are warnings. Enable `info-contact` explicitly to require a non-blank name, URL or email. The six new rules are off in recommended and strict. Server leaves publication and Problem Details checks off unless enabled individually.
+
 The recommended preset warns on missing API descriptions, endpoint summaries and endpoint descriptions. The default threshold is `error`, so warnings alone pass. Strict makes all three errors and adds group, named schema and numeric 4xx/5xx response description checks.
 
 ```ts

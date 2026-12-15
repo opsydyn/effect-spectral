@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add the opt-in server preset and six configurable operation and API metadata rules.
+
 - Add seven configurable RFC 9457 rules. Strict warns about missing Problem Details media and checks declared problem schemas and examples. Recommended retains its existing behaviour.
 
 - Use valid status and alert containers in both dashboards and keep comparison errors full width on mobile.

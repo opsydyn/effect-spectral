@@ -1,5 +1,7 @@
 # Adopt a publication policy
 
+For deployed APIs, see the [server preset and comparison](server-policy.md).
+
 Existing callers keep the three recommended warnings. The default threshold is `error`, so warnings can coexist with a passing report. Update strict JSON consumers and stored fixtures to accept `policy`, `passed`, `coverage` and each finding's `recommendation`. The [coverage counts](../README.md#read-coverage-and-recommendations) always cover the full contract.
 
 ## Roll out one rule at a time
