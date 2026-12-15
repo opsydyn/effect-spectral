@@ -1,9 +1,9 @@
 import { compare } from "./compatibility.js"
 import { policySchema, type Options } from "./policy.js"
 import { render } from "./dashboard.js"
-import { Effect, Match } from "effect"
+import { Context, Effect, Match } from "effect"
 import { HttpRouter, HttpServerResponse as Response, type HttpServerRequest } from "effect/http"
-import type { HttpApi, HttpApiGroup } from "effect/http-api"
+import { OpenApi, type HttpApi, type HttpApiGroup } from "effect/http-api"
 import { audit, lint, check } from "./lint.js"
 import { makeQuality, type Snapshot } from "./quality.js"
 
@@ -27,7 +27,17 @@ const layer = <Id extends string, Groups extends HttpApiGroup.Constraint>(
     function* install() {
       const cache = yield* makeQuality(lint(api, policy))
       const blocked = Effect.succeed(Response.empty({ status: 403 }))
-      const redirect = Response.redirect(path, { status: 303, headers })
+      const title = Context.getOrElse(api.annotations, OpenApi.Title, () => api.identifier)
+      const queryOf = (req: HttpServerRequest.HttpServerRequest) =>
+        new URLSearchParams(req.url.split("?").slice(1).join("?"))
+      const redirect = (req: HttpServerRequest.HttpServerRequest) => {
+        const query = queryOf(req)
+        const filters = new URLSearchParams(
+          [...query].filter(([key]) => ["tab", "q"].includes(key)),
+        )
+        const suffix = (filters.size && "?" + filters.toString()) || ""
+        return Response.redirect(path + suffix, { status: 303, headers })
+      }
       const refresh = (respond: typeof json) => {
         const rerun = Effect.map(cache.refresh, respond)
         const bySite = Match.type<string | undefined>().pipe(
@@ -38,20 +48,16 @@ const layer = <Id extends string, Groups extends HttpApiGroup.Constraint>(
         return (req: HttpServerRequest.HttpServerRequest) => bySite(req.headers["sec-fetch-site"])
       }
       const page = (req: HttpServerRequest.HttpServerRequest) => {
-        const query = new URLSearchParams(req.url.split("?")[1])
+        const query = queryOf(req)
         const html = (snapshot: Snapshot) =>
-          Response.text(render(snapshot, path, query), {
+          Response.text(render(snapshot, path, query, title), {
             ...options(snapshot),
             contentType: "text/html; charset=utf-8",
           })
         return cache.read.pipe(Effect.map(html))
       }
       yield* router.add("GET", path, page)
-      yield* router.add(
-        "POST",
-        path,
-        refresh(() => redirect),
-      )
+      yield* router.add("POST", path, (req) => refresh(() => redirect(req))(req))
       yield* router.add("GET", dataPath, Effect.map(cache.read, json))
       yield* router.add("POST", dataPath, refresh(json))
     }

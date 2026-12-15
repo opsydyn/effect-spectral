@@ -59,3 +59,38 @@ async function coverage({ page }: PlaywrightTestArgs) {
   await expect(page.locator("details")).toHaveCount(1)
 }
 test("filtering the list preserves contract-wide coverage", coverage)
+
+async function filteredRefresh({ page }: PlaywrightTestArgs) {
+  await page.goto("/docs/quality?tab=Summaries&q=tracks")
+  await page.getByRole("button", { name: /Re-run/ }).press("Enter")
+  await expect(page.getByRole("searchbox")).toHaveValue("tracks")
+  await expect(page.getByRole("link", { name: /Summaries/ })).toHaveAttribute(
+    "aria-current",
+    "true",
+  )
+  await expect(page.locator("details")).toHaveCount(1)
+  await page.locator("summary").press("Space")
+  await expect(page.getByText(/Add OpenApi.Summary/)).toBeVisible()
+}
+test("keyboard refresh preserves the search and selected findings", filteredRefresh)
+
+async function keyboardNavigation({ page }: PlaywrightTestArgs) {
+  await page.setViewportSize({ width: 320, height: 720 })
+  await page.goto("/docs/quality")
+  await expect(page).toHaveTitle(/Record Library/)
+  await page.keyboard.press("Tab")
+  await expect(page.getByRole("link", { name: "Skip to findings" })).toBeFocused()
+  await page.keyboard.press("Enter")
+  await expect(page.getByRole("heading", { name: /Findings/ })).toBeFocused()
+  await page.keyboard.press("Tab")
+  const search = page.getByRole("searchbox")
+  await expect(search).toBeFocused()
+  await search.fill("absent")
+  await search.press("Enter")
+  await expect(page.getByText("No matching findings")).toBeVisible()
+  await page.getByRole("link", { name: "Clear filters" }).press("Enter")
+  await expect(page.locator("details")).toHaveCount(5)
+  await page.locator("summary").first().press("Enter")
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320)
+}
+test("skip to findings, search and recover at 320px", keyboardNavigation)

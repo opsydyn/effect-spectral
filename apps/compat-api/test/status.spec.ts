@@ -24,3 +24,10 @@ test("the healthy app serves the audited spec beside Scalar", async ({ request }
   expect(await refreshed.json()).toMatchObject({ attempt: 2, state: "ready" })
   expect((await request.get("http://127.0.0.1:43986/docs/quality.json")).status()).toBe(404)
 })
+test("a clean dashboard identifies the service without empty search controls", async ({ page }) => {
+  await page.goto("/docs/quality")
+  await expect(page).toHaveTitle(/Effect Spectral Status/)
+  await expect(page.getByRole("status")).toContainText("All documentation checks passed")
+  await expect(page.getByRole("status")).toContainText("Policy passed")
+  await expect(page.getByRole("searchbox")).toHaveCount(0)
+})

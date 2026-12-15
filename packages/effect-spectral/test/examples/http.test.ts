@@ -137,3 +137,28 @@ async function publication({ onTestFinished }: import("vitest").TestContext) {
   expect(html).not.toContain("info-description")
 }
 it("shows policy status separately from inspection health", publication)
+
+async function staleDashboard({ onTestFinished }: import("vitest").TestContext) {
+  const titled = api.annotate(OpenApi.Title, "Books & <script>unsafe</script>")
+  const app = HttpRouter.toWebHandler(HttpApiSpectral.layer(titled, { path: "/quality" }), {
+    disableLogger: true,
+  })
+  onTestFinished(app.dispose)
+  const url = new URL("http://localhost/quality")
+  await app.handler(new Request(url))
+  vi.spyOn(Spectral.prototype, "run").mockRejectedValueOnce(new Error("secret.key"))
+  const rerun = await app.handler(
+    new Request(url.href + "?tab=Summaries&q=tracks&next=elsewhere", { method: "POST" }),
+  )
+  expect(rerun.status).toBe(303)
+  expect(rerun.headers.get("location")).toBe("/quality?tab=Summaries&q=tracks")
+  const stale = await app.handler(new Request(url.href + "?tab=Summaries&q=tracks"))
+  expect(stale.status).toBe(503)
+  const html = await stale.text()
+  expect(html).toContain("Books &amp; &lt;script&gt;unsafe&lt;/script&gt;")
+  expect(html).not.toContain("secret.key")
+  expect(html).toContain("Refresh failed. Showing the last successful report.")
+  expect(html).toContain("effect-operation-summary")
+  expect(html).not.toContain("operation-description")
+}
+it("preserves only dashboard filters on failed reruns and escapes the API title", staleDashboard)

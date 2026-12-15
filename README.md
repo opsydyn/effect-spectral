@@ -57,7 +57,9 @@ Visit the [quality dashboard](http://127.0.0.1:43980/docs/quality), [Scalar](htt
 
 ![Quality dashboard](docs/screenshots/dashboard.png)
 
-Search by route or operation, select a rule category and expand a result for the Effect annotation and JSON Pointer. The dashboard uses native controls and server-rendered HTML. [Mobile preview](docs/screenshots/mobile.png).
+Use **Skip to findings** with the keyboard, then Tab to search by route, operation, rule or severity. Select a category and expand a finding with Enter or Space to see the suggested Effect annotation, target and JSON Pointer. **Re-run** keeps the applied filters. **Reset** shows the full list again. A failed refresh labels any previous results as stale.
+
+The dashboard uses native controls and server-rendered HTML. A clean report keeps coverage visible and omits the findings controls. [Mobile preview](docs/screenshots/mobile.png).
 
 ### Integrate the layer
 

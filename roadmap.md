@@ -65,6 +65,15 @@ The reference implementation lives in `apps/dev-app`. Mount Scalar, the generate
 - [ ] Confirm repository ownership, review the readiness failure contract and obtain independent baseline approval.
 - [ ] Verify hosted CI and obtain human authorisation before distribution.
 
+## P8 · Developer experience and release readiness
+
+- [x] Refresh the quality dashboard beside Scalar. Show the API title, coverage and policy result. Keep filters on rerun and exercise keyboard navigation, mobile reflow, stale data and clean reports.
+- [ ] Review the [desktop](docs/screenshots/dashboard.png) and [mobile](docs/screenshots/mobile.png) journeys with a consumer and verify VoiceOver behaviour.
+- [ ] Show compatibility changes, affected operations and remediation using the existing comparison rules.
+- [ ] Package a standalone CLI for linting and comparison outside the workspace.
+- [ ] Review the six Postcodes.io migration changes with the consumer owner.
+- [ ] Run Mutant Café and review survivors before hosted CI and release review.
+
 ## Assurance work alongside each milestone
 
 Use inherited Moon tasks scoped to participating projects. This table is the target schedule. Only tasks present in Moon configuration are executable. Leave caching off until lockfiles, toolchains, configs, seeds and all source inputs are hashed. Never cache fresh exploration.
