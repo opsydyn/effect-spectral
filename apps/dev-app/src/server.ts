@@ -5,6 +5,17 @@ import { HttpApiBuilder, HttpApiScalar } from "effect/http-api"
 import { HttpApiSpectral } from "@opsydyn/effect-spectral"
 import { api } from "./api.js"
 
+import baseline from "../test/fixtures/library-v1.json" with { type: "json" }
+import pagination from "../test/fixtures/required-query.json" with { type: "json" }
+import removal from "../test/fixtures/library-v2.json" with { type: "json" }
+
+const compatibility = {
+  baseline,
+  previews: [
+    { label: "Preview 1.1", document: pagination },
+    { label: "Preview 2.0", document: removal },
+  ],
+}
 const catalog = HttpApiBuilder.group(api, "catalog", (handlers) =>
   handlers
     .handle("list", () => Effect.succeed([{ title: "Empty Room", artist: "North Loop" }]))
@@ -16,7 +27,7 @@ const routes = HttpApiBuilder.layer(api, { openapiPath: "/openapi.json" }).pipe(
 )
 const docs = HttpApiScalar.layer(api)
 const diagnostics = Match.type<string>().pipe(
-  Match.when("development", () => HttpApiSpectral.layer(api)),
+  Match.when("development", () => HttpApiSpectral.layer(api, { compatibility })),
   Match.orElse(() => Layer.empty),
 )
 function* start() {

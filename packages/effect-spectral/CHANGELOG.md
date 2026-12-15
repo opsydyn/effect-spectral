@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Preserve quality filters across refreshes and add keyboard navigation.
+- Opt into a compatibility dashboard for the live API and named candidate snapshots. Inspect affected operations, comparison pointers and suggested fixes.
+
 ## 0.1.0-rc.1 · 2026-12-15
 
 First private release candidate for Effect 4.

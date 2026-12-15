@@ -57,6 +57,8 @@ Keep these routes private. The layer provides no authentication. Leave it unmoun
 
 Pass a reviewed OpenAPI 3.1 baseline and the candidate document to `HttpApiSpectral.compare(baseline, document)` and run the returned Effect. Inspect `passed` and `changes`. Invalid or unsupported shapes can fail with `SchemaError`.
 
+To add the read-only compatibility dashboard, pass `HttpApiSpectral.layer(api, { compatibility: { baseline } })` a trusted, parsed baseline. GET `/docs/quality/compatibility` compares it with the live HttpApi. Append `.json` for the raw comparison before any release exceptions. Optionally set `compatibility.previews` to an array of `{ label, document }` and select a preview with `?preview=1` for the first entry. A valid result returns 200 even when blocked. Invalid snapshots return 503. Results are cached per candidate until the layer is rebuilt. Keep this view private and verify baseline provenance in the host.
+
 The checker covers operation removals, mandatory inputs, lost response guarantees, local schema references and structural changes to allOf, anyOf and oneOf. It does not fetch remote references, prove schema equivalence or validate all OpenAPI semantics. Review findings against actual clients before enforcing them.
 
 ## Licence

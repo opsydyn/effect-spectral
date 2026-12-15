@@ -5,8 +5,12 @@ import { HttpApiScalar } from "effect/http-api"
 import { HttpApiSpectral } from "@opsydyn/effect-spectral"
 import { api, routes } from "./api.js"
 
+import baseline from "../baseline/status-v1.json" with { type: "json" }
+
 const diagnostics = Match.type<string>().pipe(
-  Match.when("development", () => HttpApiSpectral.layer(api, { preset: "strict" })),
+  Match.when("development", () =>
+    HttpApiSpectral.layer(api, { preset: "strict", compatibility: { baseline } }),
+  ),
   Match.orElse(() => Layer.empty),
 )
 const defaults = { available: true }

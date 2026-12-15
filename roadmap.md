@@ -69,7 +69,7 @@ The reference implementation lives in `apps/dev-app`. Mount Scalar, the generate
 
 - [x] Refresh the quality dashboard beside Scalar. Show the API title, coverage and policy result. Keep filters on rerun and exercise keyboard navigation, mobile reflow, stale data and clean reports.
 - [ ] Review the [desktop](docs/screenshots/dashboard.png) and [mobile](docs/screenshots/mobile.png) journeys with a consumer and verify VoiceOver behaviour.
-- [ ] Show compatibility changes, affected operations and remediation using the existing comparison rules.
+- [x] Show [compatibility changes](docs/compatibility.md#dashboard), affected operations and remediation for live contracts and optional previews.
 - [ ] Package a standalone CLI for linting and comparison outside the workspace.
 - [ ] Review the six Postcodes.io migration changes with the consumer owner.
 - [ ] Run Mutant Café and review survivors before hosted CI and release review.

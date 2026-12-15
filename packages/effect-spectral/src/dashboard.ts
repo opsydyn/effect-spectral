@@ -4,7 +4,7 @@ import type { Report } from "./lint.js"
 import { styles } from "./styles.js"
 
 type Finding = Report["findings"][number]
-const escape = (value: string) =>
+export const escape = (value: string) =>
   value
     .replaceAll("&", "&amp;")
     .replaceAll("<", "&lt;")
@@ -33,7 +33,7 @@ const icons = {
   alert: "M12 6v7m0 4v.5",
   json: "M8 3H6v7l-3 2 3 2v7h2M16 3h2v7l3 2-3 2v7h-2",
 }
-function icon(name: keyof typeof icons) {
+export function icon(name: keyof typeof icons) {
   return `<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${icons[name]}"/></svg>`
 }
 const severity = { warn: "Warning", error: "Error", info: "Info", hint: "Hint" }
@@ -144,11 +144,31 @@ function findingsPanel(findings: ReadonlyArray<Finding>, path: string, tab: stri
  <nav class="filters" aria-label="Filter findings">${links}${reset}</nav>
  <div class="rows">${results.map(row).join("") || empty}</div></section>`
 }
+type Page = {
+  readonly path: string
+  readonly apiTitle: string
+  readonly skip: string
+  readonly section: "API quality" | "Compatibility"
+  readonly linked: boolean
+}
+export function pageHeader({ path, apiTitle, skip, section, linked }: Page) {
+  const link = (label: Page["section"], href: string) =>
+    `<a aria-current="${label === section}" href="${escape(href)}">${label}</a>`
+  const navigation =
+    (linked &&
+      `<nav class="views" aria-label="Reports">${link("API quality", path)}${link("Compatibility", path + "/compatibility")}</nav>`) ||
+    ""
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+ <title>${section} · ${escape(apiTitle)} · Effect Spectral</title><style>${styles}</style></head>
+ <body>${skip}<header><nav aria-label="Documentation"><a class="brand" href="${escape(path)}">${icon("mark")}Effect Spectral</a><a href="/docs">API docs ${icon("external")}</a><a href="/openapi.json">OpenAPI ${icon("external")}</a></nav></header>${navigation}
+`
+}
 export const render = (
   snapshot: Snapshot,
   path: string,
   query: URLSearchParams,
   apiTitle: string,
+  linked: boolean,
 ) => {
   const term = query.get("q")?.trim() ?? ""
   const tab = tabs.find((label) => label === query.get("tab")) ?? "All"
@@ -157,9 +177,8 @@ export const render = (
   const skip = (findings.length && '<a class="skip" href="#findings">Skip to findings</a>') || ""
   const panel = (findings.length && findingsPanel(findings, path, tab, term)) || ""
   const action = escape(path + "?" + new URLSearchParams({ tab, q: term }).toString())
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
- <title>API quality · ${escape(apiTitle)} · Effect Spectral</title><style>${styles}</style></head>
- <body>${skip}<header><nav aria-label="Documentation"><a class="brand" href="${escape(path)}">${icon("mark")}Effect Spectral</a><a href="/docs">API docs ${icon("external")}</a><a href="/openapi.json">OpenAPI ${icon("external")}</a></nav></header>
+  const top = pageHeader({ path, apiTitle, skip, section: "API quality", linked })
+  return `${top}
  <main><div class="heading"><div><small>${escape(apiTitle)}</small><h1>API quality</h1></div>
  <form method="post" action="${action}"><a href="${escape(path)}.json">${icon("json")}JSON report</a><button>${icon("refresh")}Re-run</button></form></div>
  <div class="overview">

@@ -12,7 +12,14 @@ button:hover{background:var(--tint)}
 .skip{position:absolute;left:12px;top:-100px;background:white;padding:10px;border-radius:6px}
 .skip:focus{top:8px}
 header{background:#18192d}
-header nav,main{width:min(1080px,100% - 64px);margin:auto}
+.views{display:flex;gap:24px;border-bottom:1px solid var(--line)}
+.views a{min-height:48px;color:var(--soft);border-bottom:3px solid transparent;padding-top:3px}
+.views [aria-current=true]{color:var(--accent);border-color:currentColor}
+.versions{display:flex;align-items:center;gap:20px;margin-left:auto}
+.versions span{color:var(--soft);font-size:22px}
+.versions code{font-weight:600;font-size:15px}
+[role=alert]{color:#a1221e}
+header nav,main,.views{width:min(1080px,100% - 64px);margin:auto}
 header nav,.heading,form,aside,.metadata,.tools,.filters,label{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 header nav{min-height:66px;gap:24px}
 header a{color:#e5e5fa;font-size:13px;gap:4px}
@@ -85,10 +92,11 @@ details[open] .arrow{transform:rotate(180deg)}
 footer{padding:24px 0 44px}
 @media(max-width:960px){
  .coverage dl{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+ .versions{margin:0;width:100%;border-top:1px solid var(--line);padding-top:12px;grid-column:1/-1}
  .run{margin-left:56px;flex-basis:100%}
 }
 @media(max-width:700px){
- header nav,main{width:calc(100% - 32px)}
+ header nav,main,.views{width:calc(100% - 32px)}
  header nav{gap:12px;min-height:58px}
  header a{font-size:12px}
  header a:not(.brand) svg{display:none}

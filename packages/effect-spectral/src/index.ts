@@ -1,7 +1,8 @@
+import { comparisonRoutes, type Compatibility } from "./comparison-dashboard.js"
 import { compare } from "./compatibility.js"
 import { policySchema, type Options } from "./policy.js"
 import { render } from "./dashboard.js"
-import { Context, Effect, Match } from "effect"
+import { Context, Effect, Match, Option } from "effect"
 import { HttpRouter, HttpServerResponse as Response, type HttpServerRequest } from "effect/http"
 import { OpenApi, type HttpApi, type HttpApiGroup } from "effect/http-api"
 import { audit, lint, check } from "./lint.js"
@@ -20,7 +21,11 @@ const options = (snapshot: Snapshot) => ({
 const json = (snapshot: Snapshot) => Response.jsonUnsafe(snapshot, options(snapshot))
 const layer = <Id extends string, Groups extends HttpApiGroup.Constraint>(
   api: HttpApi.HttpApi<Id, Groups>,
-  { path = "/docs/quality", ...policy }: Options & { readonly path?: `/${string}` } = {},
+  {
+    path = "/docs/quality",
+    compatibility,
+    ...policy
+  }: Options & { readonly path?: `/${string}`; readonly compatibility?: Compatibility } = {},
 ) => {
   const dataPath = `${path}.json` as const
   function register(router: HttpRouter.HttpRouter) {
@@ -28,6 +33,11 @@ const layer = <Id extends string, Groups extends HttpApiGroup.Constraint>(
       const cache = yield* makeQuality(lint(api, policy))
       const blocked = Effect.succeed(Response.empty({ status: 403 }))
       const title = Context.getOrElse(api.annotations, OpenApi.Title, () => api.identifier)
+      const configured = Option.fromUndefinedOr(compatibility)
+      for (const settings of Option.toArray(configured)) {
+        const live = () => OpenApi.fromApi(api)
+        yield* comparisonRoutes({ router, path, apiTitle: title, headers, settings, live })
+      }
       const queryOf = (req: HttpServerRequest.HttpServerRequest) =>
         new URLSearchParams(req.url.split("?").slice(1).join("?"))
       const redirect = (req: HttpServerRequest.HttpServerRequest) => {
@@ -47,10 +57,11 @@ const layer = <Id extends string, Groups extends HttpApiGroup.Constraint>(
         )
         return (req: HttpServerRequest.HttpServerRequest) => bySite(req.headers["sec-fetch-site"])
       }
+      const linked = Option.isSome(configured)
       const page = (req: HttpServerRequest.HttpServerRequest) => {
         const query = queryOf(req)
         const html = (snapshot: Snapshot) =>
-          Response.text(render(snapshot, path, query, title), {
+          Response.text(render(snapshot, path, query, title, linked), {
             ...options(snapshot),
             contentType: "text/html; charset=utf-8",
           })

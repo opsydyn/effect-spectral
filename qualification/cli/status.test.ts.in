@@ -5,10 +5,11 @@ import { HttpRouter } from "effect/http"
 import { HttpApiScalar, OpenApi } from "effect/http-api"
 import assert from "node:assert/strict"
 
+const baseline = await Bun.file("baseline.json").json()
 const development = Layer.mergeAll(
   routes({ available: true }),
   HttpApiScalar.layer(api),
-  HttpApiSpectral.layer(api, { preset: "strict" }),
+  HttpApiSpectral.layer(api, { preset: "strict", compatibility: { baseline } }),
 )
 const app = HttpRouter.toWebHandler(development, { disableLogger: true })
 const production = HttpRouter.toWebHandler(routes({ available: false }), { disableLogger: true })
@@ -32,9 +33,13 @@ async function checkRoutes() {
   assert.deepEqual(served, document)
   assert.deepEqual((await (await get("/docs/quality.json")).json()).report.findings, [])
   assert.equal((await (await get("/docs/quality.json", "POST")).json()).attempt, 2)
-  const baseline = await Bun.file("baseline.json").json()
   const same = await Effect.runPromise(HttpApiSpectral.compare(baseline, served))
   assert.deepEqual(same.changes, [])
+  assert.deepEqual(await (await get("/docs/quality/compatibility.json")).json(), same)
+  assert.match(
+    await (await get("/docs/quality/compatibility")).text(),
+    /No breaking changes detected/,
+  )
   const broken = structuredClone(document)
   assert.ok(broken.paths["/v1/ready"]?.get?.responses?.["503"])
   Reflect.deleteProperty(broken.paths["/v1/ready"]?.get?.responses ?? {}, "503")

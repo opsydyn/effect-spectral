@@ -85,6 +85,12 @@ See [ADR 0002](docs/adr/0002-serve-quality.md) and the [local P2 evidence](docs/
 
 ## Compare contract versions
 
+Run `bun moon run dev-app:dev` and open [Compatibility](http://127.0.0.1:43980/docs/quality/compatibility). Compare the live Record Library with v1, then select **Preview 1.1** for a required query parameter or **Preview 2.0** for a removed operation. Expand a change to see the suggested fix and exact comparison pointer.
+
+![Compatibility dashboard showing the removed albums operation](docs/screenshots/compatibility.png)
+
+See [mounting and review](docs/compatibility.md#dashboard) and the [mobile preview](docs/screenshots/compatibility-mobile.png).
+
 Run the [compatibility trial](docs/compatibility.md) separately from documentation checks to catch removed operations, stricter inputs and weakened responses across nested and locally referenced schemas.
 
 ## Consumer qualification

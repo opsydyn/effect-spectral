@@ -2,6 +2,29 @@
 
 A documentation score can improve when an endpoint disappears. Run this trial independently of publication policy. Use the [audit writer](publication.md) to generate a candidate even when documentation findings block publication. Discard outputs on audit exit 2.
 
+## Dashboard
+
+Pass a parsed, independently selected baseline to the quality layer. The application owns loading and verifying snapshots. Previews are optional. This example takes its documents from the host.
+
+```ts
+const diagnostics = HttpApiSpectral.layer(api, {
+  compatibility: {
+    baseline,
+    previews: [{ label: "Preview 2.0", document: proposal }],
+  },
+})
+```
+
+With the default quality path, open [the demo](http://127.0.0.1:43980/docs/quality/compatibility) after `bun moon run dev-app:dev`. The Live API view compares the baseline with the OpenAPI generated from the layer's HttpApi. The demo also offers two fixtures. Preview 1.1 requires the page query parameter on GET /tracks. Preview 2.0 removes GET /albums. The status app at port 43984 compares its live contract against the v1 status fixture.
+
+- GET `/docs/quality/compatibility` serves the dashboard. GET `/docs/quality/compatibility.json` returns the raw comparison. Both follow a custom quality path.
+- Append `?preview=1` for the first configured preview. Unknown preview IDs return 404. The browser cannot submit documents or supply a file path or URL.
+- A completed comparison returns 200, including when `passed` is false. Invalid documents return a redacted 503. Each candidate is compared on first access and cached for that layer's lifetime. Rebuild the layer to replace inputs or retry a failed comparison. Re-running documentation checks leaves comparisons unchanged.
+- Each blocking change includes the affected method, route, rule and pointer. Expand the row for remediation. Multiple changes to one method and route count as one affected operation.
+- The dashboard shows raw findings before exceptions. The CLI verifies digests and applies the review policy below. A clean report covers only the supported rules.
+
+Omitting `compatibility` leaves both comparison routes unmounted. Protect diagnostics because removed paths, schema names and version information may be sensitive. Only enable previews for trusted snapshots that the intended audience can inspect.
+
 ## Try the fixtures
 
 From the repository root, compare the same baseline with two candidates. The first passes. The second reports removal of GET /albums and exits 1.
