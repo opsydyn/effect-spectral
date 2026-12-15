@@ -77,6 +77,14 @@ const qualityRoutes = HttpApiSpectral.layer(api, policy)
 
 Overrides accept `error`, `warn`, `info`, `hint` or `off`. Set `failOn` to a severity or `never`. Inspection returns findings even when the threshold fails. Enforcement with `check` fails with a `ThresholdError` carrying the report. Handle `GenerationError`, `RulesetError` and `ExecutionError` separately. Coverage measures whether text is present and cannot establish that the text is accurate.
 
+## RFC 9457 Problem Details
+
+Strict warns when a 4xx or 5xx response lacks `application/problem+json`. This is an adoption policy. [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457.html#section-3) describes the representation. Set `{"rules":{"rfc9457-problem-details":"error"}}` to require it or choose `off` to keep an existing JSON contract.
+
+For declared problem responses, strict checks the object schema and standard members at error severity. The IDs are `rfc9457-object-schema`, `rfc9457-type-uri`, `rfc9457-instance-uri`, `rfc9457-title-string`, `rfc9457-detail-string` and `rfc9457-status-consistency`. Recommended leaves all seven off. Members are optional and extensions are allowed.
+
+Use `HttpApiError.NotFound.pipe(HttpApiSchema.asProblem({ title: "Not Found" }))` on Effect 4.2.1. The checks inspect explicit object schemas, local schema references, literals and inline examples. They cannot prove live response behaviour. Test the HTTP response separately before changing an existing error contract.
+
 ## Serve quality beside Scalar
 
 Merge `qualityRoutes` with the API's HTTP router in development. GET `/docs/quality` serves HTML and GET `/docs/quality.json` returns the cached snapshot. POST to refresh. On inspection failure the routes return 503 and keep the last successful report if available. Check the snapshot state before trusting cached data. An inspected policy failure still returns 200.

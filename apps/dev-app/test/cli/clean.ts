@@ -5,9 +5,12 @@ const item = Schema.Struct({ id: Schema.String }).annotate({
   identifier: "Item",
   description: "Catalog item",
 })
-const missing = Schema.Struct({ reason: Schema.String })
+const missing = Schema.Struct({ title: Schema.String, status: Schema.Literal(404) })
   .annotate({ description: "Item not found" })
-  .pipe(HttpApiSchema.status(404))
+  .pipe(
+    HttpApiSchema.status(404),
+    HttpApiSchema.asJson({ contentType: "application/problem+json" }),
+  )
 const get = HttpApiEndpoint.get("get", "/items", { success: item, error: missing })
   .annotate(OpenApi.Summary, "List items")
   .annotate(OpenApi.Description, "Returns items from the store.")

@@ -1,4 +1,5 @@
 import { levels, resolvePolicy, decodePolicy, type Policy, type Options } from "./policy.js"
+import { problemRules } from "./problem-details.js"
 import { coverage, methods, type Documentation } from "./coverage.js"
 import {
   Spectral,
@@ -55,10 +56,11 @@ const required = (
   resolved: false,
   then: { field, function: validate },
 })
-const createEngine = ({ rules }: Policy) => {
+const createEngine = ({ rules }: Policy, spec: Documentation) => {
   const engine = new Spectral({ resolver: new Resolver() })
   engine.setRuleset({
     rules: {
+      ...problemRules(rules, operations, spec.components?.schemas ?? {}, encodeSegment),
       "info-description": required("$.info", "description", rules["info-description"]),
       "operation-description": required(operations, "description", rules["operation-description"]),
       "effect-operation-summary": required(
@@ -102,6 +104,30 @@ const operationDetails = (
     Match.orElse(() => ({})),
   )
 }
+const uriRule = Match.is("rfc9457-type-uri", "rfc9457-instance-uri")
+const textRule = Match.is("rfc9457-title-string", "rfc9457-detail-string")
+const problemGuidance = Match.type<string>().pipe(
+  Match.when(
+    "rfc9457-problem-details",
+    () =>
+      "Use HttpApiSchema.asProblem for an error class or HttpApiSchema.asJson with application/problem+json for a structured error.",
+  ),
+  Match.when(
+    "rfc9457-object-schema",
+    () => "Declare a Schema.Struct for the problem body or reference a local object schema.",
+  ),
+  Match.when(
+    "rfc9457-status-consistency",
+    () => "Align the numeric status with HttpApiSchema.status or omit the optional member.",
+  ),
+  Match.when(
+    uriRule,
+    () =>
+      "Use a string URI reference such as /problems/not-found. An omitted type defaults to about:blank.",
+  ),
+  Match.when(textRule, () => "Use Schema.String for this optional Problem Details member."),
+  Match.orElse(() => "Review the generated OpenAPI document."),
+)
 const guidance = Match.type<string>().pipe(
   Match.when("info-description", () => "Describe the API with OpenApi.Description on HttpApi."),
   Match.when(
@@ -124,7 +150,7 @@ const guidance = Match.type<string>().pipe(
     "effect-error-description",
     () => "Describe this status on the error Schema with .annotate({ description: ... }).",
   ),
-  Match.orElse(() => "Review the generated OpenAPI document."),
+  Match.orElse(problemGuidance),
 )
 const normalize = (spec: Documentation) => (diagnostic: ISpectralDiagnostic) => ({
   code: String(diagnostic.code),
@@ -144,7 +170,7 @@ export type Report = {
 }
 function* inspect(spec: Documentation, policy: Policy) {
   const engine = yield* Effect.try({
-    try: () => createEngine(policy),
+    try: () => createEngine(policy, spec),
     catch: (cause) => new RulesetError({ cause }),
   })
   const diagnostics = yield* Effect.tryPromise({

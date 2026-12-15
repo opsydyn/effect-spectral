@@ -6,6 +6,19 @@ test -x "$bin"
 version=$(node -p 'require("./node_modules/@opsydyn/effect-spectral/package.json").version')
 cp "$root"/apps/dev-app/test/fixtures/{library-v1,library-v2,review}.json .
 cp "$root/apps/compat-api/baseline/status-v1.json" status-v1.json
+node --input-type=module <<'JS'
+import { readFileSync, writeFileSync } from "node:fs"
+const spec = JSON.parse(readFileSync("status-v1.json", "utf8"))
+const response = spec.paths["/v1/ready"].get.responses["503"]
+response.content = { "application/problem+json": { schema: { $ref: "#/components/schemas/Problem" } } }
+spec.components.schemas.Problem = {
+  description: "Readiness problem", type: "object",
+  properties: { status: { type: "integer", const: 404 } }
+}
+writeFileSync("wrong-status.json", JSON.stringify(spec))
+spec.components.schemas.Problem.properties.status.const = 503
+writeFileSync("valid-problem.json", JSON.stringify(spec))
+JS
 check_exit() {
   local expected=$1
   shift
@@ -38,7 +51,11 @@ for runtime in node bun; do
   check_exit 2 "${command[@]}" unknown
   check_exit 2 "${command[@]}" compare library-v1.json
   check_exit 0 "${command[@]}" lint status-v1.json
-  node -e 'const r=require("./output.json"); require("node:assert/strict").deepEqual([r.passed,r.findings],[true,[]])'
+  node -e 'const r=require("./output.json"); require("node:assert/strict").deepEqual([r.passed,r.findings.map(f=>[f.code,f.severity])],[true,[["rfc9457-problem-details","warn"]]])'
+  check_exit 1 "${command[@]}" lint wrong-status.json
+  node -e 'require("node:assert/strict").deepEqual(require("./output.json").findings.map(f=>f.code),["rfc9457-status-consistency"])'
+  check_exit 0 "${command[@]}" lint valid-problem.json
+  node -e 'require("node:assert/strict").deepEqual(require("./output.json").findings,[])'
   check_exit 1 "${command[@]}" lint library-v1.json
   node -e 'const r=require("./output.json"); require("node:assert/strict").deepEqual([r.passed,r.findings.length,r.policy.preset],[false,6,"strict"])'
   check_exit 2 "${command[@]}" lint package.json

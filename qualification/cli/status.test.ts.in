@@ -27,11 +27,17 @@ async function checkRoutes() {
     HttpApiSpectral.audit(api, { preset: "strict" }),
   )
   assert.ok(report.passed)
-  assert.deepEqual(report.findings, [])
+  assert.equal(report.findings.length, 1)
+  assert.equal(report.findings[0]?.code, "rfc9457-problem-details")
+  assert.equal(report.findings[0]?.severity, "warn")
+  assert.equal(report.findings[0]?.pointer, "/paths/~1v1~1ready/get/responses/503")
   assert.deepEqual(document, OpenApi.fromApi(api))
   const served = await (await get("/openapi.json")).json()
   assert.deepEqual(served, document)
-  assert.deepEqual((await (await get("/docs/quality.json")).json()).report.findings, [])
+  assert.deepEqual(
+    (await (await get("/docs/quality.json")).json()).report.findings,
+    report.findings,
+  )
   assert.equal((await (await get("/docs/quality.json", "POST")).json()).attempt, 2)
   const same = await Effect.runPromise(HttpApiSpectral.compare(baseline, served))
   assert.deepEqual(same.changes, [])

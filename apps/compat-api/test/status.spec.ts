@@ -18,16 +18,30 @@ test("the healthy app serves the audited spec beside Scalar", async ({ request }
   expect(await quality.json()).toMatchObject({
     state: "ready",
     attempt: 1,
-    report: { passed: true, findings: [], policy: { preset: "strict" } },
+    report: {
+      passed: true,
+      findings: [
+        {
+          code: "rfc9457-problem-details",
+          severity: "warn",
+          pointer: "/paths/~1v1~1ready/get/responses/503",
+        },
+      ],
+      policy: { preset: "strict" },
+    },
   })
   const refreshed = await request.post("/docs/quality.json")
   expect(await refreshed.json()).toMatchObject({ attempt: 2, state: "ready" })
   expect((await request.get("http://127.0.0.1:43986/docs/quality.json")).status()).toBe(404)
 })
-test("a clean dashboard identifies the service without empty search controls", async ({ page }) => {
+test("the dashboard identifies the service and explains its non-blocking JSON warning", async ({
+  page,
+}) => {
   await page.goto("/docs/quality")
   await expect(page).toHaveTitle(/Effect Spectral Status/)
-  await expect(page.getByRole("status")).toContainText("All documentation checks passed")
+  await expect(page.getByRole("status")).toContainText("Documentation needs attention")
   await expect(page.getByRole("status")).toContainText("Policy passed")
-  await expect(page.getByRole("searchbox")).toHaveCount(0)
+  await expect(page.locator("summary")).toHaveCount(1)
+  await page.locator("summary").press("Enter")
+  await expect(page.getByText(/Use HttpApiSchema.asProblem/)).toBeVisible()
 })

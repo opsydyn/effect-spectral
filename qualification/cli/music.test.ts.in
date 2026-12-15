@@ -23,8 +23,9 @@ const blocked = await Effect.runPromise(HttpApiSpectral.check(api, strict).pipe(
 assert.equal(blocked._tag, "ThresholdError")
 const strictReport = blocked.report
 const findings = strictReport.findings
-assert.equal(findings.length, 78)
-assert.equal(new Set(findings.map((f) => f.pointer)).size, 78)
+assert.equal(findings.length, 175)
+assert.equal(new Set(findings.map((f) => f.pointer)).size, 175)
+assert.equal(findings.filter((f) => Object.is(f.code, "rfc9457-problem-details")).length, 97)
 assert.equal(findings.filter((f) => Object.is(f.code, "effect-schema-description")).length, 62)
 assert.equal(findings.filter((f) => Object.is(f.code, "effect-group-description")).length, 16)
 const docs = Layer.mergeAll(HttpApiScalar.layer(api), HttpApiSpectral.layer(api, strict))

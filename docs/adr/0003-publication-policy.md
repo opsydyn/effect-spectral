@@ -16,6 +16,10 @@ Use a closed set of six rule IDs. Recommended retains the three core warnings. S
 
 Expose an in-memory audit returning the inspected OpenAPI document, report and threshold outcome. Use the same implementation for lint, check and the layer. Only the consumer writes files. Keep snapshots off HTTP quality responses. Return CI status 0 on pass, 1 on a policy violation and 2 on configuration, generation, inspection or output failure.
 
+### P9.1 amendment
+
+The [Problem Details rule set](../problem-details.md) extends the closed map from six to thirteen IDs. Default checks and thresholds stay unchanged. Strict separates the adoption warning from invalid declarations. The library still accepts only data for built-in rules. No executable policy loading or remote reference retrieval was added.
+
 ## Consequences and alternatives
 
 A fixed rule map permits gradual adoption and reproducible reports. Loading arbitrary scripts or resolving remote rules would require a different trust model. A second generation step could diverge from inspection. Full specifications may contain sensitive examples, so retain artifacts only in trusted locations. Assess Bruno separately.

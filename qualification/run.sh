@@ -47,6 +47,7 @@ if [[ ${1:-} == --package-only ]]; then
   exit 0
 fi
 
+cp "$root/qualification/cli/problem.test.ts.in" cli/problem.test.ts
 cp "$root/qualification/cli/status.test.ts.in" cli/status.test.ts
 cp "$root/apps/compat-api/src/api.ts" http.ts
 cp "$root/apps/compat-api/baseline/status-v1.json" baseline.json
@@ -72,6 +73,7 @@ esac
 typecheck=(--module preserve --moduleResolution bundler --target es2024 --strict --noEmit --allowImportingTsExtensions)
 bun run tsc "${typecheck[@]}" cli/*.ts
 bun run status
+bun cli/problem.test.ts
 case ${1:-} in
   --music) bun run music; node cli/music.test.ts ;;
   --postcodes)

@@ -80,6 +80,14 @@ The reference implementation lives in `apps/dev-app`. Mount Scalar, the generate
 - [x] Ignore redundant object intersections and equivalent singleton unions. Recheck the five remaining Postcodes.io findings and the OpenSubsonic regression.
 - [x] Run Mutant Café and [review survivors](docs/evidence/p8-mutation.json). Keep unviable and skipped cases visible before hosted CI and release review.
 
+## P9 · API governance and Elysia parity
+
+- [x] P9.1 · Add [seven Problem Details rules](docs/problem-details.md), preserve recommended behaviour, exercise the native Effect encoder and replay both consumer contracts. [Local evidence](docs/evidence/p9-problems.json).
+- [ ] P9.2 · Add the server preset and compare operation IDs, grouping, successful responses, contact and server metadata with Elysia. Test the wider Spectral OAS rules against generated Effect contracts before adopting them.
+- [ ] P9.3 · Prove a typed, explicitly injected ruleset with one consumer-owned rule. Define collision, error, timeout and trust behaviour before supporting external ruleset discovery.
+- [ ] P9.4 · Show adoption separately from malformed declarations. Link findings to standard sections and distinguish uninspected cases from successful checks.
+- [ ] P9.5 · Share behavioural fixtures across frameworks, run status and content negotiation probes against real handlers and repeat mutation and consumer qualification before release review.
+
 ## Assurance work alongside each milestone
 
 Use inherited Moon tasks scoped to participating projects. This table is the target schedule. Only tasks present in Moon configuration are executable. Leave caching off until lockfiles, toolchains, configs, seeds and all source inputs are hashed. Never cache fresh exploration.

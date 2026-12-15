@@ -6,7 +6,7 @@ Existing callers keep the three recommended warnings. The default threshold is `
 
 1. Run `lint(api)` and review the generated pointers with the API owner.
 2. Enable new checks as warnings. Promote individual rules to errors once the team agrees on the fixes.
-3. Use `strict` for publication when all six requirements apply. Keep the same options on the quality layer to preview CI results locally.
+3. Use `strict` for publication for the six documentation requirements and [Problem Details checks](problem-details.md). Keep the same options on the quality layer to preview CI results locally.
 
 | Rule                        | Recommended | Strict | Effect change                                                  |
 | --------------------------- | ----------- | ------ | -------------------------------------------------------------- |
@@ -16,6 +16,8 @@ Existing callers keep the three recommended warnings. The default threshold is `
 | `effect-group-description`  | off         | error  | Set `OpenApi.Description` on the group                         |
 | `effect-schema-description` | off         | error  | Add a description to the named schema                          |
 | `effect-error-description`  | off         | error  | Describe the error schema for each numeric 4xx or 5xx response |
+
+The seven RFC 9457 rules are off under recommended. Strict adds one warning for adoption and six error checks for declared problem responses. [Rule list, migration and limitations](problem-details.md). Strict consumers that block on warnings or expect zero findings should review this before updating.
 
 See the [documented Effect fixture](../apps/dev-app/test/cli/clean.ts) for all six annotations. Inspect the generated text as part of review. A name can satisfy a presence check without explaining the response.
 

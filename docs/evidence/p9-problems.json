@@ -1,0 +1,102 @@
+{
+  "phase": "P9.1",
+  "date": "2026-12-15",
+  "baseCommit": "208e09c",
+  "scope": "Local working tree, strict Problem Details rules",
+  "toolchain": { "bun": "1.4.4", "node": "24.15.0", "effect": "4.2.1", "vitest": "5.1.2" },
+  "checks": {
+    "commands": ["bun install --frozen-lockfile", "bun run check"],
+    "moonTasksPassed": 13,
+    "seconds": 10.517,
+    "passed": { "examples": 71, "properties": 8, "model": 6, "devAppE2E": 34, "compatApiE2E": 5 },
+    "statusProperty": { "seed": 9457, "runs": 64 }
+  },
+  "comparison": {
+    "reference": "elysia-spectral 1.5.3 at 116fbf8",
+    "fixture": "apps/compat-api/baseline/status-v1.json",
+    "scope": "Strict core engines, RFC findings only, in-memory variations of the 503 response",
+    "cases": [
+      {
+        "response": "application/json",
+        "elysia": ["rfc9457-problem-details"],
+        "effect": ["rfc9457-problem-details"]
+      },
+      {
+        "response": "application/problem+json string schema",
+        "elysia": [],
+        "effect": ["rfc9457-object-schema"]
+      },
+      {
+        "response": "application/problem+json object with status const 404",
+        "elysia": [],
+        "effect": ["rfc9457-status-consistency"]
+      },
+      {
+        "response": "application/problem+json object with status const 503",
+        "elysia": [],
+        "effect": []
+      }
+    ]
+  },
+  "installed": {
+    "package": "@opsydyn/effect-spectral@0.1.0-rc.1",
+    "archiveSha256": "f43dc1d1b5db3ae98d314f8684b61130f0239bfeb57dd6fcfafb4a1f3dea3da6",
+    "liveProviderRequests": false,
+    "runs": [
+      {
+        "command": "bun moon run root:qualify",
+        "passed": true,
+        "seconds": 14.616,
+        "cliExitCodesBunAndNode": { "ordinary503": 0, "mismatchedStatus": 1, "matchingStatus": 0 },
+        "nativeBunHandler": {
+          "httpStatus": 404,
+          "mediaType": "application/problem+json",
+          "body": { "type": "about:blank", "title": "Not Found", "status": 404 },
+          "servedSpecMatched": true,
+          "rfcFindings": []
+        }
+      },
+      {
+        "command": "POSTCODES_REPLAY_CLOSED=1 bun moon run root:qualify-postcodes",
+        "passed": true,
+        "seconds": 16.862,
+        "recommended": 9,
+        "strictAdapted": 16,
+        "strictNative": 17,
+        "newWarningsPerView": 3,
+        "closedCompatibilityFindings": 5
+      },
+      {
+        "command": "bun moon run root:qualify-music",
+        "passed": true,
+        "seconds": 15.917,
+        "recommended": 0,
+        "strict": 175,
+        "newWarnings": 97
+      }
+    ]
+  },
+  "mutation": {
+    "tool": "Mutant Café 0.2.0",
+    "directory": "packages/effect-spectral",
+    "command": "bun run mutant-cafe --file src/problem-details.ts --warm --jobs 2 --output <temporary>/results",
+    "scope": "Problem Details module only, before the additional seeded property",
+    "seconds": 45.2,
+    "selected": 38,
+    "run": 38,
+    "caught": 38,
+    "missed": 0,
+    "survivors": [],
+    "timeouts": 0,
+    "unviable": 0,
+    "untested": 0,
+    "unreliable": 0,
+    "notMutated": 20
+  },
+  "gaps": [
+    "Bounded local schema references only",
+    "Partial URI syntax and schema composition checks",
+    "One native HTTP example, no general wire conformance guarantee",
+    "No hosted CI, VoiceOver or human release approval in this run"
+  ]
+}

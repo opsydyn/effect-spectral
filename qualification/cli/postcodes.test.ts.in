@@ -8,7 +8,10 @@ const { document, report } = await Effect.runPromise(HttpApiSpectral.audit(Api))
 const strict = await Effect.runPromise(HttpApiSpectral.lint(Api, { preset: "strict" }))
 assert.equal(Object.keys(document.paths).length, 4)
 assert.equal(report.findings.length, 9)
-assert.equal(strict.findings.length, 13)
+const adoption = (finding: { readonly code: string }) =>
+  Object.is(finding.code, "rfc9457-problem-details")
+assert.equal(strict.findings.length, 16)
+assert.equal(strict.findings.filter(adoption).length, 3)
 for (const snapshot of [beta, document]) {
   assert.deepEqual(
     (await Effect.runPromise(HttpApiSpectral.compare(snapshot, structuredClone(snapshot)))).changes,
@@ -37,7 +40,8 @@ const native = await Effect.runPromise(HttpApiSpectral.audit(Native))
 const publication = await Effect.runPromise(HttpApiSpectral.lint(Native, { preset: "strict" }))
 assert.deepEqual(native.document, await Bun.file("candidate.json").json())
 assert.equal(native.report.findings.length, 9)
-assert.equal(publication.findings.length, 14)
+assert.equal(publication.findings.length, 17)
+assert.equal(publication.findings.filter(adoption).length, 3)
 const identity = await Effect.runPromise(
   HttpApiSpectral.compare(native.document, structuredClone(native.document)),
 )

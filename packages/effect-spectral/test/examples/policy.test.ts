@@ -14,17 +14,20 @@ function* verifyStrict() {
   const strict = yield* HttpApiSpectral.lint(api, { preset: "strict" })
   expect(baseline.findings).toHaveLength(3)
   expect(strict.coverage).toEqual(baseline.coverage)
-  expect(strict.findings.map((f) => f.severity)).toEqual(Array(6).fill("error"))
+  expect(strict.findings.map((f) => f.severity).sort()).toEqual([...Array(6).fill("error"), "warn"])
   expect(strict.findings.map((f) => f.pointer).sort()).toEqual([
     "/components/schemas/Item",
     "/info",
     "/paths/~1items/get",
     "/paths/~1items/get",
+    "/paths/~1items/get/responses/404",
     "/paths/~1items/get/responses/404/description",
     "/tags/0",
   ])
 }
-it.effect("strict enforces all six publication requirements", () => Effect.gen(verifyStrict))
+it.effect("strict enforces six documentation requirements and warns about JSON errors", () =>
+  Effect.gen(verifyStrict),
+)
 function* verifyAudit() {
   const options = {
     preset: "strict",
@@ -43,6 +46,7 @@ function* verifyAudit() {
     "error",
     "hint",
     "info",
+    "warn",
   ])
   const failure = yield* HttpApiSpectral.check(api, options).pipe(Effect.flip)
   expect(failure).toMatchObject({ _tag: "ThresholdError", report })

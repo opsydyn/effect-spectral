@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add seven configurable RFC 9457 rules. Strict warns about missing Problem Details media and checks declared problem schemas and examples. Recommended retains its existing behaviour.
+
 - Use valid status and alert containers in both dashboards and keep comparison errors full width on mobile.
 
 - Ignore redundant open object constraints inside object schemas and equivalent single-branch rewrites between `oneOf` and `anyOf`. Keep changed bounds and duplicate exclusive branches visible.

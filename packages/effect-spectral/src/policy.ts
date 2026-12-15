@@ -9,6 +9,13 @@ const overrides = Schema.Struct({
   "effect-group-description": severity,
   "effect-schema-description": severity,
   "effect-error-description": severity,
+  "rfc9457-problem-details": severity,
+  "rfc9457-object-schema": severity,
+  "rfc9457-type-uri": severity,
+  "rfc9457-status-consistency": severity,
+  "rfc9457-title-string": severity,
+  "rfc9457-detail-string": severity,
+  "rfc9457-instance-uri": severity,
 })
 export const policySchema = Schema.Struct({
   preset: Schema.optionalKey(Schema.Literals(["recommended", "strict"])),
@@ -17,11 +24,11 @@ export const policySchema = Schema.Struct({
 })
 export type Options = typeof policySchema.Type
 const severityByPreset = {
-  recommended: { core: "warn", extra: "off" },
-  strict: { core: "error", extra: "error" },
+  recommended: { core: "warn", adoption: "off", extra: "off" },
+  strict: { core: "error", adoption: "warn", extra: "error" },
 } as const
 export const resolvePolicy = ({ preset = "recommended", rules, failOn = "error" }: Options) => {
-  const { core, extra } = severityByPreset[preset]
+  const { core, extra, adoption } = severityByPreset[preset]
   return {
     preset,
     failOn,
@@ -32,6 +39,13 @@ export const resolvePolicy = ({ preset = "recommended", rules, failOn = "error" 
       "effect-group-description": extra,
       "effect-schema-description": extra,
       "effect-error-description": extra,
+      "rfc9457-problem-details": adoption,
+      "rfc9457-object-schema": extra,
+      "rfc9457-type-uri": extra,
+      "rfc9457-status-consistency": extra,
+      "rfc9457-title-string": extra,
+      "rfc9457-detail-string": extra,
+      "rfc9457-instance-uri": extra,
       ...rules,
     },
   } as const

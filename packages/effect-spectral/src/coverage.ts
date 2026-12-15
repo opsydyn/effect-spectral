@@ -12,13 +12,19 @@ export const methods = [
 ] as const
 const text = Schema.String.check(Schema.isPattern(/\S/))
 const description = Schema.optionalKey(Schema.String)
-const metadata = Schema.Struct({ description })
+const metadata = Schema.StructWithRest(Schema.Struct({ description }), [
+  Schema.Record(Schema.String, Schema.Unknown),
+])
+const response = Schema.Struct({
+  description: Schema.String,
+  content: Schema.optionalKey(Schema.Unknown),
+})
 const operation = Schema.optionalKey(
   Schema.Struct({
     operationId: Schema.optionalKey(text),
     description,
     summary: Schema.optionalKey(Schema.String),
-    responses: Schema.Record(Schema.String, Schema.Struct({ description: Schema.String })),
+    responses: Schema.Record(Schema.String, response),
   }),
 )
 const pathItem = Schema.Struct({
