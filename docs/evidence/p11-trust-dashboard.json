@@ -1,0 +1,60 @@
+{
+  "milestone": "P11.4",
+  "environment": "Local development checkout",
+  "revision": "831c5e019e8a1bf1ccf1760455f66b8f14245dd9",
+  "workspace": "dirty",
+  "generatedAt": "2026-12-15T23:00:34.332Z",
+  "durationMs": 190766,
+  "gate": {
+    "passed": true,
+    "reasons": []
+  },
+  "commands": [
+    "bun install --frozen-lockfile",
+    "MOON_CONCURRENCY=2 bun run trust",
+    "bun moon run root:qualify-parity"
+  ],
+  "passed": {
+    "examples": 151,
+    "properties": 9,
+    "models": 9,
+    "devApp": 43,
+    "compatibility": 5
+  },
+  "mutation": {
+    "version": "0.2.0",
+    "recordedAt": "2026-12-15T23:00:32.948Z",
+    "caught": 46,
+    "missed": 0,
+    "timeout": 0,
+    "unviable": 2,
+    "unreliable": 0,
+    "untested": 0,
+    "budgetSkipped": 0,
+    "notMutated": 17,
+    "files": ["runtime-history.ts", "runtime-review.ts"],
+    "survivors": [],
+    "binding": {
+      "version": 1,
+      "revision": "831c5e019e8a1bf1ccf1760455f66b8f14245dd9",
+      "workspace": "dirty",
+      "sha256": "88269ea6c7e618dcd287bd527ba9b309b55e39788ee6b9a72c2fa657c7aabdbc",
+      "seconds": 156
+    }
+  },
+  "archiveSha256": "208148d5d2549ed8cdd0e2131fec41c4943268e1c34e19a37df2279051c88eed",
+  "browser": {
+    "screenshot": "../screenshots/trust.png",
+    "fixture": "../../apps/dev-app/test/fixtures/blocked.json",
+    "checks": [
+      "Chromium keyboard navigation at 360px with synthetic coverage and mutation drops",
+      "All four replay actions fit at 320px on synthetic and generated reports",
+      "Missing, cached, malformed, oversized, restored and blocked snapshots retained the live handler check"
+    ]
+  },
+  "limitations": [
+    "Hosted PR comparison unverified. The blocked report is synthetic.",
+    "The scoped mutation campaign covers runtime-history and runtime-review only.",
+    "Replay displays commands for manual execution."
+  ]
+}

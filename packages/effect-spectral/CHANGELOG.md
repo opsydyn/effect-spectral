@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Render an optional Triangle of Trust report in the shared dashboard and JSON snapshot, including baseline changes, survivor IDs and keyboard-accessible replay commands.
+
 - Display optional Git revision and workspace information for mutation evidence.
 
 - Review previous runtime checks, Git revision differences, coverage losses and scoped mutation results.

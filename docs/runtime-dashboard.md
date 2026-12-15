@@ -42,6 +42,8 @@ The [close-initiator regression](../packages/effect-spectral/test/fixtures/count
 
 ## Read mutation effectiveness
 
+The [Triangle of Trust panel](ci-evidence.md#review-in-the-dashboard) shows a separate recorded run. Use that panel when reviewing a PR. The runtime panel below the documentation policy reflects the latest available model and mutation files.
+
 Run `bun moon run root:trust-mutation` and refresh. The dev app verifies the SHA-256 in `reports/inputs/binding.json` against `mutants.json` before displaying the recorded revision and workspace state. A mismatched digest makes the evidence unavailable. To generate all suites together see [Triangle of Trust in CI](ci-evidence.md).
 
 Only when the binding file is absent does the dev app read the legacy `packages/effect-spectral/mutants.out/outcomes.json` from `bun moon run effect-spectral:test-mutation-effect`. That report shows an unknown revision. Both readers limit input to 16 MiB and require Mutant Café schema version 2, consistent counts, recognised outcomes and unique mutant IDs. Raw paths and diagnostics stay local.

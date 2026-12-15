@@ -1,0 +1,226 @@
+{
+  "version": 1,
+  "revision": "64e679931d49549683c9eb089a506363da29ea42",
+  "workspace": "dirty",
+  "policy": {
+    "minimumMutationPercent": 90,
+    "maximumMutationDrop": 0,
+    "maximumCoverageDrop": 0
+  },
+  "runtime": {
+    "version": 1,
+    "checks": [
+      {
+        "provenance": {
+          "task": "effect-spectral:test-model",
+          "revision": "64e679931d49549683c9eb089a506363da29ea42",
+          "workspace": "dirty",
+          "moon": "2.6.10",
+          "vitest": "5.1.2",
+          "xstate": "6.0.0-beta.12",
+          "xstateTest": "2.0.0-beta.7",
+          "passed": 3,
+          "failed": 0,
+          "skipped": 0
+        },
+        "name": "WebSocket lifecycle",
+        "source": "Moon · Vitest · XState",
+        "recordedAt": "2026-12-15T22:46:42.895Z",
+        "lifecycle": {
+          "states": {
+            "covered": 6,
+            "total": 6
+          },
+          "transitions": {
+            "covered": 24,
+            "total": 25
+          },
+          "transitionPairs": {
+            "covered": 35,
+            "total": 35
+          }
+        },
+        "replay": {
+          "command": "untrusted-command",
+          "seed": 6455,
+          "runs": 2000
+        },
+        "outcome": "passed"
+      },
+      {
+        "provenance": {
+          "task": "effect-spectral:test-model",
+          "revision": "64e679931d49549683c9eb089a506363da29ea42",
+          "workspace": "dirty",
+          "moon": "2.6.10",
+          "vitest": "5.1.2",
+          "xstate": "6.0.0-beta.12",
+          "xstateTest": "2.0.0-beta.7",
+          "passed": 6,
+          "failed": 0,
+          "skipped": 0
+        },
+        "name": "Quality cache lifecycle",
+        "source": "Moon · Vitest · XState",
+        "recordedAt": "2026-12-15T22:46:42.895Z",
+        "lifecycle": {
+          "states": {
+            "covered": 4,
+            "total": 4
+          },
+          "transitions": {
+            "covered": 10,
+            "total": 10
+          },
+          "transitionPairs": {
+            "covered": 32,
+            "total": 32
+          }
+        },
+        "replay": {
+          "command": "bun moon run effect-spectral:test-model",
+          "seed": 808,
+          "runs": 100
+        },
+        "outcome": "passed"
+      }
+    ],
+    "mutation": {
+      "version": "0.2.0",
+      "recordedAt": "2026-12-15T22:48:27.989Z",
+      "caught": 45,
+      "missed": 1,
+      "timeout": 0,
+      "unviable": 2,
+      "unreliable": 0,
+      "untested": 0,
+      "budgetSkipped": 0,
+      "notMutated": 17,
+      "files": ["runtime-history.ts", "runtime-review.ts"],
+      "survivors": ["abcdef1234567890abcdef12"],
+      "binding": {
+        "version": 1,
+        "revision": "64e679931d49549683c9eb089a506363da29ea42",
+        "workspace": "dirty",
+        "sha256": "24233475ed8053900fe4662eddc7255cb912b56488f659d10e32b3cd552c5cff",
+        "seconds": 94
+      }
+    }
+  },
+  "started": 1797374800203,
+  "checksPassed": true,
+  "ci": false,
+  "gate": {
+    "passed": false,
+    "reasons": [
+      "WebSocket lifecycle · transitions 25/25 → 24/25",
+      "Mutation effectiveness 46/46 → 45/46"
+    ]
+  },
+  "comparison": {
+    "expected": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "actual": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "changes": [
+      "WebSocket lifecycle · transitions 25/25 → 24/25",
+      "Mutation effectiveness 46/46 → 45/46"
+    ]
+  },
+  "effectiveness": {
+    "caught": 45,
+    "denominator": 46,
+    "percent": 97.8
+  },
+  "generatedAt": "2026-12-15T22:48:28.877Z",
+  "durationMs": 108674,
+  "tools": {
+    "bun": "1.4.4",
+    "node": "v24.15.0",
+    "playwright": "1.66.0",
+    "fastCheck": "4.11.0",
+    "effect": "4.2.1"
+  },
+  "specify": {
+    "properties": {
+      "passed": 9,
+      "failed": 0,
+      "skipped": 0,
+      "durationMs": 709.009765625,
+      "failures": [],
+      "campaigns": [
+        {
+          "name": "preserves the exact summary supplied by the contract author",
+          "status": "passed",
+          "seed": 808,
+          "numRuns": 100
+        }
+      ],
+      "complete": true
+    },
+    "modelSuite": {
+      "passed": 9,
+      "failed": 0,
+      "skipped": 0,
+      "durationMs": 1840.604736328125,
+      "failures": [],
+      "campaigns": [],
+      "complete": true
+    },
+    "models": ["WebSocket lifecycle", "Quality cache lifecycle"]
+  },
+  "verify": {
+    "examples": {
+      "passed": 148,
+      "failed": 0,
+      "skipped": 0,
+      "durationMs": 2189.02685546875,
+      "failures": [],
+      "campaigns": [],
+      "complete": true
+    },
+    "dashboard": {
+      "durationMs": 9798.854000000001,
+      "passed": 42,
+      "failed": 0,
+      "skipped": 0,
+      "flaky": 0,
+      "complete": true
+    },
+    "compatibility": {
+      "durationMs": 2760.159,
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0,
+      "flaky": 0,
+      "complete": true
+    }
+  },
+  "mutate": {
+    "scope": ["runtime-history.ts", "runtime-review.ts"],
+    "outcomes": {
+      "version": "0.2.0",
+      "recordedAt": "2026-12-15T22:48:27.989Z",
+      "caught": 45,
+      "missed": 1,
+      "timeout": 0,
+      "unviable": 2,
+      "unreliable": 0,
+      "untested": 0,
+      "budgetSkipped": 0,
+      "notMutated": 17,
+      "files": ["runtime-history.ts", "runtime-review.ts"],
+      "survivors": ["abcdef1234567890abcdef12"],
+      "binding": {
+        "version": 1,
+        "revision": "64e679931d49549683c9eb089a506363da29ea42",
+        "workspace": "dirty",
+        "sha256": "24233475ed8053900fe4662eddc7255cb912b56488f659d10e32b3cd552c5cff",
+        "seconds": 94
+      }
+    }
+  },
+  "attack": {
+    "simulation": "unsupported",
+    "exploration": "unsupported"
+  },
+  "gaps": ["<img src=x>"]
+}

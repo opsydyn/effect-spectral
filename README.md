@@ -124,6 +124,8 @@ Run `bun moon run root:qualify` to install the private tarball in isolation and 
 
 ## Verification
 
+[Review Triangle of Trust reports](docs/ci-evidence.md#review-in-the-dashboard) in the quality dashboard, inspect PR regressions and replay the affected suites.
+
 ```sh
 bun install --frozen-lockfile
 (cd apps/dev-app && bun run playwright install chromium --only-shell)

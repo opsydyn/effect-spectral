@@ -1,0 +1,39 @@
+import { expect, test, type PlaywrightTestArgs } from "@playwright/test"
+
+async function blocked({ page, request }: PlaywrightTestArgs) {
+  await page.setViewportSize({ width: 360, height: 800 })
+  await page.goto("/docs/quality?q=tracks")
+  const panel = page.getByRole("region", { name: "Triangle of Trust" })
+  await expect(panel).toContainText("Gate blocked", { timeout: 1500 })
+  await expect(panel).toContainText("Different revision")
+  await expect(panel).toContainText("main · aaaaaaaaaaaa")
+  await expect(panel).toContainText("WebSocket lifecycle · transitions 25/25 → 24/25")
+  await expect(panel).toContainText("Mutation effectiveness 46/46 → 45/46")
+  await expect(panel).toContainText("abcdef1234567890abcdef12")
+  await expect(panel).toContainText("45/46 caught")
+  await expect(panel).toContainText("<img src=x>")
+  await expect(panel.locator("img")).toHaveCount(0)
+  await panel.getByRole("link", { name: "Replay mutations" }).press("Enter")
+  await expect(panel.getByText("bun moon run root:trust-mutation", { exact: true })).toBeVisible()
+  await panel.getByRole("link", { name: "Replay models" }).press("Enter")
+  await expect(
+    panel.getByText("bun moon run effect-spectral:test-model", { exact: true }),
+  ).toBeVisible()
+  await expect(panel).toContainText("Seed 6455")
+  await expect(panel).not.toContainText("untrusted-command")
+  await expect(panel).toContainText("Transitions 24/25")
+  await panel.getByRole("link", { name: "Replay properties" }).press("Enter")
+  await expect(
+    panel.getByText("bun moon run effect-spectral:test-properties", { exact: true }),
+  ).toBeVisible()
+  await panel.getByRole("link", { name: "Replay workspace" }).press("Enter")
+  await expect(
+    panel.getByText("TRUST_BASE=" + "a".repeat(40) + " bun run trust", { exact: true }),
+  ).toBeVisible()
+  expect(page.url()).toContain("?q=tracks#")
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360)
+  const snapshot = await (await request.get("/docs/quality.json")).json()
+  expect(snapshot.runtime.evidence.trust.gate).toMatchObject({ passed: false })
+  expect(snapshot.runtime.evidence.trust).not.toHaveProperty("tools")
+}
+test("reviews a blocked PR and replays from the recorded report on mobile", blocked)

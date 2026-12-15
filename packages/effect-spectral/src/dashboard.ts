@@ -1,3 +1,4 @@
+import { trustPanel } from "./trust-dashboard.js"
 import { escape } from "./escape.js"
 import { runtimePanel } from "./runtime-dashboard.js"
 import { Match } from "effect"
@@ -227,6 +228,7 @@ export const render = (
  <small class="run">Run #${snapshot.attempt} · ${time(snapshot.completedAt)}</small></div>
  ${coveragePanel(snapshot.report)}</div>
  ${runtimePanel(snapshot.runtime)}
+ ${trustPanel(snapshot.runtime)}
  ${gaps(snapshot.report?.uninspected ?? [])}
  ${panel}
  <footer>Effect Spectral &nbsp; / &nbsp; OpenAPI 3.1</footer></main></body></html>`

@@ -93,7 +93,74 @@ const mutation = Schema.Struct({
 )
 const prior = Schema.Struct({ checks: Schema.Array(check).check(Schema.isMaxLength(100)) })
 const runs = Schema.Array(prior).check(Schema.isMaxLength(5))
+const suite = {
+  passed: count,
+  failed: count,
+  skipped: count,
+  complete: Schema.Boolean,
+}
+const tests = Schema.NullOr(Schema.Struct(suite))
+const campaign = Schema.Struct({ name: label, seed: Schema.Int, numRuns: count, status: label })
+const properties = Schema.NullOr(
+  Schema.Struct({ ...suite, campaigns: Schema.Array(campaign).check(Schema.isMaxLength(100)) }),
+)
+const recordedModel = Schema.Struct({
+  name: label,
+  outcome: Schema.Literals(["passed", "failed", "skipped", "detected"]),
+  lifecycle: Schema.optionalKey(lifecycle),
+  trace: Schema.optionalKey(trace),
+  replay: Schema.optionalKey(
+    Schema.Struct({
+      seed: Schema.optionalKey(Schema.Int),
+      runs: Schema.optionalKey(count),
+      path: Schema.optionalKey(label),
+      replayPath: Schema.optionalKey(label),
+    }),
+  ),
+})
+const reason = Schema.String.check(Schema.isMaxLength(512))
+const messages = Schema.Array(reason).check(Schema.isMaxLength(400))
+const percent = count.check(Schema.isLessThanOrEqualTo(100))
+const commit = Schema.String.check(Schema.isPattern(/^[a-f0-9]{40}$/))
+const base = Schema.NullOr(commit)
+const gate = Schema.Struct({ passed: Schema.Boolean, reasons: messages }).check(
+  Schema.makeFilter((g) => g.passed === (g.reasons.length === 0)),
+)
+export const trustReport = Schema.Struct({
+  version: Schema.Literal(1),
+  revision,
+  workspace: Schema.Literals(["dirty", "clean"]),
+  ci: Schema.Boolean,
+  generatedAt: recordedAt,
+  durationMs: count,
+  gate,
+  comparison: Schema.Struct({ expected: base, actual: base, changes: messages }),
+  policy: Schema.Struct({
+    minimumMutationPercent: percent,
+    maximumCoverageDrop: percent,
+    maximumMutationDrop: percent,
+  }),
+  specify: Schema.Struct({ properties, modelSuite: tests }),
+  verify: Schema.Struct({ examples: tests, dashboard: tests, compatibility: tests }),
+  attack: Schema.Struct({ simulation: label, exploration: label }),
+  mutate: Schema.Struct({
+    outcomes: Schema.NullOr(mutation),
+    scope: Schema.Array(label).check(Schema.isMaxLength(20)),
+  }),
+  runtime: Schema.Struct({
+    version: Schema.Literal(1),
+    checks: Schema.Array(recordedModel).check(Schema.isMaxLength(100)),
+  }),
+  gaps: messages,
+}).check(
+  Schema.makeFilter(
+    (r) =>
+      !r.gate.passed ||
+      (r.comparison.expected === r.comparison.actual && r.comparison.changes.length === 0),
+  ),
+)
 export const runtimeSchema = Schema.Struct({
+  trust: Schema.optionalKey(Schema.Union([trustReport, Schema.Literals(["missing", "invalid"])])),
   history: Schema.optionalKey(runs),
   head: Schema.optionalKey(revision),
   mutation: Schema.optionalKey(mutation),
