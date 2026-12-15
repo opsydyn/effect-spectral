@@ -81,7 +81,11 @@ See [ADR 0002](docs/adr/0002-serve-quality.md) and the [local P2 evidence](docs/
 
 ## Compare contract versions
 
-Run the [compatibility trial](docs/compatibility.md) separately from documentation checks to catch removed operations and lost required response fields.
+Run the [compatibility trial](docs/compatibility.md) separately from documentation checks to catch removed operations, stricter inputs and weakened responses across nested and locally referenced schemas.
+
+## Consumer qualification
+
+Run `bun moon run root:qualify` with the [two pinned consumer checkouts](docs/consumer-qualification.md). The task verifies the private tarball on Bun and Node. OpenSubsonic documentation checks work, while its composed schemas prevent compatibility comparison.
 
 ## Verification
 

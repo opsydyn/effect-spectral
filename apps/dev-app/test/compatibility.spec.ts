@@ -56,3 +56,19 @@ function partialWaiver() {
   })
 }
 test("waiving one operation leaves other removals blocking", partialWaiver)
+const queryReview = () =>
+  review(
+    '[{"code":"request-parameter-required","pointer":"/paths/~1tracks/get/parameters/query/page","reason":"Fixture page rollout"}]',
+  )
+function queryCandidate() {
+  const runQuery = (data: string) => compare(data, "test/fixtures/required-query.json")
+  const pinned = queryReview().replace(
+    '"review":',
+    '"candidateSha256":"91b4139151e588415446305a833329c2305708c1e402b2a53e21376ef5e6cab1","review":',
+  )
+  expect(runQuery(review()).status).toBe(1)
+  expect(runQuery(queryReview()).status).toBe(2)
+  expect(runQuery(pinned).status).toBe(0)
+  expect(runQuery(pinned.replace("91b4", "0000")).status).toBe(2)
+}
+test("new rule exceptions require the matching candidate digest", queryCandidate)

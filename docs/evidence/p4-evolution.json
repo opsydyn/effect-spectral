@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-14",
+  "baseline": "d3391cb",
+  "scope": "Local macOS. Effect 4.2.1 and Bun 1.4.4.",
+  "check": {
+    "command": "bun install --frozen-lockfile && bun run check",
+    "tasksPassed": 11,
+    "durationMs": 11811,
+    "examples": 40,
+    "properties": 6,
+    "modelTests": 6,
+    "playwright": 21
+  },
+  "compatibility": {
+    "examples": 16,
+    "generatedContract": {
+      "fixture": "packages/effect-spectral/test/examples/compatibility.test.ts",
+      "from": "1",
+      "to": "2",
+      "changes": ["response-required-removed", "request-parameter-required"],
+      "reversePassed": true
+    },
+    "properties": {
+      "file": "packages/effect-spectral/test/properties/compatibility.test.ts",
+      "seed": 808,
+      "requiredOutputRuns": 100,
+      "nestedInputRuns": 100
+    },
+    "replay": "bun moon run effect-spectral:test effect-spectral:test-properties dev-app:test-e2e",
+    "requiredQueryFixture": {
+      "candidateSha256": "91b4139151e588415446305a833329c2305708c1e402b2a53e21376ef5e6cab1",
+      "exitWithoutException": 1,
+      "exitWithUnpinnedException": 2,
+      "exitWithPinnedException": 0,
+      "exitWithMismatchedDigest": 2
+    },
+    "regressions": [
+      "Removed status without required fields",
+      "Dropped array item constraints",
+      "Null response schema",
+      "Removed optional property on a closed request object"
+    ]
+  },
+  "mutation": {
+    "tool": "mutant-cafe 0.2.0",
+    "command": "cd packages/effect-spectral && bun run mutant-cafe --file src/compatibility.ts --file src/shapes.ts --jobs 2",
+    "durationMs": 45010,
+    "selected": 50,
+    "run": 50,
+    "caught": 50,
+    "survivors": [],
+    "notMutated": 63,
+    "timeouts": 0,
+    "scoreAmongExecuted": 1
+  },
+  "gaps": [
+    "No human-reviewed production baseline",
+    "Hosted CI unverified",
+    "CLI excluded from mutation run",
+    "Focused schema projection only. See docs/compatibility.md",
+    "Effect 3 unqualified"
+  ]
+}

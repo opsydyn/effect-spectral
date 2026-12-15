@@ -1,0 +1,54 @@
+import assert from "node:assert/strict"
+import { OpenSubsonic } from "#music"
+import { HttpApiSpectral } from "@opsydyn/effect-spectral"
+import { Effect, Layer } from "effect"
+import { HttpApiScalar, OpenApi } from "effect/http-api"
+import { HttpRouter } from "effect/http"
+
+const api = OpenSubsonic
+const { report, document } = await Effect.runPromise(HttpApiSpectral.audit(api))
+assert.deepEqual(document, OpenApi.fromApi(api))
+assert.equal(document.info.version, "1.16.1")
+assert.equal(Object.keys(document.paths).length, 87)
+assert.deepEqual(report.findings, [])
+assert.deepEqual(report.coverage, {
+  summaries: { documented: 172, total: 172 },
+  descriptions: { documented: 172, total: 172 },
+  schemas: { documented: 129, total: 191 },
+  groups: { documented: 0, total: 16 },
+  errors: { documented: 97, total: 97 },
+})
+const strict = { preset: "strict" } as const
+const blocked = await Effect.runPromise(HttpApiSpectral.check(api, strict).pipe(Effect.flip))
+assert.equal(blocked._tag, "ThresholdError")
+const strictReport = blocked.report
+const findings = strictReport.findings
+assert.equal(findings.length, 78)
+assert.equal(new Set(findings.map((f) => f.pointer)).size, 78)
+assert.equal(findings.filter((f) => Object.is(f.code, "effect-schema-description")).length, 62)
+assert.equal(findings.filter((f) => Object.is(f.code, "effect-group-description")).length, 16)
+const docs = Layer.mergeAll(HttpApiScalar.layer(api), HttpApiSpectral.layer(api, strict))
+const app = HttpRouter.toWebHandler(docs, { disableLogger: true })
+const get = (path: string) => app.handler(new Request("http://localhost" + path))
+async function checkRoutes() {
+  assert.equal((await get("/docs")).status, 200)
+  const json = await get("/docs/quality.json")
+  assert.equal(json.status, 200)
+  assert.deepEqual((await json.json()).report, strictReport)
+  const html = await get("/docs/quality")
+  assert.match(await html.text(), /Policy failed/)
+}
+await checkRoutes().finally(async () => {
+  await app.dispose()
+})
+const unsupported = await Effect.runPromise(
+  HttpApiSpectral.compare(document, document).pipe(Effect.flip),
+)
+assert.equal(unsupported._tag, "SchemaError")
+assert.match(unsupported.message, /allOf/)
+console.log(
+  "OpenSubsonic",
+  report.coverage,
+  findings.length,
+  "strict findings. Comparison unsupported (allOf).",
+)

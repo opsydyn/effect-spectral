@@ -1,0 +1,84 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-15",
+  "scope": "Local macOS, isolated tarball from working tree including uncommitted P4 extensions",
+  "baseCommit": "d3391cb",
+  "command": "bun moon run root:qualify",
+  "durationMs": 4927,
+  "package": {
+    "name": "@opsydyn/effect-spectral",
+    "version": "0.0.0",
+    "private": true,
+    "sha256": "15ebf47fc5785609b17216b04745c6d1ccd3ef2c645c28ea7997a57d5e67cc3e",
+    "files": 19,
+    "installedDistMatchesBuild": true
+  },
+  "tools": {
+    "node": "24.15.0",
+    "bun": "1.4.4",
+    "effect": "4.2.1",
+    "typescript": "7.0.2"
+  },
+  "checks": {
+    "frozenInstall": true,
+    "strictTypecheck": true,
+    "oxlint": true,
+    "oxfmt": true,
+    "probeDeadCode": true,
+    "consumerDependencies": true
+  },
+  "rosterium": {
+    "commit": "3a2c87392796adba94b56753270c2096da656d62",
+    "runtime": "bun",
+    "consumerEffect": "4.0.1",
+    "testedEffect": "4.2.1",
+    "adaptations": ["Temporary API export", "Temporary OpenAPI route", "Readiness stub"],
+    "servedMatchesAudit": true,
+    "unmountedQualityStatus": 404,
+    "qualityAttempts": [1, 2],
+    "recommendedFindings": [5, 4],
+    "sameDocumentPassed": true,
+    "negativeControl": {
+      "code": "operation-removed",
+      "pointer": "/paths/~1v1~1ready/get"
+    },
+    "exploratoryOnly": "Status handler smoke on 4.0.1 required platform-node-shared 4.0.1 override. Outside the package peer range."
+  },
+  "mleko": {
+    "commit": "6c6278e94126b90d0321e86503416ea3e5b3be2b",
+    "contractSha256": "1e391903149fa6faecde6eb1efb9233a48cf2803740b61453940e77ad361c5ac",
+    "runtimes": ["bun", "node"],
+    "paths": 87,
+    "operations": 172,
+    "recommendedFindings": 0,
+    "strictFindings": {
+      "effect-group-description": 16,
+      "effect-schema-description": 62
+    },
+    "uniquePointers": 78,
+    "jsonMatchesThresholdReport": true,
+    "comparison": {
+      "status": "unsupported",
+      "error": "SchemaError",
+      "keyword": "allOf"
+    }
+  },
+  "gaps": [
+    "No live upstream calls",
+    "No independent baseline approval",
+    "No hosted CI",
+    "No release or registry upload",
+    "No P5 mutation run. Qualification changes test tooling only."
+  ],
+  "cleanCopy": {
+    "frozenInstall": true,
+    "tasksPassed": 11,
+    "checkMs": 12566,
+    "examples": 40,
+    "properties": 6,
+    "modelTests": 6,
+    "playwright": 21,
+    "qualificationTasksPassed": 1,
+    "tarballHashReproduced": true
+  }
+}

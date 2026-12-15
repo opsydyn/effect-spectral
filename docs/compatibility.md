@@ -29,7 +29,11 @@ Start with an empty exceptions array. A review file permitting the fixture remov
 }
 ```
 
-Each exception matches one rule and an exact JSON Pointer in the pinned baseline. The comparison retains waived changes. Stale or duplicate entries, blank reasons, missing review references and mismatched digests fail the run. The CLI checks the supplied data. Authenticating the reviewer and protecting the files are responsibilities of the consuming CI workflow.
+Each exception matches one rule and one exact comparison pointer. Copy the pair from the report. The CLI includes the candidate file's SHA-256 digest as `candidateSha256`. For any exception beyond `operation-removed` and `response-required-removed`, include this digest at the top level of the protected review file. A changed candidate needs a new review. The two original rules still accept baseline-only reviews. A supplied candidate digest must always match.
+
+For example, comparing `library-v1.json` with `required-query.json` flags `request-parameter-required` at `/paths/~1tracks/get/parameters/query/page`. A reason should explain how existing clients will supply the new parameter.
+
+The comparison retains waived changes. Stale or duplicate entries, blank reasons, missing review references and mismatched digests fail the run. The CLI checks the supplied data. Authenticating the reviewer and protecting the files are responsibilities of the consuming CI workflow.
 
 ## CI outcomes
 
@@ -47,8 +51,29 @@ bun src/cli/compare.ts baseline.json candidate.json review.json > compatibility.
 
 In memory, `yield* HttpApiSpectral.compare(baseline, candidate)` accepts parsed documents and returns versions, changes and a raw pass flag. Only the CLI applies review policy. Neither version strings nor documentation severity affect the comparison.
 
-## Trial boundary
+## What the comparison checks
 
-Use validated OpenAPI 3.1 JSON snapshots. This projection checks eight standard path methods by exact path and compares required fields in application/json responses per status, at the object root and one array item level. Each field pointer identifies the original required array entry. A missing status or JSON body can therefore yield lost fields. An operation removal produces one finding. Added routes, summary edits and reordered required entries pass.
+Use validated OpenAPI 3.1 JSON generated from your Effect contract. The comparison matches the eight standard methods by exact path and compares schema constraints in the direction that matters for existing callers.
 
-The decoder rejects references on path items and responses, and references or composition with allOf, anyOf or oneOf at the inspected schema levels. It does not resolve documents. This is a narrow trial. It does not validate the full specification or cover request changes, nested properties, type changes, other media types or response removals without required fields. Passing does not establish general client compatibility. Evaluate a broader engine against the same fixtures before adopting a release gate.
+| Change                                                                                  | Outcome                          |
+| --------------------------------------------------------------------------------------- | -------------------------------- |
+| Remove a method, response status or declared request or response media type             | Block                            |
+| Require a body, parameter or nested input field                                         | Block                            |
+| Remove an accepted parameter or remove a property from a closed request object          | Block                            |
+| Change an input from number to integer or restrict a scalar enum                        | Block                            |
+| Drop a required response field or a nested response schema                              | Block                            |
+| Change an output from integer to number or expand a scalar enum                         | Block                            |
+| Close an open request object or open a closed response object                           | Block                            |
+| Add an operation, document a summary, reorder required fields or relax a required input | Pass when no other change blocks |
+
+A removed operation produces a single finding. Removed statuses suppress child media findings. The checks treat parameter removals and disappearing response properties conservatively, including optional ones. Review them against the consumer before waiving.
+
+### Locate a change
+
+Pointers follow the expanded contract at the operation that uses a schema. They can differ from literal file pointers. Follow local `#/components/schemas/…` references in place when reading them. A shared schema may produce separate findings for several operations. Parameters use location and name in place of an array index. Header names are case insensitive, and operation parameters override path defaults. Required array positions refer to the baseline for lost outputs and the candidate for newly required inputs. Path and field segments use JSON Pointer escaping.
+
+### Limits
+
+The walker follows nested properties, array items and local schema references. It makes no network requests. Unresolved, remote, cyclic or excessively deep references fail inspection. Traversal allows depth 64 and 10,000 schema visits per document. References to path items, response objects, request bodies and parameters are unsupported. The decoder rejects schema composition with allOf, anyOf or oneOf, type arrays and boolean schemas on traversed nodes.
+
+This is a focused comparison for Effect snapshots. It assumes valid input and does not prove compatibility. It skips constraints such as regex patterns, numeric bounds, schema-valued additionalProperties, authentication, response headers and semantic changes. It does not attempt general JSON Schema inclusion. Before release, compare a real API owner's reviewed snapshots and qualify those gaps against the requirements of that consumer. See [local verification](evidence/p4-evolution.json).

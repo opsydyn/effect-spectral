@@ -26,3 +26,29 @@ const keys = fc.uniqueArray(fc.string({ minLength: 1 }), { minLength: 1, maxLeng
 const guarantees = fc.asyncProperty(keys, fc.string(), verifyGuarantees)
 it("keeps required field identity across reordering and documentation edits", () =>
   fc.assert(guarantees, { seed: 808, numRuns: 100 }))
+function payload(required: readonly string[], key: string) {
+  const schema = {
+    type: "object",
+    properties: { [key]: { type: "array", items: { $ref: "#/components/schemas/Input" } } },
+  }
+  const requestBody = { content: { "application/json": { schema } } }
+  const post = { requestBody, responses: { "204": { description: "OK" } } }
+  const components = { schemas: { Input: { type: "object", required } } }
+  return {
+    openapi: "3.1.0",
+    info: { title: "Store", version: "1" },
+    paths: { "/items": { post } },
+    components,
+  }
+}
+async function directions(fields: string[], key: string) {
+  const old = payload(fields.slice(1), key)
+  const next = payload(fields, key)
+  const restricted = await Effect.runPromise(HttpApiSpectral.compare(old, next))
+  expect(restricted.changes).toMatchObject([{ field: fields[0], code: "request-required-added" }])
+  const relaxed = await Effect.runPromise(HttpApiSpectral.compare(next, old))
+  expect(relaxed.changes).toEqual([])
+}
+const requests = fc.asyncProperty(keys, fc.string(), directions)
+it("compares required request keys inside referenced array items", () =>
+  fc.assert(requests, { seed: 808, numRuns: 100 }))

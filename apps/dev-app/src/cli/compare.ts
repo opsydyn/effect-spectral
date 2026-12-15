@@ -4,13 +4,16 @@ import { Console, Effect, FileSystem, Schema } from "effect"
 import { createHash } from "node:crypto"
 
 const text = Schema.String.check(Schema.isPattern(/\S/))
+const legacy = Schema.is(Schema.Literals(["operation-removed", "response-required-removed"]))
+const hash = Schema.String.check(Schema.isPattern(/^[a-f0-9]{64}$/))
 const exception = Schema.Struct({
-  code: Schema.Literals(["operation-removed", "response-required-removed"]),
+  code: text,
   pointer: text,
   reason: text,
 })
 const reviewSchema = Schema.Struct({
-  sha256: Schema.String.check(Schema.isPattern(/^[a-f0-9]{64}$/)),
+  sha256: hash,
+  candidateSha256: Schema.optionalKey(hash),
   review: text,
   exceptions: Schema.Array(exception),
 })
@@ -29,6 +32,12 @@ function enforce(changes: readonly Location[], exceptions: readonly Location[]) 
     waived.size === exceptions.length && exceptions.every((entry) => observed.has(key(entry)))
   return { valid, passed: changes.every((change) => waived.has(key(change))) }
 }
+function matchesCandidate(review: typeof reviewSchema.Type, actual: string) {
+  return (
+    review.candidateSha256 === actual ||
+    (review.candidateSha256 === undefined && review.exceptions.every((e) => legacy(e.code)))
+  )
+}
 function* inspect() {
   const fs = yield* FileSystem.FileSystem
   const review = yield* decodeReview(yield* fs.readFileString(Bun.argv[4] ?? ""))
@@ -40,7 +49,14 @@ function* inspect() {
     ),
   )
   const before = yield* parse(new TextDecoder().decode(bytes))
-  const after = yield* parse(yield* fs.readFileString(Bun.argv[3] ?? ""))
+  const candidate = yield* fs.readFile(Bun.argv[3] ?? "")
+  const candidateSha256 = yield* Effect.succeed(digest(candidate)).pipe(
+    Effect.filterOrFail(
+      (actual) => matchesCandidate(review, actual),
+      () => new Error("Candidate digest missing or mismatched"),
+    ),
+  )
+  const after = yield* parse(new TextDecoder().decode(candidate))
   const result = yield* HttpApiSpectral.compare(before, after)
   const { passed } = yield* Effect.succeed(enforce(result.changes, review.exceptions)).pipe(
     Effect.filterOrFail(
@@ -48,7 +64,7 @@ function* inspect() {
       () => new Error("Stale or duplicate exception"),
     ),
   )
-  yield* Console.log(yield* encode({ ...result, ...review, passed }))
+  yield* Console.log(yield* encode({ ...result, ...review, candidateSha256, passed }))
   return Number(!passed)
 }
 const failed = Console.error(

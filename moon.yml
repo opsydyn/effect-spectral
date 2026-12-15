@@ -28,3 +28,8 @@ tasks:
       ]
     options:
       cache: false
+  qualify:
+    command: "bash qualification/run.sh"
+    options:
+      cache: false
+      runInCI: false

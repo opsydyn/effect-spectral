@@ -39,7 +39,17 @@ The reference implementation lives in `apps/dev-app`. Mount Scalar, the generate
 
 ## P4 · Contract evolution
 
-**Local trial** — [Compare versioned snapshots](docs/compatibility.md) for removed operations and lost required response fields. The CLI checks a pinned baseline and exact exceptions. See [local evidence](docs/evidence/p4-trial.json). Independent review of a real baseline and qualification against broader changes remain open. Consider Effect 3 only with a separate consumer matrix.
+**Extended comparison verified locally** — [Compare versioned snapshots](docs/compatibility.md) for operation, request, response and nested schema changes. Reviews pin the baseline and bind new rule exceptions to the candidate. See the [initial trial](docs/evidence/p4-trial.json) and [extended checks](docs/evidence/p4-evolution.json). Independent review of a real baseline and qualification against broader changes remain open. Consider Effect 3 only with a separate consumer matrix.
+
+## P5 · Consumer adoption and release qualification
+
+**Local package checks passed with a known comparison gap.** The [consumer guide](docs/consumer-qualification.md) and [evidence](docs/evidence/p5.json) cover Rosterium status handlers and the Mleko OpenSubsonic contract. Run `bun moon run root:qualify` with both pinned repositories available.
+
+- [x] Install the tarball outside the workspace, verify build parity and typecheck the consumer.
+- [x] Exercise handler isolation, Scalar, OpenAPI parity, refresh and a deliberate removal.
+- [x] Check a generated contract on Bun and Node and record unsupported schema composition.
+- [ ] Obtain consumer review and an approved baseline. Confirm release scope for composed schemas.
+- [ ] Verify the release candidate on hosted CI and obtain human approval before publishing.
 
 ## Assurance work alongside each milestone
 

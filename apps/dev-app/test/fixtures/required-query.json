@@ -1,0 +1,71 @@
+{
+  "openapi": "3.1.0",
+  "info": { "title": "Record Library", "version": "1.1.0" },
+  "paths": {
+    "/tracks": {
+      "get": {
+        "tags": ["catalog"],
+        "operationId": "catalog.list",
+        "parameters": [
+          { "name": "page", "in": "query", "required": true, "schema": { "type": "integer" } }
+        ],
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": { "title": { "type": "string" }, "artist": { "type": "string" } },
+                    "required": ["title", "artist"],
+                    "additionalProperties": false
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/artists": {
+      "get": {
+        "tags": ["catalog"],
+        "operationId": "catalog.artists",
+        "parameters": [],
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": { "schema": { "type": "array", "items": { "type": "string" } } }
+            }
+          }
+        },
+        "summary": "List artists"
+      }
+    },
+    "/albums": {
+      "get": {
+        "tags": ["catalog"],
+        "operationId": "catalog.albums",
+        "parameters": [],
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": { "schema": { "type": "array", "items": { "type": "string" } } }
+            }
+          }
+        },
+        "description": "Returns album names."
+      }
+    }
+  },
+  "components": { "schemas": {}, "securitySchemes": {} },
+  "security": [],
+  "tags": [{ "name": "catalog" }]
+}
