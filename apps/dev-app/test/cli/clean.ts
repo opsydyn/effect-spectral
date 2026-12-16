@@ -1,4 +1,5 @@
 import { Schema } from "effect";
+import { ProblemDetails } from "effect/http";
 import { HttpApi, HttpApiEndpoint, HttpApiGroup, HttpApiSchema, OpenApi } from "effect/http-api";
 
 import { exportAudit } from "../../src/cli/main.js";
@@ -12,7 +13,7 @@ const missing = Schema.Struct({ title: Schema.String, status: Schema.Literal(404
   .annotate({ description: "Item not found" })
   .pipe(
     HttpApiSchema.status(404),
-    HttpApiSchema.asJson({ contentType: "application/problem+json" }),
+    HttpApiSchema.asJson({ contentType: ProblemDetails.contentType }),
   );
 
 const get = HttpApiEndpoint.get("get", "/items", { success: item, error: missing })

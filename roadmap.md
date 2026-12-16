@@ -158,7 +158,8 @@ Raw frame fragmentation, masking, negotiated extensions and application-specific
 
 - [x] P16.1 · [Install the public candidate](README.md#try-it) with npm and Bun. Run the first endpoint independently on both runtimes. Pin both commands in the packed guide.
 - [x] P16.2 · [Rehearse 0.1.0 locally](docs/p16-stable.md) and compare the archive with published RC.3. Preserve the RC-only live policy. [Evidence](docs/evidence/p16.json).
-- [ ] P16.3 · Review API and tooling compatibility, consumer limitations and accessibility for stable. Agree on the stable version, release notes and publication policy.
+- [x] P16.3 · [Align with native Effect Problem Details](docs/problem-details.md#verify-before-decoding). Preserve strict RFC 9457 findings and verify native responses before decoding.
+- [ ] P16.3 follow-up · Review API and tooling compatibility, consumer limitations and accessibility for stable. Agree on the stable version, release notes and publication policy.
 - [ ] P16.4 · Qualify the stable proposal and protected publisher. Review final bytes and provenance before npm approval. Decide separately on promotion to `latest`.
 
 ## Assurance work alongside each milestone

@@ -1,5 +1,6 @@
 import { expect, it } from "@effect/vitest";
 import { Effect, Schema } from "effect";
+import { HttpServerResponse, ProblemDetails } from "effect/http";
 import {
   HttpApi,
   HttpApiEndpoint,
@@ -18,8 +19,10 @@ function endpoint(error: Schema.Top) {
   return HttpApi.make("Library").add(group);
 }
 
-const problem = HttpApiSchema.asJson({ contentType: "application/problem+json" });
+const problem = HttpApiSchema.asJson({ contentType: ProblemDetails.contentType });
 const status = HttpApiSchema.status(404);
+
+const generic = endpoint(ProblemDetails.Schema.pipe(status, problem));
 
 function* invalidBody() {
   const error = Schema.String.pipe(status, problem);
@@ -44,6 +47,66 @@ const codes = (report: { readonly findings: readonly { readonly code: string }[]
     .map((f) => f.code)
     .filter((code) => code.startsWith("rfc9457-"))
     .sort();
+
+function* composedStatus() {
+  const report = yield* HttpApiSpectral.lint(generic, strict);
+  expect(codes(report)).toEqual(["rfc9457-status-consistency"]);
+  expect(report.findings).toContainEqual(
+    expect.objectContaining({
+      code: "rfc9457-status-consistency",
+      severity: "error",
+      problem: { category: "uninspected", section: "3.1.2" },
+      recommendation: expect.stringContaining("HttpApiSchema.asProblem"),
+    }),
+  );
+}
+
+it.effect("keeps the native composed status uninspected and recommends a fixed error", () =>
+  Effect.gen(composedStatus),
+);
+
+const verify = (response: Response) =>
+  HttpApiSpectral.verifyResponse(generic, { group: "catalog", endpoint: "find", response });
+
+const decode = Schema.decodeUnknownEffect(ProblemDetails.Schema);
+
+function* nativeResponse() {
+  const value = yield* decode({ status: 404, instance: "/requests/27", traceId: "abc" });
+  const response = HttpServerResponse.toWeb(ProblemDetails.toResponse(value));
+  expect(yield* verify(response)).toMatchObject({
+    status: 404,
+    mediaType: "application/problem+json",
+  });
+  expect(yield* Effect.promise(() => response.json())).toEqual({
+    type: "about:blank",
+    status: 404,
+    instance: "/requests/27",
+    traceId: "abc",
+  });
+}
+
+it.effect("checks a native response and preserves its extension for the caller", () =>
+  Effect.gen(nativeResponse),
+);
+
+function* rawMembers() {
+  const malformed = { status: "404", title: 42, traceId: "abc" };
+  expect(yield* decode(malformed)).toEqual({ type: "about:blank", traceId: "abc" });
+  const init = { status: 404, headers: { "content-type": "application/problem+json" } };
+  const drift = yield* Effect.flip(verify(Response.json(malformed, init)));
+  expect(drift.reason).toBe("problem-status");
+  for (const key of ["type", "instance", "title", "detail"]) {
+    const payload = { [key]: 42 };
+    expect(yield* decode(payload)).toEqual({ type: "about:blank" });
+    const invalid = yield* Effect.flip(verify(Response.json(payload, init)));
+    expect(invalid.reason).toBe("invalid-body");
+  }
+  expect((yield* verify(Response.json({}, init))).status).toBe(404);
+}
+
+it.effect("detects malformed wire members that native decoding discards", () =>
+  Effect.gen(rawMembers),
+);
 
 function* members() {
   const error = Schema.Struct({

@@ -22,9 +22,13 @@ Both uncached tasks start from the reviewed private consumer lock and download a
 
 Neither file is a release artifact. The RC version is already published with different documentation. The stable rehearsal has no release commit or registry provenance. Never upload either file. Use [the public RC.3 replay](p15-rc3.md#identify-the-archive) to reproduce the published bytes.
 
-## Results · 16 December 2026
+## P16.2 results · 16 December 2026
 
 Both package managers installed RC.3 via `next`. The first example printed `3` and `true` under both runtimes for both installs. The same example passed from the locally packed 0.1.0 archive. All 90 file paths matched published RC.3. Only the README and package version changed. The compiled code and declarations matched byte for byte. See [rehearsal evidence](evidence/p16.json).
+
+## P16.3 · Native Problem Details
+
+The [native integration](problem-details.md#verify-before-decoding) uses the Effect 4.2.1 codec for consumption and response construction. Spectral retains raw status and encoded body checks. The new recommendation for composed statuses changes diagnostic text. The P16.2 archive comparison above predates this change. Both [updated rehearsals](evidence/p16-native.json) passed the typed 404, middleware 400 and drift controls. The stable rehearsal retained all published TypeScript declarations byte for byte.
 
 ## Draft release notes
 

@@ -1,0 +1,34 @@
+{
+  "phase": "P16.3",
+  "date": "2026-12-16",
+  "baseCommit": "6a740a91b7f5f0440be1fb2eac8b94ab4b5d9bd2",
+  "effect": "4.2.1",
+  "scope": "local working tree, offline staging dry runs",
+  "rcRehearsalSha256": "bbbe652b2e0be6a882569a7899ea48ff8ee09a930fa2e283eb1308497f06bcb0",
+  "stableRehearsalSha256": "ce16596e950ea5e148f7c056ee1ab1250559e9a57f926d09b2a10aa890a2f913",
+  "stableComparedWithPublishedRc3": {
+    "matchingPaths": 90,
+    "changed": [
+      "README.md",
+      "package.json",
+      "dist/lint.js",
+      "dist/problem-details.js",
+      "dist/problem-review.js"
+    ],
+    "declarationChanges": []
+  },
+  "bothRehearsals": {
+    "readmeRuntimes": ["Node", "Bun"],
+    "typedError": 404,
+    "middlewareError": 400,
+    "driftDetected": ["undocumented-status", "undocumented-media-type", "problem-status"]
+  },
+  "nativeCodecControls": {
+    "genericOpenApiStatus": "rfc9457-status-consistency, uninspected, error",
+    "mistypedStatus": "problem-status",
+    "mistypedTypeTitleDetailOrInstance": "invalid-body",
+    "omittedMembersAccepted": true,
+    "traceIdPreserved": true
+  },
+  "published": false
+}

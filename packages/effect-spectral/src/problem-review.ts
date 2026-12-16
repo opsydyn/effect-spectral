@@ -32,6 +32,17 @@ const advice = {
   example: "Provide an inline example value for inspection.",
 } as const;
 
+function recommendation(code: string, reason: Limitation) {
+  return Match.value({ code, reason }).pipe(
+    Match.when(
+      { code: "rfc9457-status-consistency", reason: "composition" },
+      () =>
+        "Review the status alternatives. For a fixed error, use HttpApiSchema.asProblem or declare the HTTP status with Schema.Literal.",
+    ),
+    Match.orElse(() => advice[reason]),
+  );
+}
+
 type Review = {
   readonly problem?: Problem;
   readonly message?: string;
@@ -59,7 +70,7 @@ export function problemReview() {
         Match.orElse((reason) => ({
           problem: { section, category: "uninspected" as const },
           message: reasons[reason],
-          recommendation: advice[reason],
+          recommendation: recommendation(code, reason),
         })),
       );
     }

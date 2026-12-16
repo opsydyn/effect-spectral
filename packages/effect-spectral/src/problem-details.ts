@@ -245,7 +245,7 @@ export function problemRules(
   return {
     "rfc9457-problem-details": rule(
       "rfc9457-problem-details",
-      "Declare application/problem+json for this error response.",
+      `Declare ${ProblemDetails.contentType} for this error response.`,
     ),
     "rfc9457-object-schema": rule(
       "rfc9457-object-schema",

@@ -179,7 +179,40 @@ Strict warns when a 4xx or 5xx response lacks `application/problem+json`. This i
 
 For declared problem responses, strict checks the object schema and standard members at error severity. The IDs are `rfc9457-object-schema`, `rfc9457-type-uri`, `rfc9457-instance-uri`, `rfc9457-title-string`, `rfc9457-detail-string` and `rfc9457-status-consistency`. Recommended leaves all seven off. Members are optional and extensions are allowed.
 
-Use `HttpApiError.NotFound.pipe(HttpApiSchema.asProblem({ title: "Not Found" }))` on Effect 4.2.1. The checks inspect explicit object schemas, local schema references, literals and inline examples. They cannot prove live response behaviour. Test the HTTP response separately before changing an existing error contract.
+### Declare and verify a native 404
+
+Append this to the [first endpoint](#check-your-first-endpoint) and add `Schema` to the import from `effect`. Use `HttpApiSchema.asProblem` for a typed error with a fixed HTTP status. A handler can fail with `new HttpApiError.NotFound()`. This example builds a test response with Effect 4.2.1 and checks the original bytes before decoding them.
+
+```ts
+import { HttpServerResponse, ProblemDetails } from "effect/http";
+import { HttpApiError, HttpApiSchema } from "effect/http-api";
+
+const missing = HttpApiError.NotFound.pipe(HttpApiSchema.asProblem({ title: "Not Found" }));
+const findBook = HttpApiEndpoint.get("find", "/books/:id", {
+  params: { id: Schema.String },
+  error: missing,
+});
+const booksApi = HttpApi.make("Books").add(HttpApiGroup.make("books").add(findBook));
+const reply = HttpServerResponse.toWeb(
+  ProblemDetails.toResponse({ type: ProblemDetails.blankType, title: "Not Found", status: 404 }),
+);
+const observedProblem = await Effect.runPromise(
+  HttpApiSpectral.verifyResponse(booksApi, {
+    group: "books",
+    endpoint: "find",
+    response: reply,
+    expectedStatus: 404,
+    expectedMediaType: ProblemDetails.contentType,
+  }),
+);
+const decodedProblem = await Effect.runPromise(
+  Schema.decodeUnknownEffect(ProblemDetails.Schema)(await reply.json()),
+);
+```
+
+For a real test, replace `reply` with the response from your handler. Verification reads a clone. Effect's `ProblemDetails.Schema` can supply `about:blank`, discard mistyped standard members and preserve extensions. Decoding first can hide a malformed value. For a custom error, declare the fields and extensions you send and use `HttpApiSchema.asJson({ contentType: ProblemDetails.contentType })`.
+
+On Effect 4.2.1, using the generic codec as the endpoint schema generates a composed `status`. Strict lint reports it as uninspected. Use a fixed error or an explicit literal status when the contract guarantees one. OpenAPI checks inspect declarations and inline examples. Runtime verification checks the declared encoding and compares a supplied body status with the HTTP status.
 
 ## Serve quality beside Scalar
 

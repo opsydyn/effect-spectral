@@ -47,7 +47,21 @@ const missing = HttpApiError.NotFound.pipe(HttpApiSchema.asProblem({ title: "Not
 const lookup = HttpApiEndpoint.get("find", "/books", { error: missing });
 ```
 
-Effect 4.2.1 emits a local component with a fixed status and title for this example. The [installed consumer](../qualification/cli/problem.test.ts.in) checks the generated document against the served specification, then verifies the actual 404 response has the problem media type and the expected three members. For a custom body use a structured schema with `HttpApiSchema.status` and `HttpApiSchema.asJson({ contentType: "application/problem+json" })`. Changing media or replacing an existing error body can break clients. Run the separate compatibility comparison first.
+Effect 4.2.1 emits a local component with a fixed status and title for this example. The [installed consumer](../qualification/cli/problem.test.ts.in) checks the generated document against the served specification, then verifies the actual 404 response has the problem media type and the expected three members. For a custom body import `ProblemDetails` from `effect/http` and use a structured schema with `HttpApiSchema.status` and `HttpApiSchema.asJson({ contentType: ProblemDetails.contentType })`. Changing media or replacing an existing error body can break clients. Run the separate compatibility comparison first.
+
+## Verify before decoding
+
+Use [the packaged example](../packages/effect-spectral/README.md#declare-and-verify-a-native-404) to construct a test response with `ProblemDetails.toResponse`. Supply the intended status explicitly. Effect uses HTTP 500 when the status is absent. In a handler test, pass the actual response to [verifyResponse](runtime-verification.md). It checks a clone against the endpoint's encoded schema. The caller can then decode the original body with `ProblemDetails.Schema`.
+
+| Input with HTTP 404 | Effect 4.2.1 consumer decode                           | Verification with the generic problem codec |
+| ------------------- | ------------------------------------------------------ | ------------------------------------------- |
+| `{"traceId":"abc"}` | Supplies `type: "about:blank"` and keeps the extension | Accepts the omitted standard members        |
+| `{"status":"404"}`  | Drops the string status                                | Reports `problem-status`                    |
+| `{"title":42}`      | Drops the numeric title                                | Reports `invalid-body`                      |
+
+The [native codec tests](../packages/effect-spectral/test/examples/problem-details.test.ts) exercise both paths. The [middleware fixture](../qualification/cli/response.test.ts.in) also verifies a real 400 from `HttpApiMiddleware.layerProblemDetails()`. Decoding for consumption can discard evidence of a producer error. Keep raw OpenAPI examples and response bytes available for diagnosis.
+
+Strict lint inspects the generated document independently. In Effect 4.2.1, the generic codec emits an `anyOf` for status that includes non-finite number strings. The status rule reports this composition as **uninspected** at error severity. For an endpoint with a known status, use `asProblem` or declare a literal status. Keep a genuinely variable contract accurate and review its alternatives. The static URI and example checks apply to documentation. Runtime verification enforces the declared encoding and status agreement.
 
 ## What goes beyond Elysia
 

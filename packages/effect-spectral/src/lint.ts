@@ -5,6 +5,7 @@ import {
 } from "@stoplight/spectral-core";
 import { Resolver } from "@stoplight/spectral-ref-resolver";
 import { Data, Effect, Match } from "effect";
+import { ProblemDetails } from "effect/http";
 import { type HttpApi, type HttpApiGroup, OpenApi } from "effect/http-api";
 
 import { coverage, type Documentation, methods } from "./coverage.js";
@@ -124,7 +125,7 @@ const problemGuidance = Match.type<string>().pipe(
   Match.when(
     "rfc9457-problem-details",
     () =>
-      "This policy encourages a common error format. Use HttpApiSchema.asProblem for an error class or HttpApiSchema.asJson with application/problem+json for a structured error.",
+      `This policy encourages a common error format. Use HttpApiSchema.asProblem for an error class or HttpApiSchema.asJson({ contentType: ProblemDetails.contentType }) for a structured ${ProblemDetails.contentType} error.`,
   ),
   Match.when(
     "rfc9457-object-schema",
@@ -137,7 +138,7 @@ const problemGuidance = Match.type<string>().pipe(
   Match.when(
     uriRule,
     () =>
-      "Use a string URI reference such as /problems/not-found. An omitted type defaults to about:blank.",
+      `Use a string URI reference such as /problems/not-found. An omitted type defaults to ${ProblemDetails.blankType}.`,
   ),
   Match.when(textRule, () => "Use Schema.String for this optional Problem Details member."),
   Match.orElse(() => "Review the generated OpenAPI document."),
