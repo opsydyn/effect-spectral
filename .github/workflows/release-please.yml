@@ -43,9 +43,10 @@ jobs:
         if: steps.release.outputs.prs_created == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
-          NUMBER: ${{ fromJSON(steps.release.outputs.pr).number }}
+          DRAFT_JSON: ${{ steps.release.outputs.pr }}
         run: |
           set -euo pipefail
+          NUMBER=$(jq -er .number <<<"$DRAFT_JSON")
           [[ "$NUMBER" =~ ^[0-9]+$ ]]
           pr=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$NUMBER")
           jq -e --arg repo "$GITHUB_REPOSITORY" '

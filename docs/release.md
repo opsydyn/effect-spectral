@@ -84,7 +84,7 @@ and will be unavailable until the corresponding tags exist.
 ## Hosted draft review
 
 The workflow runs on pushes to main or manual dispatch on main in
-`opsydyn/effect-spectral`. Before enabling automatic PR creation, check the repository setting for GitHub Actions creating pull requests. It was disabled at initial inspection. Follow the [action token guidance](https://github.com/googleapis/release-please-action#github-credentials)
+`opsydyn/effect-spectral`. The repository permits GitHub Actions to create and approve pull requests. The default token remains read-only. The draft workflow requests write permissions for its own job and never approves or merges a PR. Follow the [action token guidance](https://github.com/googleapis/release-please-action#github-credentials)
 for the optional `RELEASE_PLEASE_TOKEN`. With the built-in token, check whether
 the required workflows actually ran for the final draft SHA. Dispatch checks
 on the draft branch when needed and verify the separate PR comparison on hosted CI.
