@@ -1,18 +1,12 @@
-import ping from "../../../triangle-example/profile.json" with { type: "json" }
-import postcode from "../postcodes/profile.json" with { type: "json" }
+import { readRegistry } from "./registry.js"
 import { Config, Effect, Option, Schema } from "effect"
 import { HttpApiSpectral } from "@opsydyn/effect-spectral"
 
 const limit = 1024 * 1024
 const bounded = Schema.Number.check(Schema.isLessThanOrEqualTo(limit))
 const check = Schema.decodeUnknownEffect(bounded)
-function reader<A, I>(
-  schema: Schema.Codec<A, I>,
-  variable: string,
-  location: URL,
-  options: { readonly onExcessProperty?: "error" } = {},
-) {
-  const decode = Schema.decodeUnknownEffect(Schema.fromJsonString(schema), options)
+function reader<A, I>(schema: Schema.Codec<A, I>, variable: string, location: URL) {
+  const decode = Schema.decodeUnknownEffect(Schema.fromJsonString(schema))
   const defaultPath = Bun.fileURLToPath(location)
   function* contents(file: Bun.BunFile) {
     yield* check(file.size)
@@ -55,27 +49,15 @@ export const { read: readConsumer } = reader(
   new URL("../../../../reports/postcodes/latest.json", import.meta.url),
 )
 
-const portable = HttpApiSpectral.TriangleEvidence
-const pair = Schema.Struct({ baseline: portable, candidate: portable })
-const pingReport = reader(
-  portable,
-  "PING_REPORT",
-  new URL("../../../triangle-example/reports/triangle.json", import.meta.url),
-  { onExcessProperty: "error" },
-)
-const postcodeReports = reader(
-  pair,
-  "POSTCODES_PAIR",
-  new URL("../../../../reports/postcodes/pair.json", import.meta.url),
-  { onExcessProperty: "error" },
-)
-const decodeProfile = Schema.decodeUnknownEffect(HttpApiSpectral.ServiceProfile, {
-  onExcessProperty: "error",
-})
+const pathDefault = Bun.fileURLToPath(new URL("../../../../services.json", import.meta.url))
 export function* serviceReports() {
-  const profile = yield* decodeProfile(postcode)
-  const reports = yield* postcodeReports.read()
-  const entry = (typeof reports === "object" && reports) || { candidate: reports }
-  const single = { profile: yield* decodeProfile(ping), candidate: yield* pingReport.read() }
-  return [single, { profile, ...entry }]
+  const file = yield* Config.String("SERVICE_REGISTRY").pipe(Config.withDefault(pathDefault))
+  const ping = yield* Config.option(Config.String("PING_REPORT"))
+  const postcodes = yield* Config.option(Config.String("POSTCODES_PAIR"))
+  const overrides = new Map<string, string>([
+    ...Option.toArray(ping).map((v) => ["ping", v] as const),
+    ...Option.toArray(postcodes).map((v) => ["postcodes", v] as const),
+  ])
+
+  return yield* readRegistry(file, overrides)
 }

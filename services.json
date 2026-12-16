@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "services": [
+    {
+      "id": "ping",
+      "profile": "apps/triangle-example/profile.json",
+      "report": "apps/triangle-example/reports/triangle.json",
+      "maxAgeHours": 24
+    },
+    {
+      "id": "postcodes",
+      "profile": "apps/dev-app/src/postcodes/profile.json",
+      "pair": "reports/postcodes/pair.json",
+      "maxAgeHours": 168
+    }
+  ]
+}

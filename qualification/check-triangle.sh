@@ -4,16 +4,42 @@ set -euo pipefail
 root=$1
 kit=node_modules/@opsydyn/effect-spectral/dist/consumer
 mkdir -p .moon/tasks
-cp -R "$kit/src" "$kit/profile.json" .
+cp -R "$kit/src" "$kit/profile.json" "$kit/registry.ts" .
 cp "$kit/triangle.yml" .moon/tasks/
 printf 'projects:\n  sources:\n    orders: "."\nvcs:\n  defaultBranch: main\n' >.moon/workspace.yml
 printf 'id: orders\ntags: ["triangle-consumer"]\n' >moon.yml
-bun run tsc --strict --noEmit --skipLibCheck --module preserve --moduleResolution bundler --target es2024 --types bun src/*.ts
+bun run tsc --strict --noEmit --skipLibCheck --module preserve --moduleResolution bundler --target es2024 --types bun registry.ts src/*.ts
 # Nested Moon must discover the standalone project without the parent task environment.
 unset MOON_WORKSPACE_ROOT MOON_PROJECT_ROOT MOON_PROJECT_ID MOON_TASK_ID MOON_TARGET
 moon="$root/node_modules/.bin/moon"
 "$moon" run orders:trust-smoke
 "$moon" run orders:trust-validate orders:trust-gate
+# A fresh reader observes edits, isolates corrupt entries and rejects paths escaping the manifest directory.
+mkdir registry
+cp profile.json registry/
+cp reports/triangle.json registry/
+ln -s ../reports/triangle.json registry/outside.json
+bun --eval '
+import assert from "node:assert/strict"
+import { Effect } from "effect"
+import { readRegistry } from "./registry.ts"
+const path = "registry/services.json"
+const read = () => Effect.runPromise(readRegistry(path))
+const save = async services => Bun.write(path,JSON.stringify({version:1,services}))
+const ping={id:"ping",profile:"profile.json",report:"triangle.json"}
+assert.equal((await read()).registry,"missing")
+await save([ping])
+assert.equal((await read()).services[0].candidate.triangle.subject,"Ping")
+await save([ping,{...ping,id:"wrong-id"}])
+const partial=await read()
+assert.deepEqual(partial.registry.invalidProfiles,["wrong-id"])
+assert.equal(partial.services.length,1)
+await save([{...ping,report:"outside.json"}])
+assert.equal((await read()).services[0].candidate,"invalid")
+await save([ping,ping])
+assert.equal((await read()).registry,"invalid")
+await save([ping])
+assert.equal((await read()).services.length,1)'
 bin=node_modules/.bin/effect-spectral
 # Probe the error path on a disposable copy, preserving the valid report.
 mkdir .fault

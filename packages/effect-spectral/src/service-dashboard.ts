@@ -1,4 +1,4 @@
-import { Array as Arr, Schema } from "effect"
+import { Array as Arr, Match, Schema } from "effect"
 import { escape } from "./escape.js"
 import type { RuntimeSnapshot, RuntimeEvidence, TriangleEvidence } from "./runtime.js"
 import type { ServiceProfile } from "./services.js"
@@ -38,20 +38,85 @@ function card({ profile, candidate, baseline }: Entry, gate: Gate) {
     ""
   const body = (typeof candidate === "object" && observations(candidate)) || ""
   const problems = gate.reasons.map((r) => `<li>${escape(r)}</li>`).join("")
-  return `<div><h3>${escape(profile.subject)} ${status}</h3>${prior}${body}${policy(profile)}${(problems && '<ul class="gate-issues">' + problems + "</ul>") || ""}</div>`
+  const freshness = {
+    fresh: "Fresh",
+    future: "Future timestamp",
+    stale: "Stale",
+    unavailable: "Unavailable",
+  }[gate.freshness]
+  return `<div><h3>${escape(profile.subject)} ${status}</h3><p class="service-age" data-age="${gate.freshness}">${freshness} · ${gate.maxAgeHours}h window</p>${prior}${body}${policy(profile)}${(problems && '<ul class="gate-issues">' + problems + "</ul>") || ""}</div>`
 }
 const isReady = Schema.is(Schema.Literal("ready"))
-export function servicePanel(runtime?: RuntimeSnapshot) {
-  const entries = runtime?.evidence?.services
-  const gates = runtime?.serviceGates
-  const cards = entries && gates && Arr.zipWith(entries, gates, card).join("")
+const states = ["Passed", "Blocked", "Fresh", "Stale", "Future", "Unavailable"]
+export function serviceFilters(query: URLSearchParams) {
+  const service = query.get("service")
+  const state = states.find((s) => s === query.get("state"))
+  const id = service && /^[a-z][a-z0-9-]{0,62}$/.test(service)
+  return { ...(id && { service }), ...(state && { state }) }
+}
+type Filters = ReturnType<typeof serviceFilters>
+const option = (value: string, label: string, selected?: string) =>
+  `<option value="${escape(value)}"${(value === selected && " selected") || ""}>${escape(label)}</option>`
+function controls(gates: readonly Gate[], params: URLSearchParams, filters: Filters) {
+  const ids = gates.map((g) => option(g.id, g.subject, filters.service)).join("")
+  const choices = states.map((s) => option(s, s, filters.state)).join("")
+  const reset = escape(params.toString())
+  return `<form class="service-filter" action="#services" aria-label="Filter services">
+ <input type="hidden" name="tab" value="${escape(params.get("tab") ?? "")}"><input type="hidden" name="q" value="${escape(params.get("q") ?? "")}">
+ <select name="service" aria-label="Service"><option value="">All services</option>${ids}</select>
+ <select name="state" aria-label="Service state"><option value="">All states</option>${choices}</select>
+ <button>Apply filters</button><a href="?${reset}#services">Clear service filters</a></form>`
+}
+function matches(gate: Gate, filters: Filters) {
+  const verdict = (gate.passed && "Passed") || "Blocked"
+  const state =
+    !filters.state || filters.state === verdict || filters.state.toLowerCase() === gate.freshness
+  return state && (!filters.service || filters.service === gate.id)
+}
+function overview(runtime: RuntimeSnapshot, params: URLSearchParams, filters: Filters) {
+  const entries = runtime.evidence?.services ?? []
+  const gates = runtime.serviceGates ?? []
+  const rows = Arr.zip(entries, gates).filter(([, gate]) => matches(gate, filters))
+  const results = rows.map(([entry, gate]) => card(entry, gate)).join("")
+  const count = `<span>${rows.length} of ${gates.length}</span>`
+  const empty =
+    "<div>No matching services. Clear service filters to see all results.</div>" as const
+  const assessed = (runtime.assessedAt && `<small>Assessed ${runtime.assessedAt}</small>`) || ""
+  return `<div class="runtime-head"><h2 id="services" tabindex="-1">Service gates ${count}</h2>${assessed}</div>
+ ${controls(gates, params, filters)}<div class="trust-grid">${results || empty}</div>`
+}
+function notice(registry: RuntimeEvidence["registry"]) {
+  return Match.value(registry).pipe(
+    Match.when(undefined, () => ""),
+    Match.when("invalid", () => "Invalid service registry. Check the manifest and refresh."),
+    Match.when("missing", () => "Service registry missing."),
+    Match.orElse(
+      (r) =>
+        (r.invalidProfiles.length && "Unavailable profiles · " + r.invalidProfiles.join(", ")) ||
+        "",
+    ),
+  )
+}
+export function servicePanel(
+  runtime: RuntimeSnapshot | undefined,
+  params: URLSearchParams,
+  filters: Filters,
+) {
+  const registry = runtime?.evidence?.registry
+  const message = notice(registry)
+  const show = runtime && runtime.evidence?.services?.length
+  const body =
+    (show && overview(runtime, params, filters)) ||
+    '<div class="runtime-head"><h2 id="services">Service gates</h2></div>'
   const warning =
     runtime &&
     !isReady(runtime.state) &&
     '<p class="runtime-warning">Refresh failed. Showing previous service results.</p>'
+  const info = message || (!show && "No services registered.")
+  const status = info && `<p class="runtime-warning">${escape(info)}</p>`
   return (
-    (cards &&
-      `<section class="overview trust consumer" aria-labelledby="services"><div class="runtime-head"><h2 id="services">Service gates</h2></div>${warning || ""}<div class="trust-grid">${cards}</div></section>`) ||
+    ((show || registry) &&
+      `<section class="overview trust consumer" aria-labelledby="services">${warning || ""}${body}${status || ""}</section>`) ||
     ""
   )
 }

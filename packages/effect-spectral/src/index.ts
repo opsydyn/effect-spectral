@@ -1,3 +1,5 @@
+import { serviceRegistry } from "./registry.js"
+export type { ServiceRegistry } from "./registry.js"
 import { serviceProfile } from "./services.js"
 export type { ServiceProfile } from "./services.js"
 import {
@@ -75,7 +77,7 @@ const layer = <Id extends string, Groups extends HttpApiGroup.Constraint>(
       const redirect = (req: HttpServerRequest.HttpServerRequest) => {
         const query = queryOf(req)
         const filters = new URLSearchParams(
-          [...query].filter(([key]) => ["tab", "q"].includes(key)),
+          [...query].filter(([key]) => ["tab", "q", "service", "state"].includes(key)),
         )
         const suffix = (filters.size && "?" + filters.toString()) || ""
         return Response.redirect(path + suffix, { status: 303, headers })
@@ -110,6 +112,7 @@ const layer = <Id extends string, Groups extends HttpApiGroup.Constraint>(
   return HttpRouter.use(register)
 }
 export const HttpApiSpectral = {
+  ServiceRegistry: serviceRegistry,
   ServiceProfile: serviceProfile,
   evaluateService,
   Policy: policySchema,

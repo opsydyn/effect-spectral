@@ -1,4 +1,4 @@
-import { servicePanel } from "./service-dashboard.js"
+import { serviceFilters, servicePanel } from "./service-dashboard.js"
 import { consumerPanel } from "./consumer-dashboard.js"
 import { trustPanel, explorationPanel } from "./trust-dashboard.js"
 import { escape } from "./escape.js"
@@ -115,9 +115,10 @@ const filterLink = (
   term: string,
   selected: string,
   findings: ReadonlyArray<Finding>,
+  filters: ReturnType<typeof serviceFilters>,
 ) => {
   const count = findings.filter((f) => includes(tab, f)).length
-  const params = new URLSearchParams({ tab, q: term })
+  const params = new URLSearchParams({ tab, q: term, ...filters })
   return `<a aria-current="${tab === selected}" href="?${escape(params.toString())}#findings">${tab} <span>${count}</span></a>`
 }
 const clock = new Intl.DateTimeFormat("en-GB", { timeZone: "UTC", timeStyle: "medium" })
@@ -162,21 +163,30 @@ const policyLine = Match.type<Snapshot["report"]>().pipe(
   Match.when(null, () => ""),
   Match.orElse(describePolicy),
 )
-function findingsPanel(findings: ReadonlyArray<Finding>, path: string, tab: string, term: string) {
+function findingsPanel(
+  findings: ReadonlyArray<Finding>,
+  path: string,
+  tab: string,
+  term: string,
+  filters: ReturnType<typeof serviceFilters>,
+) {
+  const hidden = Object.entries(filters)
+    .map(([k, v]) => `<input type="hidden" name="${k}" value="${escape(v)}">`)
+    .join("")
+  const rest = new URLSearchParams(filters).toString()
+  const clear = escape(path + ((rest && "?" + rest) || ""))
   const predicate = matches(term.toLowerCase())
   const searched = findings.filter(predicate)
   const results = searched.filter((f) => includes(tab, f))
   const links = tabsFor(findings)
-    .map((label) => filterLink(label, term, tab, searched))
+    .map((label) => filterLink(label, term, tab, searched, filters))
     .join("")
   const reset =
-    ((term || tab !== baseTabs[0]) &&
-      `<a class="reset" href="${escape(path)}#findings">Reset</a>`) ||
-    ""
-  const empty = `<div class="empty"><strong>No matching findings</strong><p>Try a different route, operation or rule.</p><a href="${escape(path)}">Clear filters</a></div>`
+    ((term || tab !== baseTabs[0]) && `<a class="reset" href="${clear}#findings">Reset</a>`) || ""
+  const empty = `<div class="empty"><strong>No matching findings</strong><p>Try a different route, operation or rule.</p><a href="${clear}">Clear filters</a></div>`
   return `<section aria-labelledby="findings">
  <div class="tools"><h2 id="findings" tabindex="-1">Findings <span>${results.length}</span></h2>
- <form role="search" action="${escape(path)}#findings"><input type="hidden" name="tab" value="${tab}"><label>${icon("search")}<input aria-label="Search findings" type="search" placeholder="Route or rule" name="q" value="${escape(term)}"></label><button>Search</button></form></div>
+ <form role="search" action="${escape(path)}#findings">${hidden}<input type="hidden" name="tab" value="${tab}"><label>${icon("search")}<input aria-label="Search findings" type="search" placeholder="Route or rule" name="q" value="${escape(term)}"></label><button>Search</button></form></div>
  <nav class="filters" aria-label="Filter findings">${links}${reset}</nav>
  <div class="rows">${results.map(row).join("") || empty}</div></section>`
 }
@@ -217,8 +227,9 @@ export const render = (
   const tab = tabsFor(findings).find((label) => label === query.get("tab")) ?? "All"
   const { state, signal, title } = status(snapshot)
   const skip = (findings.length && '<a class="skip" href="#findings">Skip to findings</a>') || ""
-  const panel = (findings.length && findingsPanel(findings, path, tab, term)) || ""
-  const action = escape(path + "?" + new URLSearchParams({ tab, q: term }).toString())
+  const filters = serviceFilters(query)
+  const panel = (findings.length && findingsPanel(findings, path, tab, term, filters)) || ""
+  const action = escape(path + "?" + new URLSearchParams({ tab, q: term, ...filters }).toString())
   const top = pageHeader({ path, apiTitle, skip, section: "API quality", linked })
   return `${top}
  <main><div class="heading"><div><small>${escape(apiTitle)}</small><h1>API quality</h1></div>
@@ -231,7 +242,7 @@ export const render = (
  ${coveragePanel(snapshot.report)}</div>
  ${runtimePanel(snapshot.runtime)}
  ${trustPanel(snapshot.runtime)}
- ${servicePanel(snapshot.runtime)}
+ ${servicePanel(snapshot.runtime, new URLSearchParams({ tab, q: term }), filters)}
  ${consumerPanel(snapshot.runtime)}
  ${explorationPanel(snapshot.runtime)}
  ${gaps(snapshot.report?.uninspected ?? [])}

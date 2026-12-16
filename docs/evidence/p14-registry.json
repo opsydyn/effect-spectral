@@ -1,0 +1,43 @@
+{
+  "phase": "P14.1",
+  "date": "2026-12-16",
+  "scope": "Local Bun discovery and loopback dashboard",
+  "sourceBase": "312bef4",
+  "workspace": "dirty",
+  "tarballSha256": "470199f0eb3ea3a5c1ab8f5eb2aed3529ad133b1589747990f020693a5c532ef",
+  "checks": {
+    "moonTasks": 19,
+    "vitest": 210,
+    "playwright": 55,
+    "installedBunReader": [
+      "missing manifest",
+      "valid service",
+      "profile ID mismatch isolated",
+      "symlink outside registry rejected",
+      "duplicate IDs rejected",
+      "recovery"
+    ],
+    "loopback": [
+      "GET retained cached discovery",
+      "POST added and removed services",
+      "invalid registry recovered without restarting",
+      "320px width without horizontal overflow"
+    ],
+    "freshness": [
+      "oldest candidate observation",
+      "exact cutoff",
+      "future timestamp",
+      "invalid candidate"
+    ]
+  },
+  "replay": [
+    "bun install --frozen-lockfile",
+    "bun moon run root:qualify-postcodes-evidence",
+    "bun run check"
+  ],
+  "gaps": [
+    "No hosted CI execution",
+    "Freshness measured at assessment time only",
+    "Registry filesystem adapter qualified on Bun only"
+  ]
+}

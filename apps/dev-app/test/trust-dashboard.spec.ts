@@ -104,3 +104,37 @@ async function independent({ page, request }: PlaywrightTestArgs) {
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320)
 }
 test("isolates a malformed service report from its passing neighbour", independent)
+
+async function filterServices({ page, request }: PlaywrightTestArgs) {
+  await page.goto("/docs/quality?tab=Summaries&q=tracks#services")
+  const panel = page.getByRole("region", { name: "Service gates" })
+  const service = panel.getByRole("combobox", { name: "Service", exact: true })
+  const state = panel.getByRole("combobox", { name: "Service state" })
+  const apply = panel.getByRole("button", { name: "Apply filters" })
+  await service.selectOption("ping")
+  await apply.press("Enter")
+  await expect(panel.getByRole("heading", { name: "Ping Passed" })).toBeVisible()
+  await expect(panel.getByRole("heading", { name: "Postcodes.io Blocked" })).toHaveCount(0)
+  await expect(page.getByRole("searchbox")).toHaveValue("tracks")
+  await page.getByRole("button", { name: "Re-run" }).click()
+  await expect(service).toHaveValue("ping")
+  await state.selectOption("Blocked")
+  await apply.press("Enter")
+  await expect(panel).toContainText("No matching services")
+  await panel.getByRole("link", { name: "Clear service filters" }).click()
+  await state.selectOption("Unavailable")
+  await apply.press("Enter")
+  await expect(panel).toContainText("Unavailable · 168h window")
+  await expect(panel).toContainText("1 of 2")
+  const data = await (await request.get("/docs/quality.json?state=Unavailable")).json()
+  expect(data.runtime.serviceGates).toMatchObject([
+    { id: "ping", maxAgeHours: 24 },
+    { id: "postcodes", freshness: "unavailable" },
+  ])
+  expect(data.runtime.registry).toBeUndefined()
+  expect(data.runtime.evidence.registry).toEqual({ invalidProfiles: [] })
+}
+test(
+  "filters registered services independently of findings and preserves selection on refresh",
+  filterServices,
+)

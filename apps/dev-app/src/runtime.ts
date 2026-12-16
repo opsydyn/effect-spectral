@@ -85,7 +85,7 @@ function* inspect(handler: (request: Request) => Promise<Response>) {
     trust,
     exploration,
     consumer,
-    services: yield* serviceReports(),
+    ...(yield* serviceReports()),
     history: prior ?? [],
     checks: [current, ...generated, ...history],
   } as const satisfies RuntimeEvidence

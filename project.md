@@ -48,3 +48,5 @@ Target Effect 4 first. Qualify Node and Bun runtimes separately. Defer a shared 
 [Portable Triangle of Trust v1](docs/consumer-adoption.md) lets another Effect HTTP service supply observations without importing this workspace's CI history or task names. The Effect schema owns semantic validation. JSON Schema supports structural checks across languages. Producers own outcome gates, provenance and redaction. The dashboard only reads evidence and keeps static documentation results separate.
 
 [Service profiles](docs/consumer-adoption.md#service-gates) define required observations and optional regression thresholds. Consumers supply the policy and evidence separately. The CLI and dashboard share one evaluator. Each service has an independent verdict, separate from the documentation report and the workspace gate.
+
+The [registry](services.json) lists the local profiles and reports the development app reads on refresh. The reader owns filesystem access. The library validates the manifest and renders the resulting services. Freshness describes the evidence at assessment time and does not change policy decisions.

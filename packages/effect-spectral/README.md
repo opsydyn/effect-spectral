@@ -285,3 +285,35 @@ inputs as `services` in the runtime evidence envelope. Use unique profile IDs.
 A producer can supply `"missing"` or `"invalid"` for an unreadable report.
 The dashboard exposes results under `runtime.serviceGates` and keeps the
 static Spectral verdict independent. The portable Triangle v1 format is unchanged.
+
+## Discover local services
+
+Copy `dist/consumer/registry.ts` alongside your Bun app. Create a
+`services.json` file next to the profile and reports directory.
+
+```json
+{
+  "version": 1,
+  "services": [
+    {
+      "id": "ping",
+      "profile": "profile.json",
+      "report": "reports/triangle.json",
+      "maxAgeHours": 24
+    }
+  ]
+}
+```
+
+Inside your runtime evidence Effect, use `yield* readRegistry("services.json")`
+and spread its result into the existing version 1 envelope with its checks.
+The reader resolves local JSON paths relative to the manifest. Use exactly
+one of `report` for a portable candidate or `pair` for an object containing
+`baseline` and `candidate`. Profile IDs must match the registry. Only load
+trusted manifests and redacted reports. Other runtimes can validate manifests
+with `HttpApiSpectral.ServiceRegistry` and supply their own file reader.
+
+Refresh reloads the files. The dashboard compares the oldest candidate
+timestamp with the configured window (1–8760 hours, default 24). Future
+timestamps take precedence. Freshness is informational and separate from
+the gate decision. Check `runtime.assessedAt` before relying on cached results.

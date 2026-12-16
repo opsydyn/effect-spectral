@@ -103,6 +103,11 @@ footer{padding:24px 0 44px}
 .past-runs ul+ul{border-top:1px solid var(--line);padding-top:10px}
 .runtime-summary ul{padding-left:18px}
 .consumer{overflow-wrap:anywhere}
+.service-filter{padding:0 22px 16px}
+.service-filter select{font:inherit;font-size:14px;color:inherit;background:white;border:1px solid #969cb0;border-radius:8px;padding:9px;min-height:40px;max-width:100%}
+.service-age{font-weight:600;color:var(--soft)}
+.service-age[data-age=fresh]{color:#04654d}
+.service-age[data-age=stale],.service-age[data-age=future]{color:#884804}
 .consumer ul{padding-left:18px}
 .runtime,.trust{margin-top:20px}
 .trust-source{display:flex;align-items:center;flex-wrap:wrap;gap:10px;padding:0 22px 16px;font-size:14px}

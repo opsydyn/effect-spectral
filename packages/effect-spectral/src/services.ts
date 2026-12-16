@@ -1,3 +1,4 @@
+import { serviceId } from "./registry.js"
 import { Match, Option, Schema } from "effect"
 import type { TriangleEvidence } from "./runtime.js"
 
@@ -21,7 +22,7 @@ const key = (r: Key) => r.discipline + "/" + r.name
 const unique = (rs: readonly Key[]) => new Set(rs.map(key)).size === rs.length
 export const serviceProfile = Schema.Struct({
   version: Schema.Literal(1),
-  id: Schema.String.check(Schema.isPattern(/^[a-z][a-z0-9-]{0,62}$/)),
+  id: serviceId,
   subject: text,
   required: Schema.Array(requirement).check(
     Schema.isMinLength(1),

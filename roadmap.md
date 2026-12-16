@@ -134,6 +134,7 @@ Raw frame fragmentation, masking, negotiated extensions and application-specific
 - [x] Evaluate service-owned profiles and configurable mutation thresholds against portable evidence in Effect, the CLI and Moon.
 - [x] [Display independent service decisions](docs/consumer-adoption.md#service-gates) for Ping and Postcodes.io with isolated missing or malformed inputs. [Local results](docs/evidence/p14.json).
 - [x] Exercise both profiles from the private tarball and verify an increased property minimum blocks the same candidate.
+- [x] P14.1 · [Discover services from a local manifest](docs/consumer-adoption.md#discover-services-from-a-registry) and filter by service, verdict and evidence age. [Local checks](docs/evidence/p14-registry.json).
 - [ ] Verify independently produced reports and reviewed policies against the exact revisions of a hosted pull request.
 
 ## Assurance work alongside each milestone

@@ -230,7 +230,7 @@ The Postcodes.io command needs the trusted sibling checkout described above.
 Open [Service gates](http://127.0.0.1:43980/docs/quality#services) and refresh
 after collection. Ping works independently when the sibling is absent.
 
-![Local dashboard showing independent Ping and Postcodes.io service results](screenshots/services.png)
+![Service registry showing independent Ping and Postcodes.io results and freshness](screenshots/registry.png)
 
 | Example                                                    | Required evidence                                                      | Policy                                                                                                      |
 | ---------------------------------------------------------- | ---------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
@@ -265,9 +265,9 @@ blocked, and 2 indicates invalid input or execution failure. The separate
   mutations stay outside the denominator. Verify scope, Git SHAs and raw
   digests in the producer. The generic evaluator checks supplied data only.
 
-### Register another service
+### Supply service evidence directly
 
-Follow [the development reader](../apps/dev-app/src/trust/read.ts). Strictly
+For a custom adapter, strictly
 decode a reviewed profile using `HttpApiSpectral.ServiceProfile`. Decode each
 report with `HttpApiSpectral.TriangleEvidence` and map absent or malformed
 reports to `"missing"` or `"invalid"` before assembling the runtime envelope.
@@ -282,3 +282,67 @@ default to the Ping report and reports/postcodes/pair.json. For archived
 runs select pair.json and consumer.json from the same run via POSTCODES_PAIR
 and POSTCODES_REPORT respectively. Check displayed revisions and timestamps.
 A failed collection may leave earlier evidence on disk.
+
+## Discover services from a registry
+
+The development app reads [services.json](../services.json) on first inspection
+and on **Re-run**. Edit that manifest to add or remove services without changing
+TypeScript. GET requests reuse the cached assessment. To select another manifest,
+set `SERVICE_REGISTRY` to its absolute path before starting the development app.
+
+For example, save this as services.json in a directory that also contains
+the listed profiles and reports.
+
+```json
+{
+  "version": 1,
+  "services": [
+    {
+      "id": "orders",
+      "profile": "orders/profile.json",
+      "report": "orders/triangle.json",
+      "maxAgeHours": 24
+    },
+    {
+      "id": "catalog",
+      "profile": "catalog/profile.json",
+      "pair": "catalog/pair.json",
+      "maxAgeHours": 168
+    }
+  ]
+}
+```
+
+- Use up to 20 unique service IDs. Each must match its profile. Choose either
+  a single portable report or a pair containing `baseline` and `candidate`.
+- Paths refer to JSON files beneath the manifest directory. Absolute paths,
+  parent traversal, remote URLs and commands are invalid. The reader checks
+  resolved paths, regular file type and a 1 MiB limit per file. Use a trusted
+  directory. Existing `PING_REPORT` and `POSTCODES_PAIR` environment overrides
+  remain trusted exceptions for those two IDs. Unset them to use manifest paths.
+- A missing or invalid manifest affects the registry section. Unreadable or
+  mismatched profiles are listed by ID in `runtime.evidence.registry.invalidProfiles`.
+  An unreadable report blocks its own service. The reader never runs collectors.
+- The private package includes [the Bun reader](../apps/dev-app/src/trust/registry.ts)
+  at `dist/consumer/registry.ts`. Copy it into your app and spread the result
+  of `yield* readRegistry("services.json")` into its runtime evidence envelope.
+  For other hosts use `HttpApiSpectral.ServiceRegistry` with strict decoding
+  and supply a reader for your own storage.
+
+### Interpret freshness and filters
+
+Use **Service** and **Service state** together or independently. For example,
+[review stale evidence](http://127.0.0.1:43980/docs/quality?state=Stale#services).
+Applying and clearing service filters preserve the findings search. The JSON
+endpoint always includes every evaluated service.
+
+The reader uses a 24-hour default. Configure 1–8760 whole hours per service.
+At `runtime.assessedAt`, the oldest candidate report, check or mutation timestamp
+determines freshness. A timestamp exactly at the limit is stale. Any future
+candidate timestamp takes precedence. Missing and invalid candidates show
+unavailable. Baseline age is excluded because it describes historical evidence.
+Refresh before making a decision using an older snapshot.
+
+The dashboard returns `freshness` and `maxAgeHours` on each entry in
+`runtime.serviceGates`. A stale service may still pass its policy. The CLI
+service gate continues to enforce the reviewed checks and thresholds.

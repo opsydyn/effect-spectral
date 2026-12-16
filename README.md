@@ -10,7 +10,7 @@ The [runtime contracts panel](docs/runtime-dashboard.md) shows observed checks, 
 
 Try the [portable Triangle of Trust starter](docs/consumer-adoption.md) with `bun moon run triangle-example:dev`. It checks a real Ping response before serving the [local dashboard](http://127.0.0.1:43990/docs/quality).
 
-Run `bun moon run triangle-example:trust-gate` to evaluate a [service profile](docs/consumer-adoption.md#service-gates). The development dashboard shows separate decisions for Ping and Postcodes.io.
+Run `bun moon run triangle-example:trust-gate` to evaluate a [service profile](docs/consumer-adoption.md#service-gates). The development dashboard discovers services from [services.json](services.json). [Register another service](docs/consumer-adoption.md#discover-services-from-a-registry) and filter by verdict or evidence freshness.
 
 ## Verify a handler response
 
