@@ -148,6 +148,20 @@
       }
     }
   },
+  "publicVerification": {
+    "publishedAt": "2026-12-16T20:34:00.744Z",
+    "approvalCommit": "06d214d6f83be4914ab7e8e3d7a89601fc8d5669",
+    "tagsAtVerification": { "next": "0.1.0-rc.3", "latest": "0.0.0-stage" },
+    "publicArchiveMatchesStage": true,
+    "publicStatementMatchesReviewedPayload": true,
+    "sigstoreVerified": true,
+    "registrySignaturesVerified": 155,
+    "attestationsVerified": 5,
+    "cleanInstallers": ["npm", "Bun"],
+    "libraryRuntimes": ["Node", "Bun"],
+    "cliViaNext": "0.1.0-rc.3",
+    "preflight": "JSON report click timed out on first run. All 20 Moon tasks and 50 browser tests passed on unchanged rerun."
+  },
   "humanReview": {
     "date": "2026-12-16",
     "maintainer": "Alan P Currie",

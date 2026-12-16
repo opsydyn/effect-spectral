@@ -4,7 +4,7 @@ Run documentation checks against an Effect 4 HTTP contract before starting a ser
 
 [Explore the dashboard showcase](https://opsydyn.github.io/effect-spectral/) · [Inspect API findings](https://opsydyn.github.io/effect-spectral/quality.html) · [Compare breaking changes](https://opsydyn.github.io/effect-spectral/compatibility.html) · [Review sample trust evidence](https://opsydyn.github.io/effect-spectral/evidence.html)
 
-See the [private release candidate](docs/release.md) for package checks, consumer review and outstanding publication gates.
+Install [RC.3 from npm](https://www.npmjs.com/package/@opsydyn/effect-spectral/v/0.1.0-rc.3) with `npm install @opsydyn/effect-spectral@next effect@4.2.1` or `bun add @opsydyn/effect-spectral@next effect@4.2.1`. Use the explicit `next` tag until a stable release is available. See the [release review](docs/p15-rc3.md) for verification and known limitations.
 
 Use a [trusted operation rule](packages/effect-spectral/README.md#trusted-operation-rules) to add team conventions to the library or dashboard. Supply the rules through one Effect Layer. The standalone CLI keeps its closed JSON policy.
 

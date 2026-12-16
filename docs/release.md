@@ -1,8 +1,8 @@
-# Private release candidate
+# Release candidate
 
 The [current package](../packages/effect-spectral/package.json) is a private evaluation build. See the [shipped README](../packages/effect-spectral/README.md), [changelog](../packages/effect-spectral/CHANGELOG.md) and [local evidence](evidence/p7.json).
 
-Use the [RC.3 review](p15-rc3.md) for the publishable tarball and pending human decisions. The [P15.3 checklist](p15-review.md) records the earlier private rehearsal. The [P8 readiness review](p8-readiness.md) documents the earlier candidate.
+The [RC.3 review](p15-rc3.md) records approval, publication under `next` and verification of the public tarball. The [P15.3 checklist](p15-review.md) records the earlier private rehearsal. The [P8 readiness review](p8-readiness.md) documents the earlier candidate.
 
 ## Reproduce the candidate
 

@@ -152,7 +152,7 @@ Raw frame fragmentation, masking, negotiated extensions and application-specific
 - [x] P15.4 · Register the package, verify the staged RC.2 archive and configure stage-only GitHub trust.
 - [x] P15.4 · Verify [RC.1 staging through GitHub OIDC](https://github.com/opsydyn/effect-spectral/actions/runs/49878397097) with [Sigstore provenance](https://search.sigstore.dev/?logIndex=4440631507). RC.1 is for validation only.
 - [x] P15.5 · [Stage RC.3 with GitHub provenance](docs/p15-rc3.md) and compare the npm download with both rehearsals. [Evidence](docs/evidence/p15-rc3.json).
-- [ ] P15.5 · Obtain human approval for the first public release and verify installation.
+- [x] P15.5 · Publish [RC.3 under `next`](docs/p15-rc3.md#public-verification) with human approval and verify installation.
 
 ## Assurance work alongside each milestone
 
