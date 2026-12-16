@@ -1,5 +1,5 @@
 {
   "extends": "../../tsconfig.base.json",
-  "compilerOptions": { "types": ["bun"] },
+  "compilerOptions": { "resolveJsonModule": true, "types": ["bun"] },
   "include": ["src/**/*.ts", "test/**/*.ts", "playwright.config.ts"]
 }

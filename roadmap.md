@@ -139,6 +139,15 @@ Raw frame fragmentation, masking, negotiated extensions and application-specific
 - [x] P14.3 · [Pin registry revisions and verify artifacts](docs/consumer-adoption.md#verify-registry-integrity), compare service outcomes and block removals. [Local results](docs/evidence/p14-integrity.json).
 - [ ] Verify independently produced reports and reviewed policies against the exact revisions of a hosted pull request.
 
+## P15 · Release engineering
+
+- [x] P15.1 · [Prepare private package metadata and automate version qualification](docs/release.md#release-gates). [Local rehearsal](docs/evidence/p15-candidate.json).
+- [ ] Verify GitHub repository access, issue links and npm scope ownership.
+- [ ] P15.2 · Rehearse Release Please version PRs and changelog updates with publication disabled.
+- [ ] P15.3 · Qualify the exact candidate on hosted CI and complete the consumer and accessibility reviews.
+- [ ] P15.4 · Configure npm trusted publishing and provenance under protected release approval.
+- [ ] P15.5 · Obtain human approval for the first public release and verify installation.
+
 ## Assurance work alongside each milestone
 
 Use inherited Moon tasks scoped to participating projects. This table is the target schedule. Only tasks present in Moon configuration are executable. Leave caching off until lockfiles, toolchains, configs, seeds and all source inputs are hashed. Never cache fresh exploration.

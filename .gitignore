@@ -12,3 +12,5 @@ mutants.out*/
 
 test-results/
 playwright-report/
+
+/packages/effect-spectral/opsydyn-effect-spectral*.tgz

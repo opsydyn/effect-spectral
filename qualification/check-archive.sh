@@ -12,12 +12,20 @@ expected() {
 }
 export LC_ALL=C
 diff -u <(expected | sort) <(tar -tzf "$archive" | sort)
-tar -xOf "$archive" package/package.json | node --input-type=module -e '
+tar -xOf "$archive" package/package.json | SOURCE_MANIFEST="$source_dir/package.json" node --input-type=module -e '
 import assert from "node:assert/strict"
 import { readFileSync } from "node:fs"
 const pkg = JSON.parse(readFileSync(0, "utf8"))
 assert.equal(pkg.name, "@opsydyn/effect-spectral")
-assert.equal(pkg.version, "0.1.0-rc.1")
+const source = JSON.parse(readFileSync(process.env.SOURCE_MANIFEST, "utf8"))
+assert.match(pkg.version, /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?$/)
+assert.equal(pkg.version, source.version, "Archive version differs from source manifest")
+assert.equal(source.private, true)
+assert.equal(pkg.packageManager, "bun@1.4.4")
+const github = "https://github.com/opsydyn/effect-spectral"
+assert.deepEqual(pkg.repository, { type: "git", url: "git+" + github + ".git", directory: "packages/effect-spectral" })
+assert.equal(pkg.homepage, github + "#readme")
+assert.deepEqual(pkg.bugs, { url: github + "/issues" })
 assert.equal(pkg.private, true)
 assert.ok(pkg.description)
 assert.equal(pkg.license, "MIT")

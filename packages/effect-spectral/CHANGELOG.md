@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add monorepo package metadata and qualify private archives against the package manifest version.
+
 - Pin exact registry artifacts and Git revisions, verify reviewed snapshots and compare service outcomes across runs.
 
 - Evaluate a whole registry with optional freshness enforcement, per-service regression evidence and a shared Node and Bun CLI.

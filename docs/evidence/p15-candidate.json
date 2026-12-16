@@ -1,0 +1,38 @@
+{
+  "phase": "P15.1",
+  "base": "a7d468b",
+  "workspace": "dirty",
+  "plannedRepository": "opsydyn/effect-spectral",
+  "repositoryVerified": false,
+  "node": "24.15.0",
+  "bun": "1.4.4",
+  "local": {
+    "private": true,
+    "version": "0.1.0-rc.1",
+    "tarballSha256": "3ad4a494566f2537ec88d0ecadd14a02c41c34575fa32eaaf539ad398ca1ee17",
+    "checkTasks": 20,
+    "vitest": { "examples": 173, "properties": 9, "model": 9, "simulation": 24 },
+    "playwright": { "devApp": 50, "compatApi": 5 },
+    "qualify": "passed",
+    "mismatchedVersionRejected": true
+  },
+  "disposableCopy": {
+    "version": "0.1.0-rc.2",
+    "tarballSha256": "d5f2008754e478f029f481826a7b7d9655b76a17ae4be07b2c1b85fe81904bed",
+    "steps": [
+      "Change the package version only",
+      "bun moon run root:refresh-candidate",
+      "bun install --frozen-lockfile",
+      "node packages/effect-spectral/bin/effect-spectral.js --version",
+      "bun moon run root:package-check"
+    ],
+    "cli": "effect-spectral v0.1.0-rc.2",
+    "lockChanges": ["Workspace package version", "Consumer tarball integrity"],
+    "qualification": "passed"
+  },
+  "gaps": [
+    "GitHub and npm ownership remain unverified",
+    "Local qualification only",
+    "No new mutation run or independent release review"
+  ]
+}

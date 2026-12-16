@@ -1,6 +1,6 @@
 # Private release candidate
 
-`@opsydyn/effect-spectral@0.1.0-rc.1` is a private evaluation build. See the [shipped README](../packages/effect-spectral/README.md), [changelog](../packages/effect-spectral/CHANGELOG.md) and [local evidence](evidence/p7.json).
+The [current package](../packages/effect-spectral/package.json) is a private evaluation build. See the [shipped README](../packages/effect-spectral/README.md), [changelog](../packages/effect-spectral/CHANGELOG.md) and [local evidence](evidence/p7.json).
 
 See the [P8 readiness review](p8-readiness.md) for the tested revision, local package digest and outstanding accessibility work.
 
@@ -31,12 +31,12 @@ Review [the P9.5 results](p9-parity.md) alongside the [machine-readable evidence
 ## Release gates
 
 - The private candidate carries the [MIT licence](../packages/effect-spectral/LICENSE), copyright © 2026 Alan P Currie.
-- Confirm the intended repository and registry ownership. Add verified repository and issue links once available.
+- The planned GitHub destination is `opsydyn/effect-spectral`. Verify ownership, repository access, issue tracking and npm scope access before release. The package links describe the intended destination. No remote has been configured in this checkout.
 - Obtain consumer review of the baseline. Repeat qualification against the intended release runtime.
 - Verify the exact revision on hosted CI and retain the successful run and package digest.
 - Require human release approval. Publishing requires a separate decision and a new review of the private flag and archive checks.
 
-When any packed byte changes, follow the [lockfile refresh instructions](consumer-qualification.md#refresh-a-reviewed-build). For a new version, update the package manifest, archive check, tarball reference in qualification/consumer.json, changelog, installation instructions and both lockfiles. Rerun the checks before sharing the new digest.
+When any packed byte changes, follow the [lockfile refresh instructions](consumer-qualification.md#refresh-a-reviewed-build). The package manifest is the version source for the CLI and archive checks. For a new version, change the manifest and changelog, then run `bun moon run root:refresh-candidate` and review both lockfiles. The consumer stages `opsydyn-effect-spectral.tgz` under a fixed filename and pins its integrity. Keep different builds in separate directories and identify the approved archive by digest.
 
 ## Comparison with Elysia Spectral
 

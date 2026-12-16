@@ -153,4 +153,4 @@ In P1, [Mutant Café](https://github.com/joelhooks/mutant-cafe) caught 36 of 36 
 
 The [P8 mutation report](docs/evidence/p8-mutation.json) distinguishes the full library run from focused replays. The first run found gaps in dashboard navigation, candidate selection and CLI coverage. The follow-up tests check the preview links, exact exception matching, policy file errors and exit diagnostics. One generated mutation introduced a circular return type and could not run.
 
-To reproduce the consumer check, run `bun pm pack` in the package directory. Install the tarball and Effect 4.2.1 in an empty ESM project. Run the example under Node and Bun. Check the incomplete contract with each threshold. Only error and never should succeed. Hosted CI and independent review remain outstanding.
+To reproduce the consumer check, run `bun pm pack --filename ./opsydyn-effect-spectral.tgz` in the package directory. Install the tarball and Effect 4.2.1 in an empty ESM project. Run the example under Node and Bun. Check the incomplete contract with each threshold. Only error and never should succeed. Hosted CI and independent review remain outstanding.

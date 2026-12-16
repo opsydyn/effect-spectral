@@ -4,10 +4,10 @@ Check the documentation generated from an Effect HTTP API before starting a serv
 
 ## Install the private candidate
 
-Use the reviewed tarball with the Effect 4 peer dependency. The package exports ESM and TypeScript declarations. Local qualification uses Bun 1.4.4 and Node 24.15.0.
+Save the reviewed tarball as `opsydyn-effect-spectral.tgz` and use it with the Effect 4 peer dependency. The package exports ESM and TypeScript declarations. Local qualification uses Bun 1.4.4 and Node 24.15.0.
 
 ```sh
-bun add effect@4.2.1 ./opsydyn-effect-spectral-0.1.0-rc.1.tgz
+bun add effect@4.2.1 ./opsydyn-effect-spectral.tgz
 ```
 
 ## Standalone CLI

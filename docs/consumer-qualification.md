@@ -42,11 +42,27 @@ The original P5 run rejected `allOf`. The current probe compares a cloned docume
 
 ### Refresh a reviewed build
 
-The standalone lockfile pins the tarball integrity even when the package version is unchanged. A changed build should fail frozen installation until the package change has been reviewed. In the temporary consumer printed by the task, run `bun update @opsydyn/effect-spectral --lockfile-only --ignore-scripts --cache-dir ../cache`. Inspect the diff against `qualification/bun.lock` before updating that file and rerunning qualification. A code-only change should update only the tarball checksum.
+The consumer lock pins the tarball integrity even when the version is unchanged.
+After reviewing the package changes, run the explicit local refresh from an
+installed checkout. A fresh checkout needs the pinned Bun and Moon tools available.
+
+```sh
+bun moon run root:refresh-candidate
+git diff -- bun.lock qualification/bun.lock
+bun install --frozen-lockfile
+bun moon run root:qualify
+```
+
+The refresh packs a private archive and rehearses a version change on a disposable
+copy. A mismatch against the original manifest must fail. It updates the consumer
+lock in isolation and runs a fresh frozen install, installed CLI tests and Triangle
+checks before refreshing the workspace lock and copying the consumer lock back.
+Review any dependency changes. A code-only update should change just the archive
+checksum. Ordinary verification never refreshes the locks.
 
 ## Before publishing
 
 - Review the [recorded evidence](evidence/p7.json) and findings with consumer owners. Select an independently approved baseline and protect its digest and exceptions.
 - Run the locked checks on a clean hosted runner using the status app. This checkout has no configured Git remote.
 - Restrict adoption to the [documented comparison scope](compatibility.md).
-- Keep the package private until the [release gates](release.md#release-gates) are met. Update the tarball name and isolated lockfile together when changing the version.
+- Keep the package private until the [release gates](release.md#release-gates) are met. Keep the stable qualification filename separate from any versioned release assets.

@@ -11,7 +11,8 @@ echo "Isolated consumer $stage"
 mkdir -p "$stage/cli"
 cp qualification/consumer.json "$stage/package.json"
 cp qualification/bun.lock "$stage/"
-(cd packages/effect-spectral && bun pm pack --destination "$stage")
+archive="$stage/opsydyn-effect-spectral.tgz"
+(cd packages/effect-spectral && bun pm pack --filename "$archive")
 cd "$stage"
 node --version
 bun --version
@@ -20,7 +21,11 @@ bun --version
   exit 2
 }
 bash "$root/qualification/check-archive.sh" ./*.tgz "$root/packages/effect-spectral"
-shasum -a 256 *.tgz
+bash "$root/qualification/check-version.sh" "$archive"
+shasum -a 256 "$archive"
+if [[ ${1:-} == --refresh-lock ]]; then
+  bun update @opsydyn/effect-spectral --lockfile-only --ignore-scripts --cache-dir "$work/update-cache"
+fi
 # A local tarball can change without a version change. Never reuse a prior installation.
 bun install --ignore-scripts --frozen-lockfile --cache-dir "$work/cache"
 diff -qr "$root/packages/effect-spectral/dist" node_modules/@opsydyn/effect-spectral/dist
@@ -80,6 +85,12 @@ if [[ ${1:-} == --postcodes-evidence ]]; then
     "$runtime" cli/postcodes-evidence.test.ts
   done
   echo 'Postcodes.io evidence and dashboard verified on Bun and Node'
+  exit 0
+fi
+if [[ ${1:-} == --refresh-lock ]]; then
+  (cd "$root" && bun install --lockfile-only --ignore-scripts)
+  cp bun.lock "$root/qualification/bun.lock"
+  echo "Review both lockfile diffs before committing."
   exit 0
 fi
 if [[ ${1:-} == --package-only ]]; then

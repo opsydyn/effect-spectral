@@ -21,12 +21,12 @@ file again. It never runs a test command.
 ## Start in a separate project
 
 Use the [private candidate](release.md). From this checkout run
-`(cd packages/effect-spectral && bun pm pack)`. Copy the resulting tarball
+`(cd packages/effect-spectral && bun pm pack --filename ./opsydyn-effect-spectral.tgz)`. Copy the resulting tarball
 to an empty directory. In that directory with Bun 1.4.4 and Node 24.15.0 run
 
 ```sh
 printf '%s\n' '{"name":"orders","private":true,"type":"module","scripts":{"trust:collect":"bun src/collect.ts","trust:smoke":"bun src/smoke.ts"}}' >package.json
-bun add --exact effect@4.2.1 @effect/platform-bun@4.2.1 ./opsydyn-effect-spectral-0.1.0-rc.1.tgz
+bun add --exact effect@4.2.1 @effect/platform-bun@4.2.1 ./opsydyn-effect-spectral.tgz
 bun add --dev --exact @moonrepo/cli@2.6.10 @types/bun@1.4.5 typescript@7.0.2
 kit=node_modules/@opsydyn/effect-spectral/dist/consumer
 cp -R "$kit/src" "$kit/profile.json" "$kit/services.json" .

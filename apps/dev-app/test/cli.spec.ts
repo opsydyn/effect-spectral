@@ -1,3 +1,4 @@
+import pkg from "../../../packages/effect-spectral/package.json" with { type: "json" }
 import { test, expect } from "@playwright/test"
 import { Effect, Schema } from "effect"
 import { HttpApiSpectral } from "@opsydyn/effect-spectral"
@@ -74,7 +75,7 @@ test("invalid path keys cannot disappear into a passing report", invalidPath)
 function installedVersion() {
   const version = run("node_modules/.bin/effect-spectral", "--version")
   expect(version.status, version.stderr).toBe(0)
-  expect(version.stdout).toContain("0.1.0-rc.1")
+  expect(version.stdout.trim()).toBe("effect-spectral v" + pkg.version)
 }
 test("Effect CLI exposes the installed version", installedVersion)
 function commandHelp() {

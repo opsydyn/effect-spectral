@@ -10,8 +10,17 @@
     "spectral",
     "typescript"
   ],
+  "homepage": "https://github.com/opsydyn/effect-spectral#readme",
+  "bugs": {
+    "url": "https://github.com/opsydyn/effect-spectral/issues"
+  },
   "license": "MIT",
   "author": "Alan P Currie",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/opsydyn/effect-spectral.git",
+    "directory": "packages/effect-spectral"
+  },
   "bin": {
     "effect-spectral": "./bin/effect-spectral.js"
   },
@@ -53,5 +62,6 @@
   },
   "peerDependencies": {
     "effect": "^4.2.1"
-  }
+  },
+  "packageManager": "bun@1.4.4"
 }

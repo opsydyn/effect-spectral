@@ -46,6 +46,11 @@ tasks:
     options:
       cache: false
       runInCI: true
+  refresh-candidate:
+    command: "bash qualification/run.sh --refresh-lock"
+    options:
+      cache: false
+      runInCI: false
   package-check:
     command: "bash qualification/run.sh --package-only"
     options:

@@ -18,7 +18,7 @@
     "effect": "4.2.1"
   },
   "devDependencies": {
-    "@opsydyn/effect-spectral": "./opsydyn-effect-spectral-0.1.0-rc.1.tgz",
+    "@opsydyn/effect-spectral": "./opsydyn-effect-spectral.tgz",
     "@types/bun": "1.4.5",
     "typescript": "7.0.2"
   }
