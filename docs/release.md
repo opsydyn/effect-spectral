@@ -31,7 +31,7 @@ Review [the P9.5 results](p9-parity.md) alongside the [machine-readable evidence
 ## Release gates
 
 - The private candidate carries the [MIT licence](../packages/effect-spectral/LICENSE), copyright © 2026 Alan P Currie.
-- The planned GitHub destination is `opsydyn/effect-spectral`. Verify ownership, repository access, issue tracking and npm scope access before release. The package links describe the intended destination. No remote has been configured in this checkout.
+- The [GitHub repository](https://github.com/opsydyn/effect-spectral) is public and has [issues](https://github.com/opsydyn/effect-spectral/issues) enabled. The npm package remains marked `private` until publication is approved. Verify npm scope ownership separately.
 - Obtain consumer review of the baseline. Repeat qualification against the intended release runtime.
 - Verify the exact revision on hosted CI and retain the successful run and package digest.
 - Require human release approval. Publishing requires a separate decision and a new review of the private flag and archive checks.
@@ -48,8 +48,56 @@ when `NPM_TOKEN` is configured. A separate
 [manual workflow](https://github.com/opsydyn/elysia-spectral/blob/116fbf8/.github/workflows/publish.yml)
 accepts a Git ref.
 
-Effect Spectral has no automated version PR, tag or npm publication workflow.
-The current qualification script explicitly requires a private package.
-A first step toward parity would be a release PR rehearsal that refreshes
-the versioned archive checks and consumer lock together, then qualifies the
-exact tarball from that revision. Keep npm writes disabled during rehearsal.
+Effect Spectral uses the same single-package Node strategy and unprefixed
+version tags in its configuration. The [draft PR workflow](../.github/workflows/release-please.yml)
+only prepares draft release candidates. It has no npm credentials, publish
+step, tag creation or GitHub release step. Treat the source, draft PR and workflow logs as public. The package must retain `private: true` during rehearsal.
+
+## Rehearse a draft release PR
+
+From a trusted checkout with full history and the pinned tools, run
+
+```sh
+bun install --frozen-lockfile
+bun moon run root:rehearse-release
+```
+
+This uncached task needs npm access for temporary tooling. It uses the Release
+Please library version locked by [action v5.0.3](https://github.com/googleapis/release-please-action/tree/v5.0.3).
+It reads the local first-parent history, assumes no prior hosted tags or releases
+and writes only to a temporary fixture. Its GitHub adapter supplies local commit
+messages, paths and file contents. The real manifest builder generates the draft.
+The task checks both upstream schemas, rejects an unexpected README change and
+qualifies the staged private package twice, including a fresh frozen install.
+The [recorded rehearsal](evidence/p15-release-pr.json) covers this first draft
+only. Review the test fixtures and remove the bootstrap setting when moving
+beyond the first hosted release.
+
+The [manifest](../.release-please-manifest.json) starts at the private candidate
+version. The [configuration](../release-please-config.json) starts history after
+`baa23fa`, the original RC commit. Only the library package participates.
+Use Conventional Commits such as `feat:` and `fix:` for package changes.
+Preserve that Git history on the initial push. A squashed import needs a new
+bootstrap decision. The generated comparison links refer to prospective tags
+and will be unavailable until the corresponding tags exist.
+
+## Hosted draft review
+
+The workflow runs on pushes to main or manual dispatch on main in
+`opsydyn/effect-spectral`. Before enabling automatic PR creation, check the repository setting for GitHub Actions creating pull requests. It was disabled at initial inspection. Follow the [action token guidance](https://github.com/googleapis/release-please-action#github-credentials)
+for the optional `RELEASE_PLEASE_TOKEN`. With the built-in token, check whether
+the required workflows actually ran for the final draft SHA. Dispatch checks
+on the draft branch when needed and verify the separate PR comparison on hosted CI.
+
+1. Inspect the generated version, changelog and manifest. The workflow checks
+   the same-repository draft identity and uses the trusted main scripts. It
+   rejects changed scripts, a public package or paths beyond those three files.
+2. The preparation step moves handwritten highlights into the proposed release,
+   formats the files, refreshes both locks and runs private consumer qualification.
+   It appends a commit to the draft branch with a normal fast-forward push.
+   If that fails, inspect the failure and the current branch head. A rerun may
+   skip an unchanged PR. Never force a stale qualification commit onto it.
+3. Inspect the resulting five files and require checks on the exact final SHA.
+   Keep the draft open during rehearsal. Merging without tagging can leave a
+   pending release that prevents subsequent proposals. Review the first tag,
+   publication settings and human approval separately.

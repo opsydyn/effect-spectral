@@ -63,6 +63,6 @@ checksum. Ordinary verification never refreshes the locks.
 ## Before publishing
 
 - Review the [recorded evidence](evidence/p7.json) and findings with consumer owners. Select an independently approved baseline and protect its digest and exceptions.
-- Run the locked checks on a clean hosted runner using the status app. This checkout has no configured Git remote.
+- Run the locked checks on a clean hosted runner using the status app.
 - Restrict adoption to the [documented comparison scope](compatibility.md).
 - Keep the package private until the [release gates](release.md#release-gates) are met. Keep the stable qualification filename separate from any versioned release assets.

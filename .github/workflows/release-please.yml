@@ -1,0 +1,67 @@
+name: Draft release PR
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+
+concurrency:
+  group: private-release-please
+  cancel-in-progress: false
+
+jobs:
+  propose:
+    if: github.repository == 'opsydyn/effect-spectral' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: googleapis/release-please-action@551209b7dd10cb61b2fbcdce28aa097d1e689759 # v5.0.3
+        id: release
+        with:
+          token: ${{ secrets.RELEASE_PLEASE_TOKEN || github.token }}
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json
+          skip-github-release: true
+      - uses: actions/checkout@v4
+        if: steps.release.outputs.prs_created == 'true'
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        if: steps.release.outputs.prs_created == 'true'
+        with:
+          node-version: "24.15.0"
+      - uses: oven-sh/setup-bun@v2
+        if: steps.release.outputs.prs_created == 'true'
+        with:
+          bun-version: "1.4.4"
+      - name: Verify same-repository draft and fetch proposal
+        if: steps.release.outputs.prs_created == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NUMBER: ${{ fromJSON(steps.release.outputs.pr).number }}
+        run: |
+          set -euo pipefail
+          [[ "$NUMBER" =~ ^[0-9]+$ ]]
+          pr=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$NUMBER")
+          jq -e --arg repo "$GITHUB_REPOSITORY" '
+            .draft and .state == "open" and .base.ref == "main" and
+            .head.repo.full_name == $repo and
+            .head.ref == "release-please--branches--main--components--effect-spectral"' <<<"$pr"
+          git -c credential.helper='!gh auth git-credential' fetch origin "refs/pull/$NUMBER/head"
+          test "$(git rev-parse FETCH_HEAD)" = "$(jq -r .head.sha <<<"$pr")"
+          git update-ref refs/rehearsal/proposal FETCH_HEAD
+      - name: Qualify candidate using trusted main scripts
+        if: steps.release.outputs.prs_created == 'true'
+        run: bash qualification/prepare-release.sh refs/rehearsal/proposal
+      - name: Append qualified locks to the draft branch
+        if: steps.release.outputs.prs_created == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.RELEASE_PLEASE_TOKEN || github.token }}
+        run: |
+          git -c credential.helper='!gh auth git-credential' push origin \
+            "$(cat .git/qualified-release):refs/heads/release-please--branches--main--components--effect-spectral"

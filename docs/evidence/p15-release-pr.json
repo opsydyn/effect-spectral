@@ -1,0 +1,40 @@
+{
+  "phase": "P15.2",
+  "base": "7e17386808da39d767e791f9c153779f7ffdc442",
+  "workspace": "dirty",
+  "scope": "Local first-parent history with an empty hosted release and tag history. Disposable draft and qualification commits.",
+  "action": {
+    "version": "v5.0.3",
+    "revision": "551209b7dd10cb61b2fbcdce28aa097d1e689759",
+    "releasePleaseLibrary": "17.12.0",
+    "actionlint": "1.7.12",
+    "workflowLint": "passed",
+    "schemas": "passed",
+    "hostedRun": false
+  },
+  "rehearsal": {
+    "command": "bun moon run root:rehearse-release",
+    "bootstrap": "baa23fa22141b4de8aeb884e4bd955a87d4a3da0",
+    "packageCommits": 28,
+    "draft": true,
+    "current": "0.1.0-rc.1",
+    "proposed": "0.1.0-rc.2",
+    "generated": [
+      ".release-please-manifest.json",
+      "packages/effect-spectral/package.json",
+      "packages/effect-spectral/CHANGELOG.md"
+    ],
+    "refreshed": ["bun.lock", "qualification/bun.lock"],
+    "unexpectedReadmeChange": "rejected",
+    "private": true,
+    "frozenPackageCheck": "passed",
+    "matchingArchiveBuilds": 2,
+    "sha256": "439a750fbc3f61cdf8b399ad4a45d48b96c0bcd24f76a1f6ddd4ae5dad93f032"
+  },
+  "workspaceChecks": { "moon": 20, "vitest": 215, "playwright": 55, "fallowAboveThreshold": 0 },
+  "gaps": [
+    "Repository and scope ownership unverified",
+    "No hosted draft creation, branch update, tag or publication",
+    "No new mutation run or independent consumer review"
+  ]
+}

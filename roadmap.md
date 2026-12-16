@@ -142,8 +142,9 @@ Raw frame fragmentation, masking, negotiated extensions and application-specific
 ## P15 · Release engineering
 
 - [x] P15.1 · [Prepare private package metadata and automate version qualification](docs/release.md#release-gates). [Local rehearsal](docs/evidence/p15-candidate.json).
-- [ ] Verify GitHub repository access, issue links and npm scope ownership.
-- [ ] P15.2 · Rehearse Release Please version PRs and changelog updates with publication disabled.
+- [x] Verify public GitHub repository access and issue links.
+- [ ] Verify npm scope ownership.
+- [x] P15.2 · [Rehearse Release Please drafts](docs/release.md#rehearse-a-draft-release-pr) with changelog and lockfile updates. [Local results](docs/evidence/p15-release-pr.json).
 - [ ] P15.3 · Qualify the exact candidate on hosted CI and complete the consumer and accessibility reviews.
 - [ ] P15.4 · Configure npm trusted publishing and provenance under protected release approval.
 - [ ] P15.5 · Obtain human approval for the first public release and verify installation.

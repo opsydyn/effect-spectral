@@ -46,6 +46,11 @@ tasks:
     options:
       cache: false
       runInCI: true
+  rehearse-release:
+    command: "bash qualification/release-pr.sh"
+    options:
+      cache: false
+      runInCI: false
   refresh-candidate:
     command: "bash qualification/run.sh --refresh-lock"
     options:
