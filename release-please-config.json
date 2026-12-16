@@ -2,13 +2,17 @@
   "$schema": "https://raw.githubusercontent.com/googleapis/release-please/main/schemas/config.json",
   "release-type": "node",
   "include-component-in-tag": false,
-  "bootstrap-sha": "baa23fa22141b4de8aeb884e4bd955a87d4a3da0",
+  "bootstrap-sha": "cca93a7b55089b76998d7e87ff1537c5a70d2e17",
   "draft-pull-request": true,
   "always-update": true,
   "skip-github-release": true,
-  "versioning": "prerelease",
-  "prerelease": true,
-  "prerelease-type": "rc",
+  "release-as": "0.1.0",
+  "changelog-sections": [
+    { "type": "feat", "section": "Features" },
+    { "type": "fix", "section": "Bug Fixes" },
+    { "type": "perf", "section": "Performance" },
+    { "type": "docs", "section": "Documentation" }
+  ],
   "packages": {
     "packages/effect-spectral": {
       "package-name": "@opsydyn/effect-spectral",

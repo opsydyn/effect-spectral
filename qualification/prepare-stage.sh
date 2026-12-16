@@ -7,7 +7,11 @@ work=$(mktemp -d)
 cd "$work"
 tar -xzf "$archive"
 version=$(jq -er 'select(.private == true and .name == "@opsydyn/effect-spectral") | .version' package/package.json)
-[[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+-rc\.[0-9]+$ ]] || exit 1
+[[ "$version" == 0.1.0 || "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+-rc\.[0-9]+$ ]] || exit 1
+if [[ "$version" == 0.1.0 ]]; then
+  grep -Eq '^## 0\.1\.0 ' package/CHANGELOG.md
+  if grep -q '^## Unreleased' package/CHANGELOG.md; then exit 1; fi
+fi
 [[ "$version" == "$(jq -er '."packages/effect-spectral"' "$root/.release-please-manifest.json")" ]] || exit 1
 node --input-type=module - "$3" <<'JS'
 import assert from "node:assert/strict";

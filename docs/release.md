@@ -40,7 +40,7 @@ When any packed byte changes, follow the [lockfile refresh instructions](consume
 
 ## Prepare the first stable release
 
-Follow the [0.1.0 rehearsal and review checklist](p16-stable.md). Keep the private and publishable digests separate. The [staging workflow](../.github/workflows/npm-stage.yml) only targets release candidates under `next`. The [draft workflow](../.github/workflows/release-please.yml) skips GitHub releases and cannot stage a package. Approval in npm makes the selected version public.
+Follow the [0.1.0 rehearsal and review checklist](p16-stable.md). Keep the private and publishable digests separate. The [staging workflow](../.github/workflows/npm-stage.yml) targets RCs and the first stable version under `next`. The [draft workflow](../.github/workflows/release-please.yml) skips GitHub releases and cannot stage a package. Approval in npm makes the selected version public.
 
 ## Comparison with Elysia Spectral
 
@@ -54,7 +54,7 @@ accepts a Git ref.
 
 Effect Spectral uses the same single-package Node strategy and unprefixed
 version tags in its configuration. The [draft PR workflow](../.github/workflows/release-please.yml)
-only prepares draft release candidates. It has no npm credentials, publish
+only prepares draft release PRs. It has no npm credentials, publish
 step, tag creation or GitHub release step. Treat the source, draft PR and workflow logs as public. The package must retain `private: true` during rehearsal.
 
 ## Rehearse a draft release PR
@@ -69,21 +69,13 @@ bun moon run root:rehearse-release
 This uncached task needs npm access for temporary tooling. It uses the Release
 Please library version locked by [action v5.0.3](https://github.com/googleapis/release-please-action/tree/v5.0.3).
 It reads the local first-parent history, assumes no prior hosted tags or releases
-and writes only to a temporary fixture. Its GitHub adapter supplies local commit
+and prepares a temporary Git repository. Its GitHub adapter supplies local commit
 messages, paths and file contents. The real manifest builder generates the draft.
 The task checks both upstream schemas, rejects an unexpected README change and
 qualifies the staged private package twice, including a fresh frozen install.
-The [recorded rehearsal](evidence/p15-release-pr.json) covers this first draft
-only. Review the test fixtures and remove the bootstrap setting when moving
-beyond the first hosted release.
+The P16.4 rehearsal also checks the exact five-file diff and runs the staging dry run. Inspect the patch, changelog and archive under `reports/stable-proposal.*/`. Never upload a local rehearsal.
 
-The [manifest](../.release-please-manifest.json) starts at the private candidate
-version. The [configuration](../release-please-config.json) starts history after
-`baa23fa`, the original RC commit. Only the library package participates.
-Use Conventional Commits such as `feat:` and `fix:` for package changes.
-Preserve that Git history on the initial push. A squashed import needs a new
-bootstrap decision. The generated comparison links refer to prospective tags
-and will be unavailable until the corresponding tags exist.
+The [configuration](../release-please-config.json) starts after the published RC.3 revision `cca93a7` and requests 0.1.0 once. Only the library participates. The [manifest](../.release-please-manifest.json) stays at RC.3 until the draft merges. Remove the fixed version and review the history boundary before the next cycle. The packaged changelog omits the prospective tag comparison because the tags do not exist.
 
 ## Hosted draft review
 

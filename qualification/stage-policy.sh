@@ -5,7 +5,8 @@ digest=$2
 version=$3
 ref=$4
 [[ "$ref" == refs/heads/main ]] || exit 1
-[[ "$version" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)-rc\.(0|[1-9][0-9]*)$ ]] || exit 1
+[[ "$version" == 0.1.0 || "$version" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)-rc\.(0|[1-9][0-9]*)$ ]] || exit 1
+jq -e --arg version "$version" '. == {"packages/effect-spectral": $version}' "$7" >/dev/null
 [[ "$digest" =~ ^[0-9a-f]{64}$ ]] || exit 1
 [[ "$(shasum -a 256 "$archive" | cut -d' ' -f1)" == "$digest" ]] || exit 1
 jq -e '

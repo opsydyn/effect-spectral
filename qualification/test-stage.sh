@@ -10,7 +10,7 @@ cat > "$work/environment.json" <<'JSON'
 JSON
 echo '{"total_count":1,"branch_policies":[{"name":"main","type":"branch"}]}' > "$work/branches.json"
 check() {
-  bash qualification/stage-policy.sh "$work/package.tgz" "$1" "$2" "$3" "$work/environment.json" "$work/branches.json"
+  bash qualification/stage-policy.sh "$work/package.tgz" "$1" "$2" "$3" "$work/environment.json" "$work/branches.json" "$work/manifest.json"
 }
 reject() {
   if check "$@" >/dev/null 2>&1; then
@@ -18,26 +18,34 @@ reject() {
     exit 1
   fi
 }
-version=0.1.0-rc.2
-check "$digest" "$version" refs/heads/main
-reject "" "$version" refs/heads/main
-reject "$digest" 0.1.0 refs/heads/main
-reject "$digest" "$version" refs/tags/main
-reject "$digest" "$version" refs/heads/topic
-cp "$work/environment.json" "$work/original.json"
-jq '.can_admins_bypass=true' "$work/original.json" > "$work/environment.json"
-reject "$digest" "$version" refs/heads/main
-jq '.protection_rules[0].reviewers[0].reviewer.login="other"' "$work/original.json" > "$work/environment.json"
-reject "$digest" "$version" refs/heads/main
-jq '.protection_rules=[]' "$work/original.json" > "$work/environment.json"
-reject "$digest" "$version" refs/heads/main
-cp "$work/original.json" "$work/environment.json"
-mv "$work/branches.json" "$work/original-branches.json"
-jq '.total_count=2' "$work/original-branches.json" > "$work/branches.json"
-reject "$digest" "$version" refs/heads/main
-jq '.branch_policies[0].type="tag"' "$work/original-branches.json" > "$work/branches.json"
-reject "$digest" "$version" refs/heads/main
-cp "$work/original-branches.json" "$work/branches.json"
-printf 'changed' >> "$work/package.tgz"
-reject "$digest" "$version" refs/heads/main
+for invalid in 0.1.1 1.0.0 0.1.0-beta.1 0.1.0-rc.01 0.1.0+build; do
+  printf '{"packages/effect-spectral":"%s"}\n' "$invalid" > "$work/manifest.json"
+  reject "$digest" "$invalid" refs/heads/main
+done
+for version in 0.1.0-rc.2 0.1.0; do
+  printf 'reviewed bytes' > "$work/package.tgz"
+  echo '{"packages/effect-spectral":"0.1.0-rc.3"}' > "$work/manifest.json"
+  reject "$digest" "$version" refs/heads/main
+  printf '{"packages/effect-spectral":"%s"}\n' "$version" > "$work/manifest.json"
+  check "$digest" "$version" refs/heads/main
+  reject "" "$version" refs/heads/main
+  reject "$digest" "$version" refs/tags/main
+  reject "$digest" "$version" refs/heads/topic
+  cp "$work/environment.json" "$work/original.json"
+  jq '.can_admins_bypass=true' "$work/original.json" > "$work/environment.json"
+  reject "$digest" "$version" refs/heads/main
+  jq '.protection_rules[0].reviewers[0].reviewer.login="other"' "$work/original.json" > "$work/environment.json"
+  reject "$digest" "$version" refs/heads/main
+  jq '.protection_rules=[]' "$work/original.json" > "$work/environment.json"
+  reject "$digest" "$version" refs/heads/main
+  cp "$work/original.json" "$work/environment.json"
+  mv "$work/branches.json" "$work/original-branches.json"
+  jq '.total_count=2' "$work/original-branches.json" > "$work/branches.json"
+  reject "$digest" "$version" refs/heads/main
+  jq '.branch_policies[0].type="tag"' "$work/original-branches.json" > "$work/branches.json"
+  reject "$digest" "$version" refs/heads/main
+  cp "$work/original-branches.json" "$work/branches.json"
+  printf 'changed' >> "$work/package.tgz"
+  reject "$digest" "$version" refs/heads/main
+done
 echo 'Stage boundary checks passed'

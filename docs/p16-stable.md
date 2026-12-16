@@ -49,7 +49,7 @@ The package and its pinned `@effect/platform-node-shared@4.2.1` dependency both 
 
 On 16 December 2026, Alan P Currie approved preparing **0.1.0** with the existing `effect@^4.2.1` peer range and `next` as the intended staging tag. He accepted both limitations for this version without waivers. Safari and VoiceOver remain untested. The Postcodes.io comparison remains blocked on all five findings.
 
-This decision covers preparation only. The protected publisher still accepts only release candidates. Live staging, npm publication and promotion to `latest` remain separate decisions.
+This decision covers preparation only. Live staging, npm publication and promotion to `latest` remain separate decisions.
 
 ### Publication sequence
 
@@ -61,11 +61,17 @@ Effect Spectral checks an Effect HTTP API before its server starts. Authors can 
 
 Applications using RC.3 should try the [first endpoint](../packages/effect-spectral/README.md#check-your-first-endpoint) with Effect 4.2.1. Expect three documentation warnings and a passing check after adding the annotations. Keep the quality routes behind access controls. The library defaults to recommended checks and the CLI defaults to strict checks.
 
+## P16.4 · Local proposal
+
+Run `bun moon run root:rehearse-release` with full Git history. Review the generated changelog, five-file patch and 0.1.0 archive together under `reports/stable-proposal.*/`. This exercises Release Please against local history and the protected job’s packing path. The [local record](evidence/p16-release.json) cannot establish GitHub provenance. Rebuild on the final main revision and review its digest separately.
+
+[PR #1](https://github.com/opsydyn/effect-spectral/pull/1) still carried `autorelease: pending` on 16 December. Release Please 17.12.0 recognised that merged release in a local replay. It no longer matched after removing the label from the replay. After reviewing the [RC.3 publication](p15-rc3.md), obtain approval to remove the pending label on GitHub. Run **Draft release PR** from updated main. No RC.3 Git tag exists.
+
 ## Before publishing
 
 - [x] Review public exports, CLI exit codes, evidence schemas and the peer dependency range.
 - [x] Replay the [RC.3 limitations](p15-rc3.md#follow-up-controls) against the stable rehearsal.
 - [x] Record the [0.1.0 decision](#maintainer-decision) on accessibility coverage, consumer findings, peer range and staging tag.
-- [ ] Review a stable Release Please proposal, including the changelog and both lockfiles. The current [configuration](../release-please-config.json), [proposal checks](../qualification/prepare-release.sh) and [draft rehearsal](../qualification/release-pr.sh) expect prereleases.
-- [ ] Review the stable version policy separately. Keep the [protected environment](npm-stage.md), exact digest, successful main checks, GitHub provenance and npm 2FA. The [live policy](../qualification/stage-policy.sh) rejects 0.1.0 today. Add positive and negative stable tests before changing it.
+- [ ] Review the hosted draft, including its changelog and both locks. Require checks on the final five-file change.
+- [ ] Review the [version policy](../qualification/stage-policy.sh) and confirm the [environment protections](npm-stage.md) on main. Require an exact manifest match, green checks, the reviewed archive digest, GitHub provenance and npm 2FA.
 - [ ] Qualify the final versioned archive on the reviewed revision. Obtain human approval for the exact digest and intended tag. Verify public integrity, provenance, installation and CLI behaviour after approval. Treat promotion to `latest` as a separate decision.

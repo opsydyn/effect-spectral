@@ -2,6 +2,7 @@
 # Local single-package rehearsal. No GitHub client, remote writes or tags.
 set -euo pipefail
 cd "$(dirname "$0")/.."
+root=$PWD
 source qualification/fixture.sh
 start_fixture pr
 echo "Release PR rehearsal $work"
@@ -33,6 +34,8 @@ assert.ok(ajv.validate(manifestSchema,versions),ajv.errorsText())
 assert.deepEqual(Object.keys(config.packages),[dir])
 assert.equal(config["include-component-in-tag"],false)
 assert.equal(config["skip-github-release"],true)
+assert.equal(config["release-as"],"0.1.0")
+assert.ok(!config.prerelease)
 assert.equal(versions[dir],original.version)
 async function* empty() {}
 const github = {
@@ -73,11 +76,12 @@ async function rehearse(){
   const proposed=file=>read(process.argv[2]+"/"+file)
   const pkg=JSON.parse(proposed(dir+"/package.json"))
   assert.notEqual(pkg.version,original.version)
-  assert.match(pkg.version,/-rc\.\d+$/)
+  assert.equal(pkg.version,"0.1.0")
   assert.deepEqual(pkg,{...original,version:pkg.version})
   assert.equal(JSON.parse(proposed(".release-please-manifest.json"))[dir],pkg.version)
   const notes=proposed(dir+"/CHANGELOG.md")
-  assert.ok(notes.includes(pkg.version))
+  assert.match(notes,/^## \[0\.1\.0\]/m)
+  assert.ok(notes.includes("align native Effect Problem Details"))
   assert.ok(notes.includes("pin registry artifacts"))
   assert.ok(notes.includes("First private release candidate"))
   console.log(pr.title.toString(),paths)
@@ -102,7 +106,23 @@ echo "Rejected unexpected draft file"
 bash qualification/prepare-release.sh "$proposal"
 candidate=$(cat .git/qualified-release)
 git diff --stat HEAD "$candidate"
+printf '%s\n' .release-please-manifest.json bun.lock packages/effect-spectral/{CHANGELOG.md,package.json} qualification/bun.lock > "$work/expected"
+git diff --name-only HEAD "$candidate" > "$work/actual"
+diff -u "$work/expected" "$work/actual"
 git switch --detach "$candidate"
 if grep -q '^## Unreleased' packages/effect-spectral/CHANGELOG.md; then exit 1; fi
+grep -Eq '^## 0\.1\.0 ' packages/effect-spectral/CHANGELOG.md
 bun moon run root:package-check
+bun moon run root:rehearse-stage
 git diff --exit-code HEAD --
+file=reports/npm-stage/opsydyn-effect-spectral.tgz
+tar -xOf "$file" package/package.json | jq -e '
+  .version=="0.1.0" and .peerDependencies.effect=="^4.2.1" and
+  .private==null and .scripts==null and .publishConfig==null' >/dev/null
+tar -xOf "$file" package/CHANGELOG.md | cmp - packages/effect-spectral/CHANGELOG.md
+mkdir -p "$root/reports"
+out=$(mktemp -d "$root/reports/stable-proposal.XXXXXXXX")
+git diff HEAD~2 HEAD > "$out/proposal.patch"
+cp "$file" "$out/opsydyn-effect-spectral-0.1.0.tgz"
+cp packages/effect-spectral/CHANGELOG.md "$out/"
+shasum -a 256 "$out/opsydyn-effect-spectral-0.1.0.tgz"

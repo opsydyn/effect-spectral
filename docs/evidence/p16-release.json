@@ -1,0 +1,73 @@
+{
+  "date": "2026-12-16",
+  "scope": "Local P16.4 working tree on top of main. Rebuild and review the hosted revision separately.",
+  "baseCommit": "6a38d0c99620f3eed4d8a3fdeddff2ff2d720b8d",
+  "releasePlease": {
+    "version": "17.12.0",
+    "bootstrap": "cca93a7b55089b76998d7e87ff1537c5a70d2e17",
+    "versionRequested": "0.1.0",
+    "patchSha256": "e4db3ff187165481f15dcfe4d845d8f5fdbcd229aff683597bc48c3188d998e2",
+    "paths": [
+      ".release-please-manifest.json",
+      "bun.lock",
+      "packages/effect-spectral/CHANGELOG.md",
+      "packages/effect-spectral/package.json",
+      "qualification/bun.lock"
+    ],
+    "unexpectedReadmeRejected": true,
+    "mergedPrReplay": {
+      "number": 1,
+      "matchedWithPendingLabel": true,
+      "matchedWithoutLabel": false,
+      "githubLabelChanged": false
+    }
+  },
+  "archive": {
+    "version": "0.1.0",
+    "sha256": "98b260d43cf676e929bee52b39acb0775099e8e71fc8d849a4314329bfe365a2",
+    "peer": "^4.2.1",
+    "testedEffect": "4.2.1",
+    "files": 90,
+    "publicRc3Sha256": "85d0700f74b4519d8840ffa3ce6edd56eefed46827d358490ad42757b3d51c7f",
+    "identicalRc3Declarations": 38,
+    "changedFromRc3": [
+      "dist/lint.js",
+      "dist/problem-details.js",
+      "dist/problem-review.js",
+      "package.json",
+      "CHANGELOG.md",
+      "README.md"
+    ],
+    "priorRehearsalSha256": "ce16596e950ea5e148f7c056ee1ab1250559e9a57f926d09b2a10aa890a2f913",
+    "changedFromPriorRehearsal": ["CHANGELOG.md"]
+  },
+  "checks": {
+    "workspaceTasksPassed": 21,
+    "stagePolicy": {
+      "acceptedProposedManifest": true,
+      "rejectedCurrentManifest": true,
+      "rejectedIncorrectDigest": true
+    },
+    "npmStageDryRun": {
+      "cli": "11.21.3",
+      "tag": "next",
+      "offline": true
+    },
+    "moonReleaseRehearsal": "passed",
+    "npmInstall": {
+      "firstEndpoint": ["node", "bun"],
+      "cli": ["node", "bun"],
+      "version": "0.1.0",
+      "matchesExportedArchive": true
+    }
+  },
+  "limitations": [
+    "Safari and VoiceOver untested",
+    "Five blocking Postcodes.io findings retained without waivers"
+  ],
+  "hostedStableDraft": false,
+  "githubProvenance": false,
+  "staged": false,
+  "published": false,
+  "latestChanged": false
+}

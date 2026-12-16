@@ -161,7 +161,8 @@ Raw frame fragmentation, masking, negotiated extensions and application-specific
 - [x] P16.3 · [Align with native Effect Problem Details](docs/problem-details.md#verify-before-decoding). Preserve strict RFC 9457 findings and verify native responses before decoding.
 - [x] P16.3 follow-up · [Review API and tooling compatibility](docs/p16-stable.md#compatibility-review--16-december-2026) and replay consumer and keyboard checks. [Evidence](docs/evidence/p16-compatibility.json).
 - [x] [Record the 0.1.0 preparation decision](docs/p16-stable.md#maintainer-decision). Retain `effect@^4.2.1`, plan staging under `next` and accept the consumer and accessibility limitations without waivers.
-- [ ] P16.4 · Review the stable release notes, Release Please proposal and protected publisher policy. Qualify the final bytes and provenance before npm approval. Decide separately on promotion to `latest`.
+- [x] P16.4 · Prepare the [local stable proposal](docs/p16-stable.md#p164--local-proposal), release notes and protected publisher checks for 0.1.0 under `next`.
+- [ ] P16.4 · Resolve the merged RC.3 pending label and review the hosted five-file draft. Qualify the final bytes and provenance before npm approval. Decide separately on promotion to `latest`.
 
 ## Assurance work alongside each milestone
 

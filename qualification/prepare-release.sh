@@ -24,10 +24,12 @@ assert.equal(source.private,true)
 assert.deepEqual(read(manifest),{"packages/effect-spectral":source.version})
 const candidate = JSON.parse(draft(pkg))
 assert.deepEqual(candidate,{...source,version:candidate.version})
-assert.match(candidate.version,/^\d+\.\d+\.\d+-rc\.\d+$/)
+assert.equal(source.version,"0.1.0-rc.3")
+assert.equal(candidate.version,"0.1.0")
+assert.equal(read("release-please-config.json")["release-as"],candidate.version)
 assert.notEqual(candidate.version,source.version)
 assert.deepEqual(JSON.parse(draft(manifest)),{"packages/effect-spectral":candidate.version})
-assert.ok(draft(notes).includes("["+candidate.version+"]"))
+assert.match(draft(notes),/^## \[0\.1\.0\]\(/m)
 JS
 git restore --source="$proposal" -- packages/effect-spectral/{package.json,CHANGELOG.md} .release-please-manifest.json
 # Keep the hand-written highlights under the new generated release heading.
@@ -35,8 +37,10 @@ node --input-type=module <<'JS'
 import { readFileSync, writeFileSync } from "node:fs"
 const path = "packages/effect-spectral/CHANGELOG.md"
 const notes = readFileSync(path,"utf8")
-const grouped = notes.replace(/^## Unreleased\n([\s\S]*?)^(## \[.*)$/m,
-  (_,highlights,heading) => heading+"\n\n### Highlights\n\n"+highlights.trim())
+// The npm-only RC has no Git tag. Avoid linking to a nonexistent comparison.
+const grouped = notes.replace(/^## Unreleased\n([\s\S]*?)^## \[0\.1\.0\]\([^)]+\) (\(\d{4}-\d{2}-\d{2}\))$/m,
+  (_,highlights,date) => "## 0.1.0 "+date+"\n\n### Highlights\n\n"+highlights.trim())
+if (grouped === notes) throw new Error("Missing 0.1.0 heading or release highlights")
 writeFileSync(path,grouped)
 JS
 bun install --lockfile-only --ignore-scripts
