@@ -32,7 +32,7 @@ The [trusted publisher](https://docs.npmjs.com/trusted-publishers/) settings wer
 
 The [protected validation run](https://github.com/opsydyn/effect-spectral/actions/runs/49878397097) staged RC.1 through GitHub OIDC. npm identified the actor as trusted automation. The downloaded tarball matched the reviewed digest. The [Sigstore entry](https://search.sigstore.dev/?logIndex=4440631507) identifies the workflow on main, the commit and the run. This provenance applies only to RC.1.
 
-**RC.1 is a validation upload only. Leave it unapproved.** RC.2 remains the maintainer upload. To release with GitHub provenance, prepare a fresh reviewed version on main and stage it through the protected workflow. Never enter an npm token into a workflow input.
+**RC.1 is a validation upload only. Leave it unapproved.** RC.2 remains the maintainer upload. The [RC.3 review](p15-rc3.md) covers the new candidate staged from main with its own GitHub provenance. Never enter an npm token into a workflow input.
 
 ## Request staging
 

@@ -1,0 +1,67 @@
+{
+  "phase": "P15.5",
+  "date": "2026-12-16",
+  "package": "@opsydyn/effect-spectral",
+  "version": "0.1.0-rc.3",
+  "pullRequest": 1,
+  "reviewedHead": "52cf28f16f1ef620a1d8881d0ed557b26b89c9f1",
+  "mergeCommit": "cca93a7b55089b76998d7e87ff1537c5a70d2e17",
+  "mergeTreeMatchesReviewedHead": true,
+  "checks": {
+    "mainRun": 49882708102,
+    "comparisonRun": 49881218334,
+    "comparison": {
+      "expected": "4f10732aa20ae942722dd4651d31d4bb0a55d580",
+      "actual": "4f10732aa20ae942722dd4651d31d4bb0a55d580",
+      "changes": []
+    },
+    "gate": {
+      "passed": true,
+      "reasons": []
+    },
+    "checksumsVerifiedForReports": [49880906168, 49881218334, 49882708102],
+    "mutations": {
+      "files": ["runtime-history.ts", "runtime-review.ts"],
+      "caught": 46,
+      "missed": 0,
+      "unviable": 2,
+      "notMutated": 17,
+      "survivors": []
+    },
+    "privateConsumer": {
+      "sha256": "a2f4e92db459282f2fbd51879dc4624fb11f3119a929b243004a2adfefdc0651",
+      "elysiaParity": "passed",
+      "postcodesRemainingFindings": 5,
+      "openSubsonicStrictFindings": 175
+    },
+    "publicArchive": {
+      "rehearsalRun": 49881218239,
+      "installedConsumer": "passed",
+      "axeScans": 16,
+      "axeViolations": 0,
+      "keyboardVisits": 160
+    }
+  },
+  "stage": {
+    "run": 49884610868,
+    "id": "194f29ee-f44d-4e50-ba9d-eef7f0458286",
+    "tag": "next",
+    "status": "staged",
+    "publicVersionsAtVerification": ["0.0.0-stage"],
+    "actorType": "trusted automation",
+    "sha256": "85d0700f74b4519d8840ffa3ce6edd56eefed46827d358490ad42757b3d51c7f",
+    "files": 90,
+    "npmDownloadMatchesRehearsal": true
+  },
+  "provenance": {
+    "transparencyLogIndex": 4441011056,
+    "certificateIdentity": "https://github.com/opsydyn/effect-spectral/.github/workflows/npm-stage.yml@refs/heads/main",
+    "certificateContainsCommitAndRun": true,
+    "payloadSha256": "2ea445d073f70473c61188302bca69853ba8cd610a847f18f4f19f838bf4b3fb"
+  },
+  "humanReview": {
+    "voiceOver": "pending",
+    "independentConsumer": "pending",
+    "publication": "not authorised"
+  }
+}
