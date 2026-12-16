@@ -1,3 +1,4 @@
+import profile from "./profile.json" with { type: "json" }
 import { Config, DateTime, Effect, Schema } from "effect"
 import { HttpApiSpectral } from "@opsydyn/effect-spectral"
 import { verifyBinding } from "../evidence.js"
@@ -66,6 +67,7 @@ function* load(dir: string) {
   yield* write(dir + "/triangle.json", report)
   const { caught, missed, version, unviable } = mutation
   return {
+    report,
     revision: report.triangle.revision,
     ...required.checks[2].replay,
     caught,
@@ -79,8 +81,8 @@ function* compare() {
   const dir = yield* Config.String("POSTCODE_RUN")
   const base = yield* Config.String("POSTCODE_BASE_SHA")
   const head = yield* Config.String("POSTCODE_HEAD_SHA")
-  const before = yield* load(dir + "/base")
-  const after = yield* load(dir + "/head")
+  const { report: baseline, ...before } = yield* load(dir + "/base")
+  const { report: candidate, ...after } = yield* load(dir + "/head")
   const reasons = comparePostcodes(before, after, base, head)
   const passed = reasons.length === 0
   const harness = yield* Config.String("POSTCODE_HARNESS_SHA256")
@@ -105,8 +107,11 @@ function* compare() {
     passed,
     reasons,
   })
+  const gate = yield* HttpApiSpectral.evaluateService({ profile, baseline, candidate })
+  yield* write(dir + "/service-gate.json", gate)
+  yield* write(dir + "/pair.json", { baseline, candidate })
   yield* write(dir + "/consumer.json", summary)
-  return Number(!passed)
+  return Number(!passed || !gate.passed)
 }
 const program = Effect.gen(compare)
 process.exitCode = await Effect.runPromise(program)

@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "id": "postcodes",
+  "subject": "Postcodes.io",
+  "requireBaseline": true,
+  "required": [
+    { "name": "lookupPostcode 200", "discipline": "verify" },
+    { "name": "lookupPostcode 404", "discipline": "verify" },
+    { "name": "Typed error guards", "discipline": "specify", "minimumRuns": 100 }
+  ],
+  "mutation": { "minimumPercent": 90, "maximumDrop": 0 }
+}

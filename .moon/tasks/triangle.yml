@@ -23,3 +23,8 @@ tasks:
     deps: ["trust-check"]
     options:
       cache: false
+  trust-gate:
+    command: "bun run effect-spectral service-gate profile.json reports/triangle.json"
+    deps: ["trust-check"]
+    options:
+      cache: false

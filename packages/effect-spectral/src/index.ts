@@ -1,4 +1,7 @@
+import { serviceProfile } from "./services.js"
+export type { ServiceProfile } from "./services.js"
 import {
+  evaluateService,
   triangleEvidence,
   consumerComparison,
   exploration,
@@ -107,6 +110,8 @@ const layer = <Id extends string, Groups extends HttpApiGroup.Constraint>(
   return HttpRouter.use(register)
 }
 export const HttpApiSpectral = {
+  ServiceProfile: serviceProfile,
+  evaluateService,
   Policy: policySchema,
   RuntimeEvidence: runtimeSchema,
   TriangleEvidence: triangleEvidence,

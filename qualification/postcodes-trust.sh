@@ -52,6 +52,9 @@ code=0
 bun apps/dev-app/src/postcodes/main.ts || code=$?
 # Publish only a complete, validated comparison, including a blocked gate.
 if [[ -f "$run/consumer.json" ]]; then
+  cat "$run/service-gate.json"
+  cp "$run/pair.json" "$run/pair.tmp"
+  mv "$run/pair.tmp" "$out/pair.json"
   cp "$run/consumer.json" "$run/latest.tmp"
   mv "$run/latest.tmp" "$out/latest.json"
 fi

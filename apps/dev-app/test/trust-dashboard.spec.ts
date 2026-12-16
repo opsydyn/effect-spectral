@@ -87,3 +87,20 @@ async function consumer({ page, request }: PlaywrightTestArgs) {
   expect(snapshot.runtime.evidence.consumer.after.survivors).toEqual(["ed252581b177dd445532d149"])
 }
 test("reviews consumer regressions and replays pinned sources on mobile", consumer)
+async function independent({ page, request }: PlaywrightTestArgs) {
+  await page.setViewportSize({ width: 320, height: 800 })
+  await page.goto("/docs/quality#services")
+  const panel = page.getByRole("region", { name: "Service gates" })
+  await expect(panel.getByRole("heading", { name: "Ping Passed" })).toBeVisible()
+  await expect(panel.getByRole("heading", { name: "Postcodes.io Blocked" })).toBeVisible()
+  await expect(panel).toContainText("Candidate invalid")
+  await expect(panel).toContainText("No mutation evidence")
+  await expect(panel).not.toContainText("never-show-this")
+  const snapshot = await (await request.get("/docs/quality.json")).json()
+  expect(snapshot.runtime.serviceGates).toMatchObject([
+    { id: "ping", passed: true },
+    { id: "postcodes", passed: false },
+  ])
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320)
+}
+test("isolates a malformed service report from its passing neighbour", independent)

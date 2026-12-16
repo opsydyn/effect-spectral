@@ -246,3 +246,42 @@ For Moon, copy `dist/consumer/triangle.yml` to `.moon/tasks/`, tag the project
 `triangle-consumer` and define package scripts `trust:collect` and `trust:smoke`
 that run the two Bun scripts above. Run `bun moon run orders:trust-smoke`
 with your project ID in place of orders.
+
+## Service profiles and regression gates
+
+Copy `dist/consumer/profile.json` into a project and adapt its ID, subject
+and required checks. The `service-gate PROFILE CANDIDATE [BASELINE]` command
+reads portable evidence and returns JSON with the service ID, subject, pass
+status and reasons. Exit codes are 0 for pass, 1 for blocked, and 2 for an
+invalid file or execution failure. The inherited `trust-gate` task collects
+and checks a single report. Supply the baseline explicitly through the CLI
+when comparing revisions.
+
+```json
+{
+  "version": 1,
+  "id": "orders",
+  "subject": "Orders",
+  "required": [
+    { "discipline": "verify", "name": "GET /orders" },
+    { "discipline": "specify", "name": "Totals", "minimumRuns": 100 }
+  ],
+  "requireBaseline": true,
+  "mutation": { "minimumPercent": 90, "maximumDrop": 2 }
+}
+```
+
+Each required discipline and name must pass once. Failed observations also
+block the gate. The optional mutation rule uses caught divided by caught plus
+missed. The allowed drop is in percentage points. It requires complete,
+clean, revision-bound results. Independently verify the source revision and
+raw mutation digest in your producer. Keep the policy under review separately
+from submitted evidence.
+
+Use `HttpApiSpectral.ServiceProfile` for schema validation. The Effect
+`HttpApiSpectral.evaluateService({ profile, candidate, baseline })` uses the
+same policy as the CLI. To render up to 20 services, supply an array of these
+inputs as `services` in the runtime evidence envelope. Use unique profile IDs.
+A producer can supply `"missing"` or `"invalid"` for an unreadable report.
+The dashboard exposes results under `runtime.serviceGates` and keeps the
+static Spectral verdict independent. The portable Triangle v1 format is unchanged.

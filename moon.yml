@@ -29,6 +29,7 @@ tasks:
         "compat-api:typecheck",
         "triangle-example:typecheck",
         "triangle-example:trust-smoke",
+        "triangle-example:trust-gate",
         "compat-api:test-e2e",
       ]
     options:

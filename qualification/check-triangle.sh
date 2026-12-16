@@ -4,7 +4,7 @@ set -euo pipefail
 root=$1
 kit=node_modules/@opsydyn/effect-spectral/dist/consumer
 mkdir -p .moon/tasks
-cp -R "$kit/src" .
+cp -R "$kit/src" "$kit/profile.json" .
 cp "$kit/triangle.yml" .moon/tasks/
 printf 'projects:\n  sources:\n    orders: "."\nvcs:\n  defaultBranch: main\n' >.moon/workspace.yml
 printf 'id: orders\ntags: ["triangle-consumer"]\n' >moon.yml
@@ -13,7 +13,7 @@ bun run tsc --strict --noEmit --skipLibCheck --module preserve --moduleResolutio
 unset MOON_WORKSPACE_ROOT MOON_PROJECT_ROOT MOON_PROJECT_ID MOON_TASK_ID MOON_TARGET
 moon="$root/node_modules/.bin/moon"
 "$moon" run orders:trust-smoke
-"$moon" run orders:trust-validate
+"$moon" run orders:trust-validate orders:trust-gate
 bin=node_modules/.bin/effect-spectral
 # Probe the error path on a disposable copy, preserving the valid report.
 mkdir .fault
@@ -38,6 +38,16 @@ for runtime in node bun; do
   node -e 'require("node:assert/strict").deepEqual(require("./accepted.json"),{version:1,valid:true,checks:1,mutation:false})'
   "$runtime" "$bin" evidence .fault/reports/triangle.json >accepted-failure.json
   cmp accepted.json accepted-failure.json
+  "$runtime" "$bin" service-gate profile.json reports/triangle.json >gate.json
+  node -e 'require("node:assert/strict").deepEqual(require("./gate.json"),{id:"ping",subject:"Ping",passed:true,reasons:[]})'
+  code=0
+  "$runtime" "$bin" service-gate profile.json .fault/reports/triangle.json >blocked.json || code=$?
+  [[ $code == 1 ]]
+  node -e 'require("node:assert/strict").deepEqual(require("./blocked.json").reasons,["verify/GET /ping failed"])'
+  code=0
+  "$runtime" "$bin" service-gate invalid.json reports/triangle.json >invalid.out 2>error.txt || code=$?
+  [[ $code == 2 && ! -s invalid.out && -s error.txt ]]
+  if grep -q must-never-appear error.txt; then exit 1; fi
   for file in invalid.json extra.json; do
     code=0
     "$runtime" "$bin" evidence "$file" >invalid.out 2>error.txt || code=$?

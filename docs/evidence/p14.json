@@ -1,0 +1,56 @@
+{
+  "phase": "P14",
+  "date": "2026-12-16",
+  "scope": "Local development, Git archives and isolated private package",
+  "sourceBase": "b5e0e71",
+  "workspace": "dirty",
+  "tarballSha256": "e1914fad573322502908fc732c5fe2c8b01e4b4a84e117d7d00c3849c6d1e347",
+  "services": [
+    {
+      "id": "ping",
+      "profileSha256": "81d010935b096ed0a28eda29ae4f1dfbdfe04c2f3d54ab1f7328a4e483b60181",
+      "revision": "unknown",
+      "passed": true
+    },
+    {
+      "gate": {
+        "id": "postcodes",
+        "subject": "Postcodes.io",
+        "passed": true,
+        "reasons": []
+      },
+      "profileSha256": "3a4fd361dcb373fc1279330a90613a3fdee863e1efa5246df16196e765488a3a",
+      "baseline": "b63c0453cc0c9743f87fc92859f6d416c9839611",
+      "candidate": "08d72d198c1f31c83d5b8b01a1896fa57ca91996",
+      "measured": {
+        "revision": "08d72d198c1f31c83d5b8b01a1896fa57ca91996",
+        "seed": 9457,
+        "runs": 100,
+        "caught": 2,
+        "missed": 0,
+        "version": "0.2.0",
+        "unviable": 4,
+        "survivors": []
+      }
+    }
+  ],
+  "checks": {
+    "moonTasks": 19,
+    "vitest": 202,
+    "playwright": 54,
+    "packedGateRuntimes": ["Bun", "Node"],
+    "controls": [
+      "101 required runs blocked the 100-run candidate",
+      "A malformed Postcodes pair blocked Postcodes.io while Ping still passed",
+      "Invalid profile exited 2 with redacted diagnostics",
+      "Valid failed Ping report exited 1"
+    ]
+  },
+  "replay": ["bun moon run root:trust-postcodes root:qualify-postcodes-evidence", "bun run check"],
+  "gaps": [
+    "Offline fixtures only",
+    "No hosted CI run",
+    "Mutation scope limited to Errors.ts",
+    "Identical archived production sources"
+  ]
+}

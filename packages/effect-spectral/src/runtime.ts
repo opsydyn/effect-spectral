@@ -1,3 +1,4 @@
+import { decideService, serviceProfile } from "./services.js"
 import { review } from "./runtime-review.js"
 import { Match, DateTime, Effect, Option, Schema } from "effect"
 
@@ -261,7 +262,22 @@ function consistentComparison({ before, after, passed, reasons }: typeof compari
   return before.revision !== after.revision && coherent
 }
 export const consumerComparison = comparison.check(Schema.makeFilter(consistentComparison))
+const input = Schema.Union([triangleEvidence, Schema.Literals(["missing", "invalid"])])
+const serviceInput = Schema.Struct({
+  profile: serviceProfile,
+  candidate: input,
+  baseline: Schema.optionalKey(input),
+})
+const decodeService = Schema.decodeUnknownEffect(serviceInput, { onExcessProperty: "error" })
+export function evaluateService(value: unknown) {
+  return decodeService(value).pipe(Effect.map(decideService))
+}
+const services = Schema.Array(serviceInput).check(
+  Schema.isMaxLength(20),
+  Schema.makeFilter((items) => new Set(items.map((item) => item.profile.id)).size === items.length),
+)
 const envelope = Schema.Struct({
+  services: Schema.optionalKey(services),
   consumer: Schema.optionalKey(
     Schema.Union([consumerComparison, Schema.Literals(["missing", "invalid"])]),
   ),
@@ -301,6 +317,7 @@ function age(item: RuntimeEvidence["checks"][number], now: number) {
   )
 }
 export type RuntimeSnapshot = {
+  readonly serviceGates?: readonly ReturnType<typeof decideService>[]
   readonly review?: ReturnType<typeof review>
   readonly freshness?: ReadonlyArray<ReturnType<typeof age>>
   readonly assessedAt?: string
@@ -310,17 +327,25 @@ export type RuntimeSnapshot = {
 const decode = Schema.decodeUnknownOption(runtimeSchema, { onExcessProperty: "error" })
 export function readRuntime(source: EvidenceSource | undefined, previous?: RuntimeSnapshot) {
   const evidence = previous?.evidence ?? null
-  const unavailable = () => ({ runtime: { state: "unavailable" as const, evidence } })
-  const invalid = () => ({ runtime: { state: "invalid" as const, evidence } })
+  const retained = previous?.serviceGates && { serviceGates: previous.serviceGates }
+  const unavailable = () => ({ runtime: { state: "unavailable" as const, evidence, ...retained } })
+  const invalid = () => ({ runtime: { state: "invalid" as const, evidence, ...retained } })
   function inspect(input: unknown, now: DateTime.Utc) {
     function ready(current: RuntimeEvidence) {
       const assessment = current.checks.some((item) => item.provenance) && {
         assessedAt: DateTime.formatIso(now),
         freshness: current.checks.map((item) => age(item, DateTime.toEpochMillis(now))),
       }
+      const gates = current.services && { serviceGates: current.services.map(decideService) }
       const comparison = (current.history || current.head) && { review: review(current) }
       return {
-        runtime: { state: "ready" as const, evidence: current, ...assessment, ...comparison },
+        runtime: {
+          state: "ready" as const,
+          evidence: current,
+          ...assessment,
+          ...comparison,
+          ...gates,
+        },
       }
     }
     return Option.match(decode(input), { onNone: invalid, onSome: ready })

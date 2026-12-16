@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "triangle": { "subject": "Ping", "revision": "unknown", "recordedAt": "2026-12-16T10:00:00Z" },
+  "checks": [
+    {
+      "name": "GET /ping",
+      "source": "Offline",
+      "discipline": "verify",
+      "recordedAt": "2026-12-16T10:00:00Z",
+      "outcome": "passed"
+    }
+  ]
+}

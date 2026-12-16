@@ -1,11 +1,18 @@
+import ping from "../../../triangle-example/profile.json" with { type: "json" }
+import postcode from "../postcodes/profile.json" with { type: "json" }
 import { Config, Effect, Option, Schema } from "effect"
 import { HttpApiSpectral } from "@opsydyn/effect-spectral"
 
 const limit = 1024 * 1024
 const bounded = Schema.Number.check(Schema.isLessThanOrEqualTo(limit))
 const check = Schema.decodeUnknownEffect(bounded)
-function reader<A, I>(schema: Schema.Codec<A, I>, variable: string, location: URL) {
-  const decode = Schema.decodeUnknownEffect(Schema.fromJsonString(schema))
+function reader<A, I>(
+  schema: Schema.Codec<A, I>,
+  variable: string,
+  location: URL,
+  options: { readonly onExcessProperty?: "error" } = {},
+) {
+  const decode = Schema.decodeUnknownEffect(Schema.fromJsonString(schema), options)
   const defaultPath = Bun.fileURLToPath(location)
   function* contents(file: Bun.BunFile) {
     yield* check(file.size)
@@ -47,3 +54,28 @@ export const { read: readConsumer } = reader(
   "POSTCODES_REPORT",
   new URL("../../../../reports/postcodes/latest.json", import.meta.url),
 )
+
+const portable = HttpApiSpectral.TriangleEvidence
+const pair = Schema.Struct({ baseline: portable, candidate: portable })
+const pingReport = reader(
+  portable,
+  "PING_REPORT",
+  new URL("../../../triangle-example/reports/triangle.json", import.meta.url),
+  { onExcessProperty: "error" },
+)
+const postcodeReports = reader(
+  pair,
+  "POSTCODES_PAIR",
+  new URL("../../../../reports/postcodes/pair.json", import.meta.url),
+  { onExcessProperty: "error" },
+)
+const decodeProfile = Schema.decodeUnknownEffect(HttpApiSpectral.ServiceProfile, {
+  onExcessProperty: "error",
+})
+export function* serviceReports() {
+  const profile = yield* decodeProfile(postcode)
+  const reports = yield* postcodeReports.read()
+  const entry = (typeof reports === "object" && reports) || { candidate: reports }
+  const single = { profile: yield* decodeProfile(ping), candidate: yield* pingReport.read() }
+  return [single, { profile, ...entry }]
+}

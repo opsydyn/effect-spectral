@@ -10,6 +10,8 @@ The [runtime contracts panel](docs/runtime-dashboard.md) shows observed checks, 
 
 Try the [portable Triangle of Trust starter](docs/consumer-adoption.md) with `bun moon run triangle-example:dev`. It checks a real Ping response before serving the [local dashboard](http://127.0.0.1:43990/docs/quality).
 
+Run `bun moon run triangle-example:trust-gate` to evaluate a [service profile](docs/consumer-adoption.md#service-gates). The development dashboard shows separate decisions for Ping and Postcodes.io.
+
 ## Verify a handler response
 
 Use [HttpApiSpectral.verifyResponse](docs/runtime-verification.md) inside tests to check buffered responses, HEAD, NDJSON, server-sent events and byte streams against an Effect endpoint. For live feeds use `streamSampleSize` and a test timeout. Declared headers are checked and reads default to 1 MiB. Enable `checkOpenApi` to catch response drift introduced by documentation overrides. Pass an expected status and media type to distinguish allowed declarations from the outcome your scenario requires. The original response remains readable for business assertions.

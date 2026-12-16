@@ -8,7 +8,7 @@ import { Argument, CliConfig, CliOutput, Command, GlobalFlag } from "effect/cli"
 import { documentation } from "./coverage.js"
 import { inspectDocumentation } from "./lint.js"
 import { policySchema, resolvePolicy } from "./policy.js"
-import { triangleEvidence } from "./runtime.js"
+import { evaluateService, triangleEvidence } from "./runtime.js"
 import { reviewedComparison } from "./cli.js"
 
 const platform = Layer.provideMerge(
@@ -129,6 +129,50 @@ const evidenceCommand = Command.make(
 ).pipe(
   Command.withDescription("Validate a portable evidence file. Does not enforce test outcomes."),
 )
+const parseProfile = Schema.decodeUnknownEffect(Schema.fromJsonString(Schema.Unknown))
+function* reportFile(path: string) {
+  const file = yield* read(path)
+  return yield* decodeEvidence(file.text)
+}
+const readReport = Effect.fnUntraced(reportFile)
+function readBaseline(path: string) {
+  return readReport(path).pipe(Effect.map((baseline) => ({ baseline })))
+}
+type ServiceFiles = {
+  readonly profile: string
+  readonly candidate: string
+  readonly baseline: Option.Option<string>
+}
+function* serviceFiles(files: ServiceFiles) {
+  const profile = yield* parseProfile((yield* read(files.profile)).text)
+  const candidate = yield* reportFile(files.candidate)
+  const previous = yield* Option.match(files.baseline, {
+    onNone: () => Effect.succeed({}),
+    onSome: readBaseline,
+  })
+  return yield* evaluateService({ profile, candidate, ...previous })
+}
+const serviceError = Effect.mapError(
+  (cause) =>
+    new InvalidInput({
+      cause,
+      message: "Invalid service profile or evidence. Check the input files.",
+    }),
+)
+const checkService = Effect.fnUntraced(serviceFiles, serviceError, Effect.flatMap(output))
+const serviceCommand = Command.make(
+  "service-gate",
+  {
+    profile: Argument.String("profile.json"),
+    candidate: Argument.String("candidate.json"),
+    baseline: Argument.String("baseline.json").pipe(Argument.optional),
+  },
+  checkService,
+).pipe(
+  Command.withDescription(
+    "Evaluate candidate evidence against a service profile and optional baseline.",
+  ),
+)
 function* schemaDocument() {
   const { schema, definitions } = Schema.toJsonSchemaDocument(triangleEvidence, {
     onExcessProperty: "error",
@@ -176,7 +220,13 @@ function commands(digest: (bytes: Uint8Array) => string) {
     Command.withDescription(
       "Inspect Effect HTTP APIs. Exit 0 on pass, 1 when blocked and 2 on input or execution failure.",
     ),
-    Command.withSubcommands([lintCommand, compareCommand, evidenceCommand, schemaCommand]),
+    Command.withSubcommands([
+      lintCommand,
+      compareCommand,
+      evidenceCommand,
+      schemaCommand,
+      serviceCommand,
+    ]),
     Command.withExamples([
       {
         command: "effect-spectral lint openapi.json",

@@ -1,3 +1,4 @@
+import { servicePanel } from "./service-dashboard.js"
 import { consumerPanel } from "./consumer-dashboard.js"
 import { trustPanel, explorationPanel } from "./trust-dashboard.js"
 import { escape } from "./escape.js"
@@ -230,6 +231,7 @@ export const render = (
  ${coveragePanel(snapshot.report)}</div>
  ${runtimePanel(snapshot.runtime)}
  ${trustPanel(snapshot.runtime)}
+ ${servicePanel(snapshot.runtime)}
  ${consumerPanel(snapshot.runtime)}
  ${explorationPanel(snapshot.runtime)}
  ${gaps(snapshot.report?.uninspected ?? [])}

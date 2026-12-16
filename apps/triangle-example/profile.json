@@ -1,0 +1,6 @@
+{
+  "version": 1,
+  "id": "ping",
+  "subject": "Ping",
+  "required": [{ "name": "GET /ping", "discipline": "verify" }]
+}

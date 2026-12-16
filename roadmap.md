@@ -129,6 +129,13 @@ Raw frame fragmentation, masking, negotiated extensions and application-specific
 - [x] P13.3 · [Review consumer comparisons](docs/consumer-adoption.md#review-the-consumer-comparison) in the dashboard with pinned replay, survivor IDs and evidence gaps. [Local evidence](docs/evidence/p13-consumer-dashboard.json).
 - [ ] Verify the consumer workflow on a hosted PR after independent review of both checkouts.
 
+## P14 · Reusable service profiles
+
+- [x] Evaluate service-owned profiles and configurable mutation thresholds against portable evidence in Effect, the CLI and Moon.
+- [x] [Display independent service decisions](docs/consumer-adoption.md#service-gates) for Ping and Postcodes.io with isolated missing or malformed inputs. [Local results](docs/evidence/p14.json).
+- [x] Exercise both profiles from the private tarball and verify an increased property minimum blocks the same candidate.
+- [ ] Verify independently produced reports and reviewed policies against the exact revisions of a hosted pull request.
+
 ## Assurance work alongside each milestone
 
 Use inherited Moon tasks scoped to participating projects. This table is the target schedule. Only tasks present in Moon configuration are executable. Leave caching off until lockfiles, toolchains, configs, seeds and all source inputs are hashed. Never cache fresh exploration.

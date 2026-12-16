@@ -29,12 +29,12 @@ printf '%s\n' '{"name":"orders","private":true,"type":"module","scripts":{"trust
 bun add --exact effect@4.2.1 @effect/platform-bun@4.2.1 ./opsydyn-effect-spectral-0.1.0-rc.1.tgz
 bun add --dev --exact @moonrepo/cli@2.6.10 @types/bun@1.4.5 typescript@7.0.2
 kit=node_modules/@opsydyn/effect-spectral/dist/consumer
-cp -R "$kit/src" .
+cp -R "$kit/src" "$kit/profile.json" .
 mkdir -p .moon/tasks
 cp "$kit/triangle.yml" .moon/tasks/
 printf 'projects:\n  sources:\n    orders: "."\nvcs:\n  defaultBranch: main\n' >.moon/workspace.yml
 printf 'id: orders\ntags: ["triangle-consumer"]\n' >moon.yml
-bun moon run orders:trust-smoke
+bun moon run orders:trust-smoke orders:trust-gate
 bun src/server.ts
 ```
 
@@ -51,9 +51,10 @@ to check your subject and outcome. Keep reports out of source control.
 | trust-validate | Validate an existing reports/triangle.json without overwriting it.       |
 | trust-collect  | Run trust:collect in the project directory.                              |
 | trust-check    | Collect, then validate if collection succeeded.                          |
+| trust-gate     | Collect, validate and apply profile.json to reports/triangle.json.       |
 | trust-smoke    | Run trust-check followed by trust:smoke.                                 |
 
-All five tasks are uncached. In CI archive the report even on a failed check.
+All six tasks are uncached. In CI archive the report even on a failed check.
 Use a clean output directory per run to prevent accidental reuse of old files.
 
 ## Produce v1 evidence
@@ -212,3 +213,72 @@ optional field on runtime evidence. This first profile supports Postcodes.io
 only. It records a comparison under the existing gate rules and does not
 change the portable Triangle v1 file format. A passing comparison says
 nothing about live Postcodes.io availability or untested application paths.
+
+## Service gates
+
+A profile sets acceptance criteria independently of a producer. Keep it under
+review in the consuming repository. Submit each portable Triangle v1 report
+separately. The API, CLI and dashboard apply the same evaluator.
+
+```sh
+bun moon run triangle-example:trust-gate
+bun moon run root:trust-postcodes
+bun moon run dev-app:dev
+```
+
+The Postcodes.io command needs the trusted sibling checkout described above.
+Open [Service gates](http://127.0.0.1:43980/docs/quality#services) and refresh
+after collection. Ping works independently when the sibling is absent.
+
+![Local dashboard showing independent Ping and Postcodes.io service results](screenshots/services.png)
+
+| Example                                                    | Required evidence                                                      | Policy                                                                                                      |
+| ---------------------------------------------------------- | ---------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| [Ping](../apps/triangle-example/profile.json)              | GET /ping passes                                                       | One report. Local revision may be unknown.                                                                  |
+| [Postcodes.io](../apps/dev-app/src/postcodes/profile.json) | Both lookup checks pass and the error property runs at least 100 times | Require a baseline, catch at least 90% of conclusive mutations and allow zero percentage points of decline. |
+
+The thresholds are examples. The Postcodes.io comparison also retains its
+existing survivor, tool version, seed and workload rules. The Moon task writes
+service-gate.json and comparison.json in its run directory and requires both
+to pass. The generic gate can pass while the specialised comparison blocks.
+
+### Apply a policy
+
+```sh
+bun run effect-spectral service-gate profile.json candidate.json baseline.json
+```
+
+Omit the last argument for a single report. Exit 0 means passed, 1 means
+blocked, and 2 indicates invalid input or execution failure. The separate
+`evidence` command still accepts a valid report of a failed check.
+
+- Match checks by discipline and exact name. Every requirement must pass.
+  A failed observation, duplicated identity, subject mismatch or unmet run
+  minimum blocks the service. A detected fault alone cannot satisfy a required pass.
+- When supplied, a baseline must have the same subject, a different known
+  revision and unique checks. Previously passing checks must still pass.
+  To prevent omission of the baseline, set `requireBaseline` to true.
+- Configure `mutation.minimumPercent` and `mutation.maximumDrop` together.
+  Both accept whole numbers from 0 through 100. Compare fractions before
+  rounding. Require clean revision bindings and conclusive results, with no
+  timeouts, unreliable outcomes, untested cases or budget skips. Unviable
+  mutations stay outside the denominator. Verify scope, Git SHAs and raw
+  digests in the producer. The generic evaluator checks supplied data only.
+
+### Register another service
+
+Follow [the development reader](../apps/dev-app/src/trust/read.ts). Strictly
+decode a reviewed profile using `HttpApiSpectral.ServiceProfile`. Decode each
+report with `HttpApiSpectral.TriangleEvidence` and map absent or malformed
+reports to `"missing"` or `"invalid"` before assembling the runtime envelope.
+Provide `services: [{ profile, candidate, baseline }]` with up to 20 unique
+lowercase IDs. Omit baseline when unused. Each profile requires a nonempty
+list of at most 100 unique requirements. Malformed profiles and duplicate
+service IDs invalidate the envelope.
+
+Read decisions from `runtime.serviceGates` in the dashboard JSON. The demo
+reads `PING_REPORT` and `POSTCODES_PAIR` with a 1 MiB limit per file. They
+default to the Ping report and reports/postcodes/pair.json. For archived
+runs select pair.json and consumer.json from the same run via POSTCODES_PAIR
+and POSTCODES_REPORT respectively. Check displayed revisions and timestamps.
+A failed collection may leave earlier evidence on disk.
