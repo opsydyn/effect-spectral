@@ -95,8 +95,7 @@ on the draft branch when needed and verify the separate PR comparison on hosted 
 2. The preparation step moves handwritten highlights into the proposed release,
    formats the files, refreshes both locks and runs private consumer qualification.
    It appends a commit to the draft branch with a normal fast-forward push.
-   If that fails, inspect the failure and the current branch head. A rerun may
-   skip an unchanged PR. Never force a stale qualification commit onto it.
+   If that fails, inspect the failure and the current branch head. Release Please regenerates the bot branch on each run, even when the PR body is unchanged. Keep manual changes on separate branches. Rerun from current main to retry qualification.
 3. Inspect the resulting five files and require checks on the exact final SHA.
    Keep the draft open during rehearsal. Merging without tagging can leave a
    pending release that prevents subsequent proposals. Review the first tag,

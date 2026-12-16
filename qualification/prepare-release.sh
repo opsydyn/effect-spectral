@@ -42,7 +42,9 @@ JS
 bun install --lockfile-only --ignore-scripts
 bun install --frozen-lockfile
 bun run oxfmt --write packages/effect-spectral/{package.json,CHANGELOG.md} .release-please-manifest.json
-bun moon run root:refresh-candidate
+# The convenience refresh task is local-only. Pass the explicit flag to the CI target.
+bun moon run root:qualify -- --refresh-lock
+git diff --quiet HEAD -- qualification/bun.lock && { echo "Candidate integrity did not change" >&2; exit 1; }
 bun install --frozen-lockfile
 bun run format:check
 git add -- packages/effect-spectral/{package.json,CHANGELOG.md} .release-please-manifest.json bun.lock qualification/bun.lock

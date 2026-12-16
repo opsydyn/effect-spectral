@@ -4,6 +4,7 @@
   "include-component-in-tag": false,
   "bootstrap-sha": "baa23fa22141b4de8aeb884e4bd955a87d4a3da0",
   "draft-pull-request": true,
+  "always-update": true,
   "skip-github-release": true,
   "versioning": "prerelease",
   "prerelease": true,
