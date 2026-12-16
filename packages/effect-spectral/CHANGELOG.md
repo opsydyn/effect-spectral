@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Prepare a release candidate for review through GitHub Actions with npm staged publishing and signed build provenance. The earlier RC.1 and RC.2 uploads remain unpublished.
+
 - Add monorepo package metadata and qualify private archives against the package manifest version.
 
 - Pin exact registry artifacts and Git revisions, verify reviewed snapshots and compare service outcomes across runs.
