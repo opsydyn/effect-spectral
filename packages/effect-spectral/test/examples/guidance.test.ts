@@ -1,13 +1,14 @@
-import { expect, it } from "@effect/vitest"
-import { Effect } from "effect"
-import { HttpApi, HttpApiEndpoint, HttpApiGroup } from "effect/http-api"
-import { HttpApiSpectral } from "../../src/index.js"
+import { expect, it } from "@effect/vitest";
+import { Effect } from "effect";
+import { HttpApi, HttpApiEndpoint, HttpApiGroup } from "effect/http-api";
 
-const group = HttpApiGroup.make("catalog").add(HttpApiEndpoint.get("list", "/tracks"))
-const api = HttpApi.make("Library").add(group)
+import { HttpApiSpectral } from "../../src/index.js";
+
+const group = HttpApiGroup.make("catalog").add(HttpApiEndpoint.get("list", "/tracks"));
+const api = HttpApi.make("Library").add(group);
 
 function* inspectGuidance() {
-  const report = yield* HttpApiSpectral.lint(api)
+  const report = yield* HttpApiSpectral.lint(api);
   expect(report.findings).toEqual(
     expect.arrayContaining([
       expect.objectContaining({
@@ -23,6 +24,7 @@ function* inspectGuidance() {
         recommendation: expect.stringContaining("OpenApi.Description to the endpoint"),
       }),
     ]),
-  )
+  );
 }
-it.effect("includes actionable Effect guidance in the report", () => Effect.gen(inspectGuidance))
+
+it.effect("includes actionable Effect guidance in the report", () => Effect.gen(inspectGuidance));

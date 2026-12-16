@@ -1,7 +1,8 @@
-import { spawnSync } from "node:child_process"
-import { writeFileSync } from "node:fs"
+import { spawnSync } from "node:child_process";
+import { writeFileSync } from "node:fs";
+
 export function compareFile(file: string, input: string) {
-  writeFileSync(file, input)
+  writeFileSync(file, input);
   return spawnSync(
     "bun",
     [
@@ -12,5 +13,5 @@ export function compareFile(file: string, input: string) {
       "baseline/review.json",
     ],
     { encoding: "utf8", timeout: 15000 },
-  )
+  );
 }

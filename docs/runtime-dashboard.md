@@ -63,8 +63,8 @@ The links work with Enter and fragment navigation. **Back to runtime contracts**
 The [installed example](../packages/effect-spectral/README.md#add-runtime-evidence) shows the simplest fixed report. For a changing source, provide a lazy Effect. Keep file access, network policy and credential handling in the host application. The [demo adapter](../apps/dev-app/src/runtime.ts) combines a new handler observation with the archived model artifact.
 
 ```ts
-const runtimeEvidence = Effect.tryPromise(() => Bun.file("./reports/runtime.json").json())
-const routes = HttpApiSpectral.layer(api, { runtimeEvidence })
+const runtimeEvidence = Effect.tryPromise(() => Bun.file("./reports/runtime.json").json());
+const routes = HttpApiSpectral.layer(api, { runtimeEvidence });
 ```
 
 Use the exported `RuntimeEvidence` type when producing a report. The layer validates the decoded object with `HttpApiSpectral.RuntimeEvidence` and rejects extra fields, including nested ones. The host must supply safe display labels. Do not include payloads, headers, secrets, stack traces or unreviewed commands in allowed fields.

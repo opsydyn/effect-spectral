@@ -142,10 +142,11 @@ const guidance = new Map<string, readonly [string, string]>([
       "Verify each output matches exactly one branch of the previous schema.",
     ],
   ],
-])
+]);
+
 export function remediation(code: string) {
   return (
     guidance.get(code) ??
     (["Contract changed", "Review the original contract with affected clients."] as const)
-  )
+  );
 }

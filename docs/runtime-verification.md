@@ -3,7 +3,7 @@
 Use `HttpApiSpectral.verifyResponse` in a test that already owns the request and handler. Supply the Effect group and endpoint identifiers and a fresh Web Response. The identifiers are checked by TypeScript. The API uses Effect 4.2.1 reflection and adds no dependencies or application routes.
 
 ```ts
-const response = await app.handler(new Request("http://localhost/v1/ready"))
+const response = await app.handler(new Request("http://localhost/v1/ready"));
 const observed = await Effect.runPromise(
   HttpApiSpectral.verifyResponse(api, {
     group: "status",
@@ -14,9 +14,9 @@ const observed = await Effect.runPromise(
     checkOpenApi: true,
     expectedMediaType: "application/json",
   }),
-)
-assert.equal(observed.path, "/v1/ready")
-assert.deepEqual(await response.json(), { ready: false, reason: "Service unavailable" })
+);
+assert.equal(observed.path, "/v1/ready");
+assert.deepEqual(await response.json(), { ready: false, reason: "Service unavailable" });
 ```
 
 This example assumes the readiness handler is configured to fail. See the [installed status consumer](../qualification/cli/status.test.ts.in) for the complete setup. The business assertion checks the actual reason string independently of schema validation.
@@ -55,8 +55,8 @@ const observed = await Effect.runPromise(
     maxBodyBytes: 65536,
     checkOpenApi: true,
   }).pipe(Effect.timeout("5 seconds")),
-)
-assert.deepEqual(observed.stream, { mode: "sse", coverage: "sample", count: 2 })
+);
+assert.deepEqual(observed.stream, { mode: "sse", coverage: "sample", count: 2 });
 ```
 
 | Effect declaration | Count and validation                                                                       |

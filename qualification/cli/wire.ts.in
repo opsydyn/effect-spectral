@@ -1,6 +1,7 @@
-import assert from "node:assert/strict"
+import assert from "node:assert/strict";
 
-type Handler = (request: Request) => Promise<Response>
+type Handler = (request: Request) => Promise<Response>;
+
 const accepts = [
   {},
   { accept: "*/*" },
@@ -8,21 +9,24 @@ const accepts = [
   { accept: "application/json" },
   { accept: "application/json;q=1, application/problem+json;q=0.5" },
   { accept: "application/problem+json;q=0, text/plain;q=1" },
-] as const
+] as const;
+
 async function check(handler: Handler, headers: HeadersInit) {
-  const response = await handler(new Request("http://localhost/books", { headers }))
-  assert.equal(response.status, 404, "HTTP status drift")
-  const media = response.headers.get("content-type")?.split(";")[0]?.trim().toLowerCase()
-  assert.equal(media, "application/problem+json", "Media type drift")
+  const response = await handler(new Request("http://localhost/books", { headers }));
+  assert.equal(response.status, 404, "HTTP status drift");
+  const media = response.headers.get("content-type")?.split(";")[0]?.trim().toLowerCase();
+  assert.equal(media, "application/problem+json", "Media type drift");
   assert.deepEqual(
     await response.json(),
     { type: "about:blank", title: "Not Found", status: 404 },
     "Problem body drift",
-  )
+  );
 }
+
 export async function probe(handler: Handler) {
   for (const headers of accepts) {
-    await check(handler, headers)
+    await check(handler, headers);
   }
-  console.log("GET /books returned the declared 404 problem across six Accept cases")
+
+  console.log("GET /books returned the declared 404 problem across six Accept cases");
 }

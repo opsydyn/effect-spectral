@@ -41,10 +41,10 @@ The checker flags composition at the root or standard members, ignored constrain
 ## Use native Effect encoding
 
 ```ts
-import { HttpApiEndpoint, HttpApiError, HttpApiSchema } from "effect/http-api"
+import { HttpApiEndpoint, HttpApiError, HttpApiSchema } from "effect/http-api";
 
-const missing = HttpApiError.NotFound.pipe(HttpApiSchema.asProblem({ title: "Not Found" }))
-const lookup = HttpApiEndpoint.get("find", "/books", { error: missing })
+const missing = HttpApiError.NotFound.pipe(HttpApiSchema.asProblem({ title: "Not Found" }));
+const lookup = HttpApiEndpoint.get("find", "/books", { error: missing });
 ```
 
 Effect 4.2.1 emits a local component with a fixed status and title for this example. The [installed consumer](../qualification/cli/problem.test.ts.in) checks the generated document against the served specification, then verifies the actual 404 response has the problem media type and the expected three members. For a custom body use a structured schema with `HttpApiSchema.status` and `HttpApiSchema.asJson({ contentType: "application/problem+json" })`. Changing media or replacing an existing error body can break clients. Run the separate compatibility comparison first.

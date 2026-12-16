@@ -191,4 +191,4 @@ footer{padding:24px 0 44px}
  .brand{font-size:14px}
  header nav{gap:8px}
 }
-`
+`;

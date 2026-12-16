@@ -1,22 +1,34 @@
-import { capture, verify } from "./registry-snapshot.js"
-import { readRegistry } from "./registry-reader.js"
-import * as NodeChildProcessSpawner from "@effect/platform-node-shared/NodeChildProcessSpawner"
-import * as NodeFileSystem from "@effect/platform-node-shared/NodeFileSystem"
-import * as NodePath from "@effect/platform-node-shared/NodePath"
-import * as NodeStdio from "@effect/platform-node-shared/NodeStdio"
-import * as NodeTerminal from "@effect/platform-node-shared/NodeTerminal"
-import { Console, Data, Effect, FileSystem, JsonSchema, Layer, Match, Option, Schema } from "effect"
-import { Argument, CliConfig, CliOutput, Command, GlobalFlag } from "effect/cli"
-import { documentation } from "./coverage.js"
-import { inspectDocumentation } from "./lint.js"
-import { policySchema, resolvePolicy } from "./policy.js"
-import { evaluateRegistry, evaluateService, triangleEvidence } from "./runtime.js"
-import { reviewedComparison } from "./cli.js"
+import * as NodeChildProcessSpawner from "@effect/platform-node-shared/NodeChildProcessSpawner";
+import * as NodeFileSystem from "@effect/platform-node-shared/NodeFileSystem";
+import * as NodePath from "@effect/platform-node-shared/NodePath";
+import * as NodeStdio from "@effect/platform-node-shared/NodeStdio";
+import * as NodeTerminal from "@effect/platform-node-shared/NodeTerminal";
+import {
+  Console,
+  Data,
+  Effect,
+  FileSystem,
+  JsonSchema,
+  Layer,
+  Match,
+  Option,
+  Schema,
+} from "effect";
+import { Argument, CliConfig, CliOutput, Command, GlobalFlag } from "effect/cli";
+
+import { reviewedComparison } from "./cli.js";
+import { documentation } from "./coverage.js";
+import { inspectDocumentation } from "./lint.js";
+import { policySchema, resolvePolicy } from "./policy.js";
+import { readRegistry } from "./registry-reader.js";
+import { capture, verify } from "./registry-snapshot.js";
+import { evaluateRegistry, evaluateService, triangleEvidence } from "./runtime.js";
 
 const platform = Layer.provideMerge(
   NodeChildProcessSpawner.layer,
   Layer.mergeAll(NodeFileSystem.layer, NodePath.layer, NodeStdio.layer, NodeTerminal.layer),
-)
+);
+
 // Effect prints implicit help on stdout by default. Only requested output belongs there.
 const present = Match.type<CliOutput.Presenter.Event>().pipe(
   Match.when({ _tag: "Help", reason: "Implicit" }, () =>
@@ -26,68 +38,83 @@ const present = Match.type<CliOutput.Presenter.Event>().pipe(
     Console.error("Invalid arguments. Run " + commandPath.join(" ") + " --help for usage."),
   ),
   Match.orElse(CliOutput.defaultPresenter.present),
-)
+);
+
 const cli = Layer.mergeAll(
   platform,
   CliOutput.layerPresenter({ present }),
   CliConfig.layer({
     builtIns: [GlobalFlag.Help, GlobalFlag.Version, GlobalFlag.Completions],
   }),
-)
-const decodeSpec = Schema.decodeUnknownEffect(Schema.fromJsonString(documentation))
+);
+
+const decodeSpec = Schema.decodeUnknownEffect(Schema.fromJsonString(documentation));
+
 const decodePolicy = Schema.decodeUnknownEffect(Schema.fromJsonString(policySchema), {
   onExcessProperty: "error",
-})
-const encode = Schema.encodeEffect(Schema.fromJsonString(Schema.Unknown))
+});
+
+const encode = Schema.encodeEffect(Schema.fromJsonString(Schema.Unknown));
+
 class Blocked extends Data.TaggedClass("Blocked") {}
+
 class InvalidInput extends Data.TaggedError("InvalidInput")<{
-  readonly message: string
-  readonly cause: unknown
+  readonly message: string;
+  readonly cause: unknown;
 }> {}
+
 function* load(path: string) {
-  const fs = yield* FileSystem.FileSystem
-  const bytes = yield* fs.readFile(path)
-  const text = yield* Effect.try(() => new TextDecoder("utf-8", { fatal: true }).decode(bytes))
-  return { bytes, text }
+  const fs = yield* FileSystem.FileSystem;
+  const bytes = yield* fs.readFile(path);
+  const text = yield* Effect.try(() => new TextDecoder("utf-8", { fatal: true }).decode(bytes));
+  return { bytes, text };
 }
-const read = Effect.fnUntraced(load)
+
+const read = Effect.fnUntraced(load);
+
 function* print(report: { readonly passed: boolean }) {
-  const json = yield* encode(report)
+  const json = yield* encode(report);
   yield* Effect.filterOrFail(
     Console.log(json),
     () => report.passed,
     () => new Blocked(),
-  )
+  );
 }
-const output = Effect.fnUntraced(print)
+
+const output = Effect.fnUntraced(print);
+
 function loadPolicy(path: string) {
   return read(path).pipe(
     Effect.map((file) => file.text),
     Effect.flatMap(decodePolicy),
-  )
+  );
 }
+
 function* lintInput({
   spec,
   policy,
 }: {
-  readonly spec: string
-  readonly policy: Option.Option<string>
+  readonly spec: string;
+  readonly policy: Option.Option<string>;
 }) {
-  const document = yield* decodeSpec((yield* read(spec)).text)
+  const document = yield* decodeSpec((yield* read(spec)).text);
   const options = yield* Option.match(policy, {
     onNone: () => Effect.succeed({}),
     onSome: loadPolicy,
-  })
-  return yield* inspectDocumentation(document, resolvePolicy({ preset: "strict", ...options }))
+  });
+  return yield* inspectDocumentation(document, resolvePolicy({ preset: "strict", ...options }));
 }
+
 const lintError = Effect.mapError(
   (cause) =>
     new InvalidInput({
       cause,
       message: "effect-spectral lint failed. Check the OpenAPI 3.1 JSON and policy file.",
     }),
-)
-const lint = Effect.fnUntraced(lintInput, lintError, Effect.flatMap(output))
+);
+
+const lint = Effect.fnUntraced(lintInput, lintError, Effect.flatMap(output));
+
 const lintCommand = Command.make(
   "lint",
   {
@@ -100,85 +127,105 @@ const lintCommand = Command.make(
     ),
   },
   lint,
-).pipe(Command.withDescription("Check documentation and write a JSON quality report."))
+).pipe(Command.withDescription("Check documentation and write a JSON quality report."));
+
 const decodeEvidence = Schema.decodeUnknownEffect(Schema.fromJsonString(triangleEvidence), {
   onExcessProperty: "error",
-})
+});
+
 function* validateEvidence({ file }: { readonly file: string }) {
-  const input = yield* read(file)
-  const value = yield* decodeEvidence(input.text)
+  const input = yield* read(file);
+  const value = yield* decodeEvidence(input.text);
   const summary = {
     version: value.version,
     valid: true,
     checks: value.checks.length,
     mutation: Boolean(value.mutation),
-  }
-  const json = yield* encode(summary)
-  yield* Console.log(json)
+  };
+  const json = yield* encode(summary);
+  yield* Console.log(json);
 }
+
 const evidenceError = Effect.mapError(
   (cause) =>
     new InvalidInput({
       cause,
       message: "Invalid Triangle of Trust evidence. Check the version 1 file.",
     }),
-)
-const validateEvidenceHandler = Effect.fnUntraced(validateEvidence, evidenceError)
+);
+
+const validateEvidenceHandler = Effect.fnUntraced(validateEvidence, evidenceError);
+
 const evidenceCommand = Command.make(
   "evidence",
   { file: Argument.String("evidence.json") },
   validateEvidenceHandler,
 ).pipe(
   Command.withDescription("Validate a portable evidence file. Does not enforce test outcomes."),
-)
+);
+
 function* registryFile({ file }: { readonly file: string }) {
-  const entries = yield* readRegistry(file)
-  return yield* evaluateRegistry(entries)
+  const entries = yield* readRegistry(file);
+  return yield* evaluateRegistry(entries);
 }
+
 const registryError = Effect.mapError(
   (cause) =>
     new InvalidInput({
       cause,
       message: "Invalid or unavailable service registry. Check the manifest.",
     }),
-)
-const checkRegistry = Effect.fnUntraced(registryFile, registryError, Effect.flatMap(output))
+);
+
+const checkRegistry = Effect.fnUntraced(registryFile, registryError, Effect.flatMap(output));
+
 const registryCommand = Command.make(
   "registry-gate",
   { file: Argument.String("services.json") },
   checkRegistry,
-).pipe(Command.withDescription("Evaluate every registered service and write one JSON gate report."))
-const parseProfile = Schema.decodeUnknownEffect(Schema.fromJsonString(Schema.Unknown))
+).pipe(
+  Command.withDescription("Evaluate every registered service and write one JSON gate report."),
+);
+
+const parseProfile = Schema.decodeUnknownEffect(Schema.fromJsonString(Schema.Unknown));
+
 function* reportFile(path: string) {
-  const file = yield* read(path)
-  return yield* decodeEvidence(file.text)
+  const file = yield* read(path);
+  return yield* decodeEvidence(file.text);
 }
-const readReport = Effect.fnUntraced(reportFile)
+
+const readReport = Effect.fnUntraced(reportFile);
+
 function readBaseline(path: string) {
-  return readReport(path).pipe(Effect.map((baseline) => ({ baseline })))
+  return readReport(path).pipe(Effect.map((baseline) => ({ baseline })));
 }
+
 type ServiceFiles = {
-  readonly profile: string
-  readonly candidate: string
-  readonly baseline: Option.Option<string>
-}
+  readonly profile: string;
+  readonly candidate: string;
+  readonly baseline: Option.Option<string>;
+};
+
 function* serviceFiles(files: ServiceFiles) {
-  const profile = yield* parseProfile((yield* read(files.profile)).text)
-  const candidate = yield* reportFile(files.candidate)
+  const profile = yield* parseProfile((yield* read(files.profile)).text);
+  const candidate = yield* reportFile(files.candidate);
   const previous = yield* Option.match(files.baseline, {
     onNone: () => Effect.succeed({}),
     onSome: readBaseline,
-  })
-  return yield* evaluateService({ profile, candidate, ...previous })
+  });
+  return yield* evaluateService({ profile, candidate, ...previous });
 }
+
 const serviceError = Effect.mapError(
   (cause) =>
     new InvalidInput({
       cause,
       message: "Invalid service profile or evidence. Check the input files.",
     }),
-)
-const checkService = Effect.fnUntraced(serviceFiles, serviceError, Effect.flatMap(output))
+);
+
+const checkService = Effect.fnUntraced(serviceFiles, serviceError, Effect.flatMap(output));
+
 const serviceCommand = Command.make(
   "service-gate",
   {
@@ -191,26 +238,31 @@ const serviceCommand = Command.make(
   Command.withDescription(
     "Evaluate candidate evidence against a service profile and optional baseline.",
   ),
-)
+);
+
 function* schemaDocument() {
   const { schema, definitions } = Schema.toJsonSchemaDocument(triangleEvidence, {
     onExcessProperty: "error",
-  })
-  const doc = { $schema: JsonSchema.META_SCHEMA_URI_DRAFT_2020_12, ...schema, $defs: definitions }
-  const json = yield* encode(doc)
-  yield* Console.log(json)
+  });
+  const doc = { $schema: JsonSchema.META_SCHEMA_URI_DRAFT_2020_12, ...schema, $defs: definitions };
+  const json = yield* encode(doc);
+  yield* Console.log(json);
 }
-const schemaDocumentHandler = Effect.fnUntraced(schemaDocument, evidenceError)
+
+const schemaDocumentHandler = Effect.fnUntraced(schemaDocument, evidenceError);
+
 const schemaCommand = Command.make("evidence-schema", {}, schemaDocumentHandler).pipe(
   Command.withDescription("Write the structural JSON Schema for portable evidence v1."),
-)
+);
+
 type CompareInput = {
-  readonly baseline: string
-  readonly candidate: string
-  readonly review: string
-}
+  readonly baseline: string;
+  readonly candidate: string;
+  readonly review: string;
+};
+
 function integrityCommands(hash: (bytes: Uint8Array) => string) {
-  const file = Argument.String("services.json")
+  const file = Argument.String("services.json");
   const fail = Effect.mapError(
     (cause) =>
       new InvalidInput({
@@ -218,21 +270,21 @@ function integrityCommands(hash: (bytes: Uint8Array) => string) {
         message:
           "Invalid registry snapshot or input. Check pins, profiles and full evidence revisions.",
       }),
-  )
+  );
   const take = Effect.fnUntraced(
     function* ({ file: path }: { readonly file: string }) {
-      return yield* capture(path, hash)
+      return yield* capture(path, hash);
     },
     fail,
     Effect.flatMap(output),
-  )
+  );
   const check = Effect.fnUntraced(
     function* (args: Parameters<typeof verify>[0]) {
-      return yield* verify(args, hash)
+      return yield* verify(args, hash);
     },
     fail,
     Effect.flatMap(output),
-  )
+  );
   return [
     Command.make("registry-snapshot", { file }, take).pipe(
       Command.withDescription("Record exact registry artifact digests and revisions for review."),
@@ -250,23 +302,25 @@ function integrityCommands(hash: (bytes: Uint8Array) => string) {
         "Verify approved bytes and compare optional previous service outcomes.",
       ),
     ),
-  ] as const
+  ] as const;
 }
+
 function commands(digest: (bytes: Uint8Array) => string) {
   function* compareInput({ baseline, candidate, review }: CompareInput) {
-    const before = yield* read(baseline)
-    const after = yield* read(candidate)
-    const approval = yield* read(review)
-    return yield* reviewedComparison(before, after, approval.text, digest)
+    const before = yield* read(baseline);
+    const after = yield* read(candidate);
+    const approval = yield* read(review);
+    return yield* reviewedComparison(before, after, approval.text, digest);
   }
+
   const compareError = Effect.mapError(
     (cause) =>
       new InvalidInput({
         cause,
         message: "effect-spectral compare failed. Check the snapshots, digests and review file.",
       }),
-  )
-  const compare = Effect.fnUntraced(compareInput, compareError, Effect.flatMap(output))
+  );
+  const compare = Effect.fnUntraced(compareInput, compareError, Effect.flatMap(output));
   const compareCommand = Command.make(
     "compare",
     {
@@ -277,7 +331,7 @@ function commands(digest: (bytes: Uint8Array) => string) {
       ),
     },
     compare,
-  ).pipe(Command.withDescription("Compare snapshots and write a reviewed JSON report."))
+  ).pipe(Command.withDescription("Compare snapshots and write a reviewed JSON report."));
   return Command.make("effect-spectral").pipe(
     Command.withDescription(
       "Inspect Effect HTTP APIs. Exit 0 on pass, 1 when blocked and 2 on input or execution failure.",
@@ -301,18 +355,21 @@ function commands(digest: (bytes: Uint8Array) => string) {
         description: "Check compatibility",
       },
     ]),
-  )
+  );
 }
-const provideCli = Effect.provide(cli)
+
+const provideCli = Effect.provide(cli);
+
 function failed(message: string) {
-  return Console.error(message).pipe(Effect.map(() => 2))
+  return Console.error(message).pipe(Effect.map(() => 2));
 }
+
 export async function main(
   argv: readonly string[],
   version: string,
   digest: (bytes: Uint8Array) => string,
 ) {
-  const run = Command.runWith(commands(digest), { version })
+  const run = Command.runWith(commands(digest), { version });
   const task = run(argv).pipe(
     provideCli,
     Effect.map(() => 0),
@@ -322,6 +379,6 @@ export async function main(
       ShowHelp: () => Effect.succeed(2),
     }),
     Effect.catchCause(() => failed("effect-spectral failed. Check the command and runtime.")),
-  )
-  return await Effect.runPromise(task)
+  );
+  return await Effect.runPromise(task);
 }

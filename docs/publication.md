@@ -27,9 +27,9 @@ See the [documented Effect fixture](../apps/dev-app/test/cli/clean.ts) for all s
 const policy = {
   preset: "recommended",
   rules: { "effect-group-description": "warn", "effect-operation-summary": "error" },
-} as const
-const { document, report } = await Effect.runPromise(HttpApiSpectral.audit(api, policy))
-const quality = HttpApiSpectral.layer(api, policy)
+} as const;
+const { document, report } = await Effect.runPromise(HttpApiSpectral.audit(api, policy));
+const quality = HttpApiSpectral.layer(api, policy);
 ```
 
 Overrides win over the preset. Severity descends from `error` through `warn`, `info` and `hint`. Use `off` to omit a rule. Set `failOn` to the least severe finding that blocks publication or `never` to collect findings only. Unknown keys and invalid values fail policy validation. The options accept data for built-in rules only.

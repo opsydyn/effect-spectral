@@ -1,26 +1,34 @@
-import { Api } from "../control/src/server/Api.ts"
-import { Api as Native } from "../src/server/Api.ts"
-import { HttpApiSpectral } from "@opsydyn/effect-spectral"
-import { Effect } from "effect"
-import assert from "node:assert/strict"
-const beta = await Bun.file("beta.json").json()
-const { document, report } = await Effect.runPromise(HttpApiSpectral.audit(Api))
-const strict = await Effect.runPromise(HttpApiSpectral.lint(Api, { preset: "strict" }))
-assert.equal(Object.keys(document.paths).length, 4)
-assert.equal(report.findings.length, 9)
+import assert from "node:assert/strict";
+
+import { HttpApiSpectral } from "@opsydyn/effect-spectral";
+import { Effect } from "effect";
+
+import { Api } from "../control/src/server/Api.ts";
+import { Api as Native } from "../src/server/Api.ts";
+
+const beta = await Bun.file("beta.json").json();
+const { document, report } = await Effect.runPromise(HttpApiSpectral.audit(Api));
+const strict = await Effect.runPromise(HttpApiSpectral.lint(Api, { preset: "strict" }));
+assert.equal(Object.keys(document.paths).length, 4);
+assert.equal(report.findings.length, 9);
+
 const adoption = (finding: { readonly code: string }) =>
-  Object.is(finding.code, "rfc9457-problem-details")
-assert.equal(strict.findings.length, 16)
-assert.equal(strict.findings.filter(adoption).length, 3)
+  Object.is(finding.code, "rfc9457-problem-details");
+
+assert.equal(strict.findings.length, 16);
+assert.equal(strict.findings.filter(adoption).length, 3);
+
 for (const snapshot of [beta, document]) {
   assert.deepEqual(
     (await Effect.runPromise(HttpApiSpectral.compare(snapshot, structuredClone(snapshot)))).changes,
     [],
-  )
+  );
 }
-const migration = await Effect.runPromise(HttpApiSpectral.compare(beta, document))
-const fields = ["eastings", "northings", "index_of_multiple_deprivation", "senedd_constituency_no"]
-const paths = { schema: "/responses/200/content/application~1json/schema" }
+
+const migration = await Effect.runPromise(HttpApiSpectral.compare(beta, document));
+const fields = ["eastings", "northings", "index_of_multiple_deprivation", "senedd_constituency_no"];
+const paths = { schema: "/responses/200/content/application~1json/schema" };
+
 assert.deepEqual(
   migration.changes.map(({ code, pointer }) => [code, pointer]),
   [
@@ -33,36 +41,45 @@ assert.deepEqual(
       "/paths/~1postcodes/post" + paths.schema + "/items/properties/result/oneOf",
     ],
   ],
-)
-console.log("Postcodes migration requires review", migration.changes)
+);
 
-const native = await Effect.runPromise(HttpApiSpectral.audit(Native))
-const publication = await Effect.runPromise(HttpApiSpectral.lint(Native, { preset: "strict" }))
-assert.deepEqual(native.document, await Bun.file("candidate.json").json())
-assert.equal(native.report.findings.length, 9)
-assert.equal(publication.findings.length, 17)
-assert.equal(publication.findings.filter(adoption).length, 3)
+console.log("Postcodes migration requires review", migration.changes);
+
+const native = await Effect.runPromise(HttpApiSpectral.audit(Native));
+const publication = await Effect.runPromise(HttpApiSpectral.lint(Native, { preset: "strict" }));
+assert.deepEqual(native.document, await Bun.file("candidate.json").json());
+assert.equal(native.report.findings.length, 9);
+assert.equal(publication.findings.length, 17);
+assert.equal(publication.findings.filter(adoption).length, 3);
+
 const identity = await Effect.runPromise(
   HttpApiSpectral.compare(native.document, structuredClone(native.document)),
-)
-assert.deepEqual(identity.changes, [])
-const actual = await Effect.runPromise(HttpApiSpectral.compare(beta, native.document))
+);
+
+assert.deepEqual(identity.changes, []);
+const actual = await Effect.runPromise(HttpApiSpectral.compare(beta, native.document));
+
 const opened = (prefix: string, suffix = "") => [
   "response-object-opened",
   "/paths/" + prefix + paths.schema + suffix + "/additionalProperties",
-]
-const postcode = { root: "~1postcodes~1{postcode}/get" }
+];
+
+const postcode = { root: "~1postcodes~1{postcode}/get" };
+
 const expected = [
   ...migration.changes.map(({ code, pointer }) => [code, pointer]),
   opened(postcode.root),
   opened(postcode.root, "/properties/codes"),
   opened("~1postcodes/post", "/items"),
   opened("~1places~1{code}/get"),
-]
-assert.ok(!actual.passed)
-assert.equal(actual.changes.length, 9)
+];
+
+assert.ok(!actual.passed);
+assert.equal(actual.changes.length, 9);
+
 assert.deepEqual(
   new Set(actual.changes.map(({ code, pointer }) => [code, pointer])),
   new Set(expected),
-)
-console.log("Native Postcodes upgrade requires review", actual.changes)
+);
+
+console.log("Native Postcodes upgrade requires review", actual.changes);

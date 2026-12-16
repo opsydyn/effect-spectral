@@ -1,47 +1,54 @@
-import assert from "node:assert/strict"
-import { createConnection } from "node:net"
-import { HttpApiSpectral, type WebSocketEvent } from "@opsydyn/effect-spectral"
-import { Effect, Match, Schema } from "effect"
-import { Base64 } from "effect/encoding"
-import { HttpApi, HttpApiEndpoint, HttpApiGroup, HttpApiSchema } from "effect/http-api"
+import assert from "node:assert/strict";
+import { createConnection } from "node:net";
+
+import { HttpApiSpectral, type WebSocketEvent } from "@opsydyn/effect-spectral";
+import { Effect, Match, Schema } from "effect";
+import { Base64 } from "effect/encoding";
+import { HttpApi, HttpApiEndpoint, HttpApiGroup, HttpApiSchema } from "effect/http-api";
 
 const endpoint = HttpApiEndpoint.get("events", "/events", {
   success: HttpApiSchema.StreamSse({ data: Schema.Int }),
-})
-const api = HttpApi.make("Test").add(HttpApiGroup.make("feed").add(endpoint))
-const cursors: Array<string | null> = []
+});
+
+const api = HttpApi.make("Test").add(HttpApiGroup.make("feed").add(endpoint));
+const cursors: Array<string | null> = [];
+
 function feed(request: Request) {
-  const cursor = request.headers.get("last-event-id")
-  cursors.push(cursor)
+  const cursor = request.headers.get("last-event-id");
+  cursors.push(cursor);
   const data = Match.value(cursor).pipe(
     Match.when(null, () => "id: a\ndata: 1\n\n"),
     Match.orElse(() => "id: b\ndata: 2\n\n"),
-  )
-  return new Response(data, { headers: { "content-type": "text/event-stream" } })
+  );
+  return new Response(data, { headers: { "content-type": "text/event-stream" } });
 }
+
 function serve(request: Request, host: Bun.Server<undefined>) {
-  const path = new URL(request.url).pathname
+  const path = new URL(request.url).pathname;
   const switched = Match.type<boolean>().pipe(
     Match.when(Boolean, () => undefined),
     Match.orElse(() => new Response(null, { status: 400 })),
-  )
+  );
   return Match.value(path).pipe(
     Match.when("/events", () => feed(request)),
     Match.orElse(() => switched(host.upgrade(request))),
-  )
+  );
 }
-const transcript: Array<WebSocketEvent> = []
+
+const transcript: Array<WebSocketEvent> = [];
+
 const server = Bun.serve({
   hostname: "127.0.0.1",
   port: 0,
   fetch: serve,
   websocket: {
     message(socket, data) {
-      transcript.push({ type: "message", from: "client", data })
-      socket.send('{"price":10}')
+      transcript.push({ type: "message", from: "client", data });
+      socket.send('{"price":10}');
     },
   },
-})
+});
+
 async function resume() {
   const journey = HttpApiSpectral.verifySse(api, {
     group: "feed",
@@ -50,96 +57,108 @@ async function resume() {
     maxReconnects: 1,
     retryDelayMs: 1,
     connect: ({ headers, signal }) => fetch(new URL("/events", server.url), { headers, signal }),
-  })
-  const checked = journey.pipe(Effect.timeout("5 seconds"))
-  assert.deepEqual(await Effect.runPromise(checked), { attempts: 2, count: 2 })
-  assert.deepEqual(cursors, [null, "a"])
+  });
+  const checked = journey.pipe(Effect.timeout("5 seconds"));
+  assert.deepEqual(await Effect.runPromise(checked), { attempts: 2, count: 2 });
+  assert.deepEqual(cursors, [null, "a"]);
 }
+
 async function capture(requestHeaders: Headers) {
   const socket = createConnection({
     host: "127.0.0.1",
     port: Number(server.port),
     signal: AbortSignal.timeout(5000),
-  })
-  const fields = Array.from(requestHeaders, ([name, value]) => name + ": " + value)
-  socket.write(["GET /ws HTTP/1.1", ...fields, "", ""].join("\r\n"))
+  });
+  const fields = Array.from(requestHeaders, ([name, value]) => name + ": " + value);
+  socket.write(["GET /ws HTTP/1.1", ...fields, "", ""].join("\r\n"));
+
   async function read() {
-    const chunks = socket[Symbol.asyncIterator]()
-    let value = String()
+    const chunks = socket[Symbol.asyncIterator]();
+    let value = String();
+
     while (!value.includes("\r\n\r\n")) {
-      const chunk = await chunks.next()
-      assert.ok(!chunk.done)
-      value += chunk.value.toString("latin1")
+      const chunk = await chunks.next();
+      assert.ok(!chunk.done);
+      value += chunk.value.toString("latin1");
     }
-    return value
+
+    return value;
   }
-  const head = await read().finally(() => socket.destroy())
-  const [line, ...lines] = head.split("\r\n")
-  const responseHeaders = new Headers()
+
+  const head = await read().finally(() => socket.destroy());
+  const [line, ...lines] = head.split("\r\n");
+  const responseHeaders = new Headers();
+
   for (const header of lines.filter((value) => value.includes(":"))) {
-    const split = header.indexOf(":")
-    responseHeaders.append(header.slice(0, split), header.slice(split + 1))
+    const split = header.indexOf(":");
+    responseHeaders.append(header.slice(0, split), header.slice(split + 1));
   }
-  return { status: Number(line?.split(" ")[1]), responseHeaders }
+
+  return { status: Number(line?.split(" ")[1]), responseHeaders };
 }
+
 async function upgrade() {
-  const key = crypto.getRandomValues(new Uint8Array(16))
+  const key = crypto.getRandomValues(new Uint8Array(16));
   const requestHeaders = new Headers({
     host: server.url.host,
     connection: "Upgrade",
     upgrade: "websocket",
     "sec-websocket-version": "13",
     "sec-websocket-key": Base64.encode(key),
-  })
-  const pair = await capture(requestHeaders)
-  const check = HttpApiSpectral.verifyWebSocketUpgrade({ method: "GET", requestHeaders, ...pair })
-  assert.deepEqual(await Effect.runPromise(check), { status: 101, protocol: null })
+  });
+  const pair = await capture(requestHeaders);
+  const check = HttpApiSpectral.verifyWebSocketUpgrade({ method: "GET", requestHeaders, ...pair });
+  assert.deepEqual(await Effect.runPromise(check), { status: 101, protocol: null });
 }
+
 async function exchange() {
-  const url = new URL("/ws", server.url)
-  url.protocol = "ws:"
-  const client = new WebSocket(url)
-  const end = Promise.withResolvers<CloseEvent>()
-  const cancel = AbortSignal.timeout(5000)
-  const timeout = () => end.reject(new Error("WebSocket timeout"))
-  cancel.addEventListener("abort", timeout)
+  const url = new URL("/ws", server.url);
+  url.protocol = "ws:";
+  const client = new WebSocket(url);
+  const end = Promise.withResolvers<CloseEvent>();
+  const cancel = AbortSignal.timeout(5000);
+  const timeout = () => end.reject(new Error("WebSocket timeout"));
+  cancel.addEventListener("abort", timeout);
   client.onopen = () => {
-    transcript.push({ type: "open" })
-    client.send('{"subscribe":"book"}')
-  }
+    transcript.push({ type: "open" });
+    client.send('{"subscribe":"book"}');
+  };
   client.onmessage = (event) => {
-    transcript.push({ type: "message", from: "server", data: event.data })
-    client.close(1000, "done")
-    transcript.push({ type: "close", from: "client", code: 1000, reason: "done" })
-  }
-  client.onerror = () => end.reject(new Error("socket failure"))
-  client.onclose = (event) => end.resolve(event)
+    transcript.push({ type: "message", from: "server", data: event.data });
+    client.close(1000, "done");
+    transcript.push({ type: "close", from: "client", code: 1000, reason: "done" });
+  };
+  client.onerror = () => end.reject(new Error("socket failure"));
+  client.onclose = (event) => end.resolve(event);
   const closed = await end.promise.finally(() => {
-    cancel.removeEventListener("abort", timeout)
-    client.close()
-  })
-  assert.ok(closed.wasClean)
-  transcript.push({ type: "close", from: "server", code: closed.code, reason: closed.reason })
+    cancel.removeEventListener("abort", timeout);
+    client.close();
+  });
+  assert.ok(closed.wasClean);
+  transcript.push({ type: "close", from: "server", code: closed.code, reason: closed.reason });
 }
+
 async function conversation() {
-  await exchange()
+  await exchange();
   const check = HttpApiSpectral.verifyWebSocketConversation({
     client: Schema.fromJsonString(Schema.Struct({ subscribe: Schema.Literal("book") })),
     server: Schema.fromJsonString(Schema.Struct({ price: Schema.Int })),
     events: transcript,
     expectedMessages: [{ from: "client" }, { from: "server" }],
     expectedClose: { client: 1000, server: 1000 },
-  })
-  const report = await Effect.runPromise(check)
-  assert.equal(report.state, "closed")
-  assert.deepEqual(report.messages, { client: 1, server: 1 })
-  console.log("Verified live WebSocket subscription, reply and clean close", report.closeCodes)
+  });
+  const report = await Effect.runPromise(check);
+  assert.equal(report.state, "closed");
+  assert.deepEqual(report.messages, { client: 1, server: 1 });
+  console.log("Verified live WebSocket subscription, reply and clean close", report.closeCodes);
 }
+
 async function run() {
-  await resume()
-  await upgrade()
-  await conversation()
-  console.log("Verified loopback SSE resume and Bun WebSocket handshake")
+  await resume();
+  await upgrade();
+  await conversation();
+  console.log("Verified loopback SSE resume and Bun WebSocket handshake");
 }
-const stop = { force: true }
-await run().finally(() => server.stop(stop.force))
+
+const stop = { force: true };
+await run().finally(() => server.stop(stop.force));

@@ -1,72 +1,83 @@
-import assert from "node:assert/strict"
-import { Schema } from "effect"
-import { BulkLookupRequest } from "../generated/PostcodesProduction.ts"
-import { PostcodeResult, BulkLookupItem, OutcodeResult, PlaceResult } from "../src/Results.ts"
+import assert from "node:assert/strict";
 
-const example = Schema.Record(Schema.String, Schema.Unknown)
+import { Schema } from "effect";
+
+import { BulkLookupRequest } from "../generated/PostcodesProduction.ts";
+import { BulkLookupItem, OutcodeResult, PlaceResult, PostcodeResult } from "../src/Results.ts";
+
+const example = Schema.Record(Schema.String, Schema.Unknown);
+
 const fixture = Schema.Struct({
   postcode: Schema.StructWithRest(Schema.Struct({ postcode: Schema.String, codes: example }), [
     example,
   ]),
   place: example,
   outcode: example,
-})
-const decode = Schema.decodeUnknownSync(fixture)
-const { postcode, place, outcode } = decode(await Bun.file("examples.json").json())
-const side = Schema.decodeUnknownSync(Schema.Literals(["beta", "candidate"]))
-const runtime = side(Bun.argv[2])
-const parseScenario = Schema.decodeUnknownSync(Schema.Literals(["original", "closed"]))
-const scenario = parseScenario(Bun.argv[3])
-const current = { beta: false, candidate: true }[runtime]
-const closed = { original: false, closed: true }[scenario]
-const preserve = current && !closed
-const isPostcode = Schema.is(PostcodeResult)
-const isBatch = Schema.is(BulkLookupRequest)
-const isItem = Schema.is(BulkLookupItem)
-const isOutcode = Schema.is(OutcodeResult)
-const extra = { future: "field" }
-const nested = { ...postcode, codes: { ...postcode.codes, ...extra } }
-const request = { postcodes: [postcode.postcode] }
-const item = { query: postcode.postcode, result: postcode }
+});
+
+const decode = Schema.decodeUnknownSync(fixture);
+const { postcode, place, outcode } = decode(await Bun.file("examples.json").json());
+const side = Schema.decodeUnknownSync(Schema.Literals(["beta", "candidate"]));
+const runtime = side(Bun.argv[2]);
+const parseScenario = Schema.decodeUnknownSync(Schema.Literals(["original", "closed"]));
+const scenario = parseScenario(Bun.argv[3]);
+const current = { beta: false, candidate: true }[runtime];
+const closed = { original: false, closed: true }[scenario];
+const preserve = current && !closed;
+const isPostcode = Schema.is(PostcodeResult);
+const isBatch = Schema.is(BulkLookupRequest);
+const isItem = Schema.is(BulkLookupItem);
+const isOutcode = Schema.is(OutcodeResult);
+const extra = { future: "field" };
+const nested = { ...postcode, codes: { ...postcode.codes, ...extra } };
+const request = { postcodes: [postcode.postcode] };
+const item = { query: postcode.postcode, result: postcode };
+
 function checkExtra<A, I>(
   schema: Schema.Codec<A, I>,
   input: Record<string, unknown>,
   preserved = preserve,
 ) {
-  const value = { ...input, ...extra }
-  const decoded = Schema.decodeUnknownSync(schema)(value)
-  const encoded = Schema.encodeUnknownSync(schema)(value)
-  const expected = (preserved && value) || input
-  assert.deepEqual(decoded, expected)
-  assert.deepEqual(encoded, expected)
+  const value = { ...input, ...extra };
+  const decoded = Schema.decodeUnknownSync(schema)(value);
+  const encoded = Schema.encodeUnknownSync(schema)(value);
+  const expected = (preserved && value) || input;
+  assert.deepEqual(decoded, expected);
+  assert.deepEqual(encoded, expected);
 }
-checkExtra(PostcodeResult, postcode)
-checkExtra(BulkLookupItem, item)
-checkExtra(PlaceResult, place)
-checkExtra(BulkLookupRequest, request, current)
-const preservesOutcodeFields = true
-checkExtra(OutcodeResult, outcode, preservesOutcodeFields)
-const encoded = Schema.encodeUnknownSync(PostcodeResult)(nested)
-assert.deepEqual(encoded, (preserve && nested) || postcode)
-const strict = Schema.decodeUnknownSync(PostcodeResult, { onExcessProperty: "error" })
-const nestedItem = { ...item, result: nested }
-const bulk = Schema.encodeUnknownSync(BulkLookupItem)(nestedItem)
-assert.deepEqual(bulk, (preserve && nestedItem) || item)
+
+checkExtra(PostcodeResult, postcode);
+checkExtra(BulkLookupItem, item);
+checkExtra(PlaceResult, place);
+checkExtra(BulkLookupRequest, request, current);
+const preservesOutcodeFields = true;
+checkExtra(OutcodeResult, outcode, preservesOutcodeFields);
+const encoded = Schema.encodeUnknownSync(PostcodeResult)(nested);
+assert.deepEqual(encoded, (preserve && nested) || postcode);
+const strict = Schema.decodeUnknownSync(PostcodeResult, { onExcessProperty: "error" });
+const nestedItem = { ...item, result: nested };
+const bulk = Schema.encodeUnknownSync(BulkLookupItem)(nestedItem);
+assert.deepEqual(bulk, (preserve && nestedItem) || item);
+
 const transfer = {
   candidate: () => Bun.write("../wire.json", Response.json({ encoded, bulk })),
   beta: () => Promise.resolve(),
-}
-await transfer[runtime]()
+};
+
+await transfer[runtime]();
+
 const wire = Schema.decodeUnknownSync(Schema.Struct({ encoded: example, bulk: example }))(
   await Bun.file("../wire.json").json(),
-)
-const inspect = () => strict(wire.encoded)
-const strictItem = Schema.decodeUnknownSync(BulkLookupItem, { onExcessProperty: "error" })
-assert.deepEqual(strict(postcode), postcode)
-assert.deepEqual(strictItem(item), item)
-const verify = ((current || closed) && assert.doesNotThrow) || assert.throws
-verify(inspect)
-verify(() => strictItem(wire.bulk))
+);
+
+const inspect = () => strict(wire.encoded);
+const strictItem = Schema.decodeUnknownSync(BulkLookupItem, { onExcessProperty: "error" });
+assert.deepEqual(strict(postcode), postcode);
+assert.deepEqual(strictItem(item), item);
+const verify = ((current || closed) && assert.doesNotThrow) || assert.throws;
+verify(inspect);
+verify(() => strictItem(wire.bulk));
+
 for (const key of [
   "eastings",
   "northings",
@@ -74,16 +85,19 @@ for (const key of [
   "senedd_constituency_no",
 ]) {
   for (const n of [null, Number.MIN_SAFE_INTEGER, Number.MAX_SAFE_INTEGER]) {
-    assert.ok(isPostcode({ ...postcode, [key]: n }))
+    assert.ok(isPostcode({ ...postcode, [key]: n }));
   }
+
   for (const n of [1.5, Number.MIN_SAFE_INTEGER - 1, Number.MAX_SAFE_INTEGER + 1]) {
-    assert.ok(!isPostcode({ ...postcode, [key]: n }))
+    assert.ok(!isPostcode({ ...postcode, [key]: n }));
   }
 }
+
 for (const count of [0, 1, 100, 101]) {
-  const values = Array.from({ length: count }, () => postcode.postcode)
-  assert.equal(isBatch({ postcodes: values }), count === 1 || count === 100)
+  const values = Array.from({ length: count }, () => postcode.postcode);
+  assert.equal(isBatch({ postcodes: values }), count === 1 || count === 100);
 }
-assert.ok(isItem({ ...item, result: null }))
-assert.ok(!isOutcode(null))
-console.log("Postcodes codec checks passed", runtime, scenario)
+
+assert.ok(isItem({ ...item, result: null }));
+assert.ok(!isOutcode(null));
+console.log("Postcodes codec checks passed", runtime, scenario);

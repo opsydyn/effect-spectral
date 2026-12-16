@@ -12,7 +12,7 @@ const diagnostics = HttpApiSpectral.layer(api, {
     baseline,
     previews: [{ label: "Preview 2.0", document: proposal }],
   },
-})
+});
 ```
 
 With the default quality path, open [the demo](http://127.0.0.1:43980/docs/quality/compatibility) after `bun moon run dev-app:dev`. The Live API view compares the baseline with the OpenAPI generated from the layer's HttpApi. The demo also offers two fixtures. Preview 1.1 requires the page query parameter on GET /tracks. Preview 2.0 removes GET /albums. The status app at port 43984 compares its live contract against the v1 status fixture.

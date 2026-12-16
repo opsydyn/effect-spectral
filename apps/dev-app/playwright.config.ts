@@ -1,4 +1,5 @@
-import { defineConfig } from "@playwright/test"
+import { defineConfig } from "@playwright/test";
+
 export default defineConfig({
   testDir: "./test",
   workers: 1,
@@ -24,4 +25,4 @@ export default defineConfig({
       env: { NODE_ENV: "production", PORT: "43982" },
     },
   ],
-})
+});

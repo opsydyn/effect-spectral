@@ -1,26 +1,35 @@
-import { api, routes } from "#status"
-import { HttpApiSpectral } from "@opsydyn/effect-spectral"
-import { Effect, Layer } from "effect"
-import { HttpRouter } from "effect/http"
-import { HttpApiScalar, OpenApi } from "effect/http-api"
-import assert from "node:assert/strict"
+import assert from "node:assert/strict";
 
-const baseline = await Bun.file("baseline.json").json()
+import { HttpApiSpectral } from "@opsydyn/effect-spectral";
+import { Effect, Layer } from "effect";
+import { HttpRouter } from "effect/http";
+import { HttpApiScalar, OpenApi } from "effect/http-api";
+
+import { api, routes } from "#status";
+
+const baseline = await Bun.file("baseline.json").json();
+
 const development = Layer.mergeAll(
   routes({ available: true }),
   HttpApiScalar.layer(api),
   HttpApiSpectral.layer(api, { preset: "strict", compatibility: { baseline } }),
-)
-const app = HttpRouter.toWebHandler(development, { disableLogger: true })
-const production = HttpRouter.toWebHandler(routes({ available: false }), { disableLogger: true })
+);
+
+const app = HttpRouter.toWebHandler(development, { disableLogger: true });
+const production = HttpRouter.toWebHandler(routes({ available: false }), { disableLogger: true });
+
 const get = (path: string, method = "GET") =>
-  app.handler(new Request("http://localhost" + path, { method }))
+  app.handler(new Request("http://localhost" + path, { method }));
+
 async function checkRoutes() {
-  assert.equal((await production.handler(new Request("http://localhost/docs/quality"))).status, 404)
-  assert.deepEqual(await (await get("/v1/health")).json(), { status: "ok", version: "1.0.0" })
-  assert.deepEqual(await (await get("/v1/ready")).json(), { ready: true })
-  const failure = await production.handler(new Request("http://localhost/v1/ready"))
-  assert.equal(failure.status, 503)
+  assert.equal(
+    (await production.handler(new Request("http://localhost/docs/quality"))).status,
+    404,
+  );
+  assert.deepEqual(await (await get("/v1/health")).json(), { status: "ok", version: "1.0.0" });
+  assert.deepEqual(await (await get("/v1/ready")).json(), { ready: true });
+  const failure = await production.handler(new Request("http://localhost/v1/ready"));
+  assert.equal(failure.status, 503);
   const verified = await Effect.runPromise(
     HttpApiSpectral.verifyResponse(api, {
       group: "status",
@@ -29,44 +38,45 @@ async function checkRoutes() {
       expectedStatus: 503,
       expectedMediaType: "application/json",
     }),
-  )
-  assert.equal(verified.path, "/v1/ready")
-  assert.deepEqual(await failure.json(), { ready: false, reason: "Service unavailable" })
-  assert.equal((await get("/docs")).status, 200)
+  );
+  assert.equal(verified.path, "/v1/ready");
+  assert.deepEqual(await failure.json(), { ready: false, reason: "Service unavailable" });
+  assert.equal((await get("/docs")).status, 200);
   const { report, document } = await Effect.runPromise(
     HttpApiSpectral.audit(api, { preset: "strict" }),
-  )
-  assert.ok(report.passed)
-  assert.equal(report.findings.length, 1)
-  assert.equal(report.findings[0]?.code, "rfc9457-problem-details")
-  assert.equal(report.findings[0]?.severity, "warn")
-  assert.equal(report.findings[0]?.pointer, "/paths/~1v1~1ready/get/responses/503")
-  assert.deepEqual(document, OpenApi.fromApi(api))
-  const served = await (await get("/openapi.json")).json()
-  assert.deepEqual(served, document)
+  );
+  assert.ok(report.passed);
+  assert.equal(report.findings.length, 1);
+  assert.equal(report.findings[0]?.code, "rfc9457-problem-details");
+  assert.equal(report.findings[0]?.severity, "warn");
+  assert.equal(report.findings[0]?.pointer, "/paths/~1v1~1ready/get/responses/503");
+  assert.deepEqual(document, OpenApi.fromApi(api));
+  const served = await (await get("/openapi.json")).json();
+  assert.deepEqual(served, document);
   assert.deepEqual(
     (await (await get("/docs/quality.json")).json()).report.findings,
     report.findings,
-  )
-  assert.equal((await (await get("/docs/quality.json", "POST")).json()).attempt, 2)
-  const same = await Effect.runPromise(HttpApiSpectral.compare(baseline, served))
-  assert.deepEqual(same.changes, [])
-  assert.deepEqual(await (await get("/docs/quality/compatibility.json")).json(), same)
+  );
+  assert.equal((await (await get("/docs/quality.json", "POST")).json()).attempt, 2);
+  const same = await Effect.runPromise(HttpApiSpectral.compare(baseline, served));
+  assert.deepEqual(same.changes, []);
+  assert.deepEqual(await (await get("/docs/quality/compatibility.json")).json(), same);
   assert.match(
     await (await get("/docs/quality/compatibility")).text(),
     /No breaking changes detected/,
-  )
-  const broken = structuredClone(document)
-  assert.ok(broken.paths["/v1/ready"]?.get?.responses?.["503"])
-  Reflect.deleteProperty(broken.paths["/v1/ready"]?.get?.responses ?? {}, "503")
-  const result = await Effect.runPromise(HttpApiSpectral.compare(baseline, broken))
+  );
+  const broken = structuredClone(document);
+  assert.ok(broken.paths["/v1/ready"]?.get?.responses?.["503"]);
+  Reflect.deleteProperty(broken.paths["/v1/ready"]?.get?.responses ?? {}, "503");
+  const result = await Effect.runPromise(HttpApiSpectral.compare(baseline, broken));
   assert.deepEqual(
     result.changes.map(({ code, pointer }) => ({ code, pointer })),
     [{ code: "response-removed", pointer: "/paths/~1v1~1ready/get/responses/503" }],
-  )
-  console.log("Status API passed including declared 503 and removal control")
+  );
+  console.log("Status API passed including declared 503 and removal control");
 }
+
 await checkRoutes().finally(async () => {
-  await app.dispose()
-  await production.dispose()
-})
+  await app.dispose();
+  await production.dispose();
+});

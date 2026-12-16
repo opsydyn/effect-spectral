@@ -16,9 +16,9 @@ const journey = HttpApiSpectral.verifySse(api, {
   maxBodyBytes: 65536,
   checkOpenApi: true,
   connect: ({ headers, signal }) => fetch(url, { headers, signal }),
-})
-const checked = journey.pipe(Effect.timeout("10 seconds"))
-const { attempts, count } = await Effect.runPromise(checked)
+});
+const checked = journey.pipe(Effect.timeout("10 seconds"));
+const { attempts, count } = await Effect.runPromise(checked);
 ```
 
 The connector receives a one-based attempt number, fresh Headers with Accept set to text/event-stream and a per-attempt AbortSignal. Return a fresh Response and give the verifier exclusive ownership. It releases the reader, cancels the body and aborts the signal on each attempt's exit. Forward the signal so an interrupted fetch can stop. Interrupting the Effect during a connection, read or delay prevents another attempt.
@@ -49,8 +49,8 @@ const check = HttpApiSpectral.verifyWebSocketUpgrade({
   status: capture.status,
   responseHeaders: capture.responseHeaders,
   expectedProtocol: "chat",
-})
-const { status, protocol } = await Effect.runPromise(check)
+});
+const { status, protocol } = await Effect.runPromise(check);
 ```
 
 Use Web Headers on both sides. The [RFC 6455 opening handshake](https://www.rfc-editor.org/rfc/rfc6455.html#section-4) check expects GET, a non-empty Host, version 13, a canonical base64 key encoding 16 bytes, a 101 reply and WebSocket Upgrade with a Connection upgrade token on both sides. It computes Sec-WebSocket-Accept from the exact key and the RFC GUID using Web Crypto. It checks a selected subprotocol against the case-sensitive offer list and optional `expectedProtocol`. The result uses `null` when no subprotocol was selected.

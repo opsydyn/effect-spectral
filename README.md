@@ -36,22 +36,22 @@ Use `effect-spectral lint --help` or `effect-spectral compare --help` in a packa
 Use the versions in `.prototools` and follow the [verification steps](#verification) below, including the Chromium install. The check builds the ESM entry point and declarations. From a workspace consumer with Effect and the package installed, use the same contract you pass to Scalar or Swagger.
 
 ```ts
-import { HttpApiSpectral } from "@opsydyn/effect-spectral"
-import { Effect } from "effect"
-import { HttpApi, HttpApiEndpoint, HttpApiGroup, OpenApi } from "effect/http-api"
+import { HttpApiSpectral } from "@opsydyn/effect-spectral";
+import { Effect } from "effect";
+import { HttpApi, HttpApiEndpoint, HttpApiGroup, OpenApi } from "effect/http-api";
 
-const list = HttpApiEndpoint.get("list", "/tracks")
-const tracks = HttpApiGroup.make("tracks")
-const library = HttpApi.make("Library")
-const incomplete = library.add(tracks.add(list))
-const report = await Effect.runPromise(HttpApiSpectral.lint(incomplete))
-console.log(report.findings) // Three warnings, including tracks.list
+const list = HttpApiEndpoint.get("list", "/tracks");
+const tracks = HttpApiGroup.make("tracks");
+const library = HttpApi.make("Library");
+const incomplete = library.add(tracks.add(list));
+const report = await Effect.runPromise(HttpApiSpectral.lint(incomplete));
+console.log(report.findings); // Three warnings, including tracks.list
 
 const documented = list
   .annotate(OpenApi.Summary, "List tracks")
-  .annotate(OpenApi.Description, "Returns all tracks in the library.")
-const api = library.add(tracks.add(documented)).annotate(OpenApi.Description, "Browse music.")
-await Effect.runPromise(HttpApiSpectral.check(api, { failOn: "warn" }))
+  .annotate(OpenApi.Description, "Returns all tracks in the library.");
+const api = library.add(tracks.add(documented)).annotate(OpenApi.Description, "Browse music.");
+await Effect.runPromise(HttpApiSpectral.check(api, { failOn: "warn" }));
 ```
 
 `lint` returns a report. `check` returns the same report on success and fails with `ThresholdError` carrying the report and threshold when any finding meets or exceeds it. The default is `error`. Use `warn` to enforce the three built-in documentation rules. The remaining choices are `info`, `hint` and `never`. Even with `never`, generation, rule setup and engine failures remain typed as `GenerationError`, `RulesetError` and `ExecutionError`.
@@ -93,14 +93,14 @@ The dashboard uses native controls and server-rendered HTML. A clean report keep
 ### Integrate the layer
 
 ```ts
-import { Layer } from "effect"
-import { HttpApiScalar } from "effect/http-api"
+import { Layer } from "effect";
+import { HttpApiScalar } from "effect/http-api";
 
 // Use the same api as HttpApiBuilder.layer(api, { openapiPath: "/openapi.json" }).
 const developmentDocs = Layer.mergeAll(
   HttpApiScalar.layer(api),
   HttpApiSpectral.layer(api, { path: "/docs/quality" }),
-)
+);
 ```
 
 Provide the merged routes to the same router as the API. The path defaults to `/docs/quality`. The JSON route appends `.json`. Navigation assumes Scalar at `/docs` and the contract at `/openapi.json`. Mount only where appropriate. The layer has no built-in authentication. The demo mounts it only under `NODE_ENV=development`, which the Moon dev task explicitly sets.
@@ -143,7 +143,9 @@ bun moon run effect-spectral:test-properties
 bun moon run effect-spectral:test-mutation-effect
 ```
 
-The aggregate check covers strict Oxlint, Oxfmt, Fallow, TypeScript, build, Vitest, XState and Playwright. Use `bun run trust` for [the CI regression gates and consolidated Triangle of Trust report](docs/ci-evidence.md), including scoped mutation testing. Use `bun run format` to apply formatting. Caching is disabled during qualification.
+The aggregate check covers strict Oxlint, Oxfmt, Fallow, TypeScript, build, Vitest, XState and Playwright. Use `bun run trust` for [the CI regression gates and consolidated Triangle of Trust report](docs/ci-evidence.md), including scoped mutation testing. Caching is disabled during qualification.
+
+Use `bun run format` to apply semicolons, group imports and separate blocks with blank lines. Oxfmt handles the layout and import order. A formatting-only Oxlint pass sorts named imports and adds spacing between blocks. Keep imports above re-exports. Side-effect imports retain their order. Run `bun run format:check` to verify without writing. The strict Effect lint check runs separately.
 
 The [initial P1 snapshot](docs/evidence/p1.json) records 12 examples and two properties. The pointer property found a regression on a literal `~0` in a route. The fixed version passes the same seed. The [original P2 snapshot](docs/evidence/p2.json) records the earlier v5 run.
 

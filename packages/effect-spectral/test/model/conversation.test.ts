@@ -1,13 +1,15 @@
-import { campaign, record } from "./measure.js"
-import { expect, it, type TestContext } from "vitest"
-import { Effect, Schema } from "effect"
-import { createMachine, types } from "xstate"
-import { createSut, testPaths, assertTestCoverage, propertyTest } from "@xstate/test"
-import * as fc from "fast-check"
-import { HttpApiSpectral, type WebSocketEvent } from "../../src/index.js"
+import { assertTestCoverage, createSut, propertyTest, testPaths } from "@xstate/test";
+import { Effect, Schema } from "effect";
+import * as fc from "fast-check";
+import { expect, it, type TestContext } from "vitest";
+import { createMachine, types } from "xstate";
 
-const reject = { target: "rejected" } as const
-const invalid = { open: reject, send: reject, receive: reject, leave: reject, shutdown: reject }
+import { HttpApiSpectral, type WebSocketEvent } from "../../src/index.js";
+import { campaign, record } from "./measure.js";
+
+const reject = { target: "rejected" } as const;
+const invalid = { open: reject, send: reject, receive: reject, leave: reject, shutdown: reject };
+
 const model = createMachine({
   id: "conversation",
   schemas: {
@@ -36,32 +38,37 @@ const model = createMachine({
     closed: { on: invalid },
     rejected: {},
   },
-})
-const invalidTransition = Schema.is(Schema.Literal("invalid-transition"))
+});
+
+const invalidTransition = Schema.is(Schema.Literal("invalid-transition"));
+
 async function session() {
-  const capture: Array<WebSocketEvent> = []
+  const capture: Array<WebSocketEvent> = [];
+
   function append(event: WebSocketEvent) {
     return () => {
-      capture.push(event)
-    }
+      capture.push(event);
+    };
   }
+
   async function read() {
     const check = HttpApiSpectral.verifyWebSocketConversation({
       client: Schema.Literal("ask"),
       server: Schema.Literal("reply"),
       events: capture,
       allowPartial: true,
-    })
+    });
     const state = check.pipe(
       Effect.map((result) => result.state),
       Effect.catchIf(
         (error) => invalidTransition(error.reason),
         () => Effect.succeed("rejected" as const),
       ),
-    )
-    const value = await Effect.runPromise(state)
-    return value
+    );
+    const value = await Effect.runPromise(state);
+    return value;
   }
+
   return {
     read,
     events: {
@@ -71,16 +78,20 @@ async function session() {
       leave: append({ type: "close", from: "client", code: 1000 }),
       shutdown: append({ type: "close", from: "server", code: 1001 }),
     },
-  }
+  };
 }
-const sut = createSut(model, { create: session, projectModel: (snapshot) => snapshot.value })
+
+const sut = createSut(model, { create: session, projectModel: (snapshot) => snapshot.value });
+
 async function edges() {
-  const { coverage } = await testPaths(model, { pathGenerator: "edges", sut })
-  expect(coverage.transitions.covered).toHaveLength(25)
-  expect(coverage.states.covered).toHaveLength(6)
-  assertTestCoverage(coverage, { transitions: 1, stateNodes: 1, unknown: "fail" })
+  const { coverage } = await testPaths(model, { pathGenerator: "edges", sut });
+  expect(coverage.transitions.covered).toHaveLength(25);
+  expect(coverage.states.covered).toHaveLength(6);
+  assertTestCoverage(coverage, { transitions: 1, stateNodes: 1, unknown: "fail" });
 }
-it("checks each of five commands in every live or closed state", edges)
+
+it("checks each of five commands in every live or closed state", edges);
+
 it("replays a server-initiated closure and late message", async () => {
   await testPaths(model, {
     sut,
@@ -93,12 +104,14 @@ it("replays a server-initiated closure and late message", async () => {
       { type: "leave" },
       { type: "send" },
     ],
-  })
-})
-const seed = 6455
+  });
+});
+
+const seed = 6455;
+
 async function sequences({ task }: TestContext) {
-  const complete = record(task, model.id, seed)
-  const run = campaign(task, model.id, seed)
+  const complete = record(task, model.id, seed);
+  const run = campaign(task, model.id, seed);
   const { coverage } = await propertyTest(model, {
     sut: { ...sut, complete: run.complete },
     seed,
@@ -112,15 +125,16 @@ async function sequences({ task }: TestContext) {
       leave: fc.constant({}),
       shutdown: fc.constant({}),
     },
-  })
-  complete(coverage)
-  expect(coverage.exploration.completedRuns).toBe(2000)
-  expect(coverage.transitionPairs.covered).toHaveLength(35)
+  });
+  complete(coverage);
+  expect(coverage.exploration.completedRuns).toBe(2000);
+  expect(coverage.transitionPairs.covered).toHaveLength(35);
   assertTestCoverage(coverage, {
     transitions: 1,
     stateNodes: 1,
     transitionPairs: 1,
     unknown: "fail",
-  })
+  });
 }
-it("checks generated lifecycle command sequences", sequences)
+
+it("checks generated lifecycle command sequences", sequences);

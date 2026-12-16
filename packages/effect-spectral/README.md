@@ -43,23 +43,23 @@ Each exception needs a matching change's `code`, exact `pointer` and a nonblank 
 ## Check your first endpoint
 
 ```ts
-import { HttpApiSpectral } from "@opsydyn/effect-spectral"
-import { Effect, Schema } from "effect"
-import { HttpApi, HttpApiEndpoint, HttpApiGroup, OpenApi } from "effect/http-api"
+import { HttpApiSpectral } from "@opsydyn/effect-spectral";
+import { Effect, Schema } from "effect";
+import { HttpApi, HttpApiEndpoint, HttpApiGroup, OpenApi } from "effect/http-api";
 
-const list = HttpApiEndpoint.get("list", "/tracks")
-const group = HttpApiGroup.make("tracks")
-const library = HttpApi.make("Library")
-const draft = library.add(group.add(list))
-const report = await Effect.runPromise(HttpApiSpectral.lint(draft))
-console.log(report.findings.length) // 3
+const list = HttpApiEndpoint.get("list", "/tracks");
+const group = HttpApiGroup.make("tracks");
+const library = HttpApi.make("Library");
+const draft = library.add(group.add(list));
+const report = await Effect.runPromise(HttpApiSpectral.lint(draft));
+console.log(report.findings.length); // 3
 
 const documented = list
   .annotate(OpenApi.Summary, "List tracks")
-  .annotate(OpenApi.Description, "Return every track in the library.")
-const api = library.add(group.add(documented)).annotate(OpenApi.Description, "Browse music.")
-const checked = await Effect.runPromise(HttpApiSpectral.check(api, { failOn: "warn" }))
-console.log(checked.passed) // true
+  .annotate(OpenApi.Description, "Return every track in the library.");
+const api = library.add(group.add(documented)).annotate(OpenApi.Description, "Browse music.");
+const checked = await Effect.runPromise(HttpApiSpectral.check(api, { failOn: "warn" }));
+console.log(checked.passed); // true
 ```
 
 Use `{"preset":"server"}` for deployed HTTP APIs. Missing summaries, empty or blank operation tags (`effect-operation-tags`) and duplicate IDs (`operation-operationId-unique`) are errors. Missing descriptions, operation IDs (`operation-operationId`), 2xx or 3xx responses (`operation-success-response`) and server URLs (`oas3-api-servers`) are warnings. Enable `info-contact` explicitly to require a non-blank name, URL or email. The six new rules are off in recommended and strict. Server leaves publication and Problem Details checks off unless enabled individually.
@@ -70,11 +70,11 @@ The recommended preset warns on missing API descriptions, endpoint summaries and
 const policy = {
   preset: "strict",
   rules: { "effect-group-description": "warn" },
-} as const
+} as const;
 const { document, report: publication } = await Effect.runPromise(
   HttpApiSpectral.audit(api, policy),
-)
-const qualityRoutes = HttpApiSpectral.layer(api, policy)
+);
+const qualityRoutes = HttpApiSpectral.layer(api, policy);
 ```
 
 Overrides accept `error`, `warn`, `info`, `hint` or `off`. Set `failOn` to a severity or `never`. Inspection returns findings even when the threshold fails. Enforcement with `check` fails with a `ThresholdError` carrying the report. Handle `GenerationError`, `RulesetError` and `ExecutionError` separately. Coverage measures whether text is present and cannot establish that the text is accurate.
@@ -93,7 +93,7 @@ const observed = await Effect.runPromise(
     maxBodyBytes: 0,
     checkOpenApi: true,
   }),
-)
+);
 ```
 
 The group and endpoint are Effect identifiers. For a negotiated response, set `expectedMediaType` to the representation your test expects, such as `"application/json"`. Omitting the expectations accepts any declared status and matching representation. The verifier reads a clone, checks the encoded body against the Effect schemas and returns metadata only. Handle `ResponseContractError` in the Effect error channel. Its `reason` separates an undeclared status or media type from a valid declaration that failed your test expectation.
@@ -125,7 +125,7 @@ const conversation = await Effect.runPromise(
       { type: "close", from: "server", code: 1000 },
     ],
   }),
-)
+);
 ```
 
 Omit `expectedMessages` for arbitrary message order or add a `schema` to a step for additional checks. The default `maxMessageBytes` is 1 MiB per message. A complete capture includes an open and one close from each side. Use `allowPartial: true` to inspect a prefix. No messages are accepted once closing starts. Omit a close code for an empty close and use `null` to expect that absence. Handle `WebSocketConversationError` by its zero-based `index` and `reason`. The result reports state, counts and close codes without payloads.
@@ -135,18 +135,18 @@ Omit `expectedMessages` for arbitrary message order or add a `schema` to a step 
 Supply one Layer containing all consumer rules. The example checks the library API above.
 
 ```ts
-import type { OperationRule } from "@opsydyn/effect-spectral"
-import { Layer } from "effect"
+import type { OperationRule } from "@opsydyn/effect-spectral";
+import { Layer } from "effect";
 
 const versioned: OperationRule = {
   id: "library.version",
   severity: "error",
   recommendation: "Prefix public paths with /v1/.",
   inspect: ({ path }) => Effect.succeed(path.startsWith("/v1/") ? null : "Missing API version"),
-}
-const libraryRules = HttpApiSpectral.rulesLayer(versioned)
-const local = await Effect.runPromise(HttpApiSpectral.lint(api).pipe(Effect.provide(libraryRules)))
-const localRoutes = HttpApiSpectral.layer(api).pipe(Layer.provide(libraryRules))
+};
+const libraryRules = HttpApiSpectral.rulesLayer(versioned);
+const local = await Effect.runPromise(HttpApiSpectral.lint(api).pipe(Effect.provide(libraryRules)));
+const localRoutes = HttpApiSpectral.layer(api).pipe(Layer.provide(libraryRules));
 ```
 
 The unversioned example fails its threshold. Use the same Layer for `audit` or `check`. Each callback receives a copy of the path, uppercase method, operation ID, summary, description and response status keys. Return an Effect producing null or one non-blank message. Messages and recommendations are limited to 1,024 characters. IDs start with a lowercase ASCII letter and allow letters, digits, dots and hyphens up to 80 characters. Built-in IDs and duplicate IDs are reserved.
@@ -176,8 +176,8 @@ Keep these routes private. The layer provides no authentication. Leave it unmoun
 Supply a trusted Effect through `runtimeEvidence`. This example attaches the successful conversation example above to the quality dashboard as a recorded sample.
 
 ```ts
-import type { RuntimeEvidence } from "@opsydyn/effect-spectral"
-import { DateTime } from "effect"
+import type { RuntimeEvidence } from "@opsydyn/effect-spectral";
+import { DateTime } from "effect";
 
 const sampleEvidence = {
   version: 1,
@@ -190,11 +190,11 @@ const sampleEvidence = {
       note: conversation.state,
     },
   ],
-} as const satisfies RuntimeEvidence
+} as const satisfies RuntimeEvidence;
 const evidenceRoutes = HttpApiSpectral.layer(api, {
   ...policy,
   runtimeEvidence: Effect.succeed(sampleEvidence),
-})
+});
 ```
 
 The first read and each explicit refresh load the source once per shared run. Use a lazy Effect for fresh probes. Omitting the option preserves the original dashboard and JSON shape. `HttpApiSpectral.RuntimeEvidence` exposes the version 1 schema. Each check can include `lifecycle` counts for states, transitions and transition pairs, and a `replay` with a seed or command. Failed checks and detected injected faults require a `trace` with a reason and ordered event labels.

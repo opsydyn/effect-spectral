@@ -1,20 +1,24 @@
-import assert from "node:assert/strict"
-import { HttpApiSpectral } from "@opsydyn/effect-spectral"
-import { Effect } from "effect"
-import { Api } from "../src/server/Api.ts"
+import assert from "node:assert/strict";
 
-const beta = await Bun.file("beta.json").json()
-const original = await Bun.file("candidate.json").json()
-const { document } = await Effect.runPromise(HttpApiSpectral.audit(Api))
-const before = await Effect.runPromise(HttpApiSpectral.compare(beta, original))
-const after = await Effect.runPromise(HttpApiSpectral.compare(beta, document))
-const resolved = new Set(["response-object-opened"])
-assert.ok(!after.passed)
-assert.equal(after.changes.length, 5)
+import { HttpApiSpectral } from "@opsydyn/effect-spectral";
+import { Effect } from "effect";
+
+import { Api } from "../src/server/Api.ts";
+
+const beta = await Bun.file("beta.json").json();
+const original = await Bun.file("candidate.json").json();
+const { document } = await Effect.runPromise(HttpApiSpectral.audit(Api));
+const before = await Effect.runPromise(HttpApiSpectral.compare(beta, original));
+const after = await Effect.runPromise(HttpApiSpectral.compare(beta, document));
+const resolved = new Set(["response-object-opened"]);
+assert.ok(!after.passed);
+assert.equal(after.changes.length, 5);
+
 assert.deepEqual(
   after.changes,
   before.changes.filter(({ code }) => !resolved.has(code)),
-)
-await Bun.write("closed.json", Response.json(document))
-await Bun.write("closed-report.json", Response.json(after))
-console.log("Closed Postcodes responses verified with five remaining findings")
+);
+
+await Bun.write("closed.json", Response.json(document));
+await Bun.write("closed-report.json", Response.json(after));
+console.log("Closed Postcodes responses verified with five remaining findings");

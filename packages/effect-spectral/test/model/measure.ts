@@ -1,29 +1,33 @@
-import { createTestFailureStore, ModelTestFailureError } from "@xstate/test"
-import { Match } from "effect"
-import type { TestContext } from "vitest"
+import { createTestFailureStore, ModelTestFailureError } from "@xstate/test";
+import { Match } from "effect";
+import type { TestContext } from "vitest";
+
 type Dimension = {
-  readonly covered: readonly string[]
-  readonly uncovered: readonly string[]
-  readonly unreachable: readonly string[]
-  readonly unknown: readonly string[]
-}
+  readonly covered: readonly string[];
+  readonly uncovered: readonly string[];
+  readonly unreachable: readonly string[];
+  readonly unknown: readonly string[];
+};
+
 function measure({ covered, uncovered, unreachable, unknown }: Dimension, root?: string) {
-  const eligible = (ids: readonly string[]) => ids.filter((id) => id !== root).length
+  const eligible = (ids: readonly string[]) => ids.filter((id) => id !== root).length;
   return {
     covered: eligible(covered),
     total: eligible(covered) + eligible(uncovered) + eligible(unreachable) + eligible(unknown),
-  }
+  };
 }
 
 type Coverage = {
-  readonly stateNodes: Dimension
-  readonly transitions: Dimension
-  readonly transitionPairs: Dimension
-  readonly exploration: { readonly completedRuns: number }
-}
+  readonly stateNodes: Dimension;
+  readonly transitions: Dimension;
+  readonly transitionPairs: Dimension;
+  readonly exploration: { readonly completedRuns: number };
+};
+
 function replay(seed: number) {
-  return { seed, command: "bun moon run effect-spectral:test-model" }
+  return { seed, command: "bun moon run effect-spectral:test-model" };
 }
+
 function metrics(root: string, coverage: Coverage, seed: number) {
   return {
     lifecycle: {
@@ -35,28 +39,32 @@ function metrics(root: string, coverage: Coverage, seed: number) {
       ...replay(seed),
       runs: coverage.exploration.completedRuns,
     },
-  }
+  };
 }
+
 declare module "vitest" {
   interface TaskMeta {
-    counterexample?: ReturnType<typeof describeFailure>
-    measurement?: ReturnType<typeof metrics> | { readonly replay: ReturnType<typeof replay> }
+    counterexample?: ReturnType<typeof describeFailure>;
+    measurement?: ReturnType<typeof metrics> | { readonly replay: ReturnType<typeof replay> };
   }
 }
+
 export function record(task: TestContext["task"], root: string, seed: number) {
-  task.meta.measurement = { replay: replay(seed) }
+  task.meta.measurement = { replay: replay(seed) };
   return (coverage: Coverage) => {
-    task.meta.measurement = metrics(root, coverage, seed)
-  }
+    task.meta.measurement = metrics(root, coverage, seed);
+  };
 }
+
 function tokensFor(error: ModelTestFailureError, seed: number) {
-  const tokens = error.replay
+  const tokens = error.replay;
   return {
     ...replay(tokens?.seed ?? seed),
     ...(tokens?.path && { path: tokens.path }),
     ...(tokens?.replayPath && { replayPath: tokens.replayPath }),
-  }
+  };
 }
+
 function describeFailure(error: ModelTestFailureError, seed: number) {
   const events =
     error.fixture?.timeline.map(({ command }) =>
@@ -64,28 +72,33 @@ function describeFailure(error: ModelTestFailureError, seed: number) {
         Match.when({ type: "event" }, (c) => c.event.type),
         Match.orElse((c) => c.type),
       ),
-    ) ?? []
+    ) ?? [];
   return {
     replay: tokensFor(error, seed),
     trace: {
       reason: "XState counterexample",
       events,
     },
-  }
+  };
 }
+
 export function campaign(task: TestContext["task"], root: string, seed: number) {
-  const store = createTestFailureStore({ dir: "../../reports/counterexamples", key: root })
-  const regressions = createTestFailureStore({ dir: "test/fixtures/counterexamples" })
+  const store = createTestFailureStore({ dir: "../../reports/counterexamples", key: root });
+  const regressions = createTestFailureStore({ dir: "test/fixtures/counterexamples" });
+
   async function load(key: string) {
-    const reviewed = await regressions.load(key)
-    const saved = await store.load(key)
-    return [...reviewed, ...saved]
+    const reviewed = await regressions.load(key);
+    const saved = await store.load(key);
+    return [...reviewed, ...saved];
   }
-  const failures = { key: root, load, onFailure: store.onFailure }
+
+  const failures = { key: root, load, onFailure: store.onFailure };
+
   function complete({ failure }: { readonly failure?: unknown }) {
     const counterexample =
-      failure instanceof ModelTestFailureError && describeFailure(failure, seed)
-    Object.assign(task.meta, counterexample && { counterexample })
+      failure instanceof ModelTestFailureError && describeFailure(failure, seed);
+    Object.assign(task.meta, counterexample && { counterexample });
   }
-  return { failures, complete }
+
+  return { failures, complete };
 }

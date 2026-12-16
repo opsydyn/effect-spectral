@@ -1,6 +1,7 @@
-import { expect, it } from "vitest"
-import { Schema } from "effect"
-import { HttpApiSpectral } from "../../src/index.js"
+import { Schema } from "effect";
+import { expect, it } from "vitest";
+
+import { HttpApiSpectral } from "../../src/index.js";
 
 const sample = {
   seed: 9457,
@@ -10,9 +11,11 @@ const sample = {
   unviable: 4,
   survivors: [],
   version: "0.2.0",
-}
-const before = { ...sample, revision: "a".repeat(40) }
-const after = { ...sample, revision: "b".repeat(40) }
+};
+
+const before = { ...sample, revision: "a".repeat(40) };
+const after = { ...sample, revision: "b".repeat(40) };
+
 const valid = {
   version: 1,
   profile: "postcodes",
@@ -22,22 +25,26 @@ const valid = {
   after,
   passed: true,
   reasons: [],
-}
-const accepts = Schema.is(HttpApiSpectral.RuntimeEvidence)
+};
+
+const accepts = Schema.is(HttpApiSpectral.RuntimeEvidence);
+
 function accepted(consumer: unknown) {
-  return accepts({ version: 1, checks: [], consumer })
+  return accepts({ version: 1, checks: [], consumer });
 }
+
 function validate() {
-  const survivor = "f".repeat(24)
-  const loss = { ...after, caught: 1, missed: 1, survivors: [survivor] }
-  expect(accepted(valid)).toBeTruthy()
-  expect(accepted({ ...valid, after: before })).toBeFalsy()
-  expect(accepted({ ...valid, after: { ...after, revision: "$(invalid)" } })).toBeFalsy()
-  expect(accepted({ ...valid, after: { ...after, survivors: [survivor] } })).toBeFalsy()
-  expect(accepted({ ...valid, passed: false })).toBeFalsy()
-  expect(accepted({ ...valid, after: loss })).toBeFalsy()
+  const survivor = "f".repeat(24);
+  const loss = { ...after, caught: 1, missed: 1, survivors: [survivor] };
+  expect(accepted(valid)).toBeTruthy();
+  expect(accepted({ ...valid, after: before })).toBeFalsy();
+  expect(accepted({ ...valid, after: { ...after, revision: "$(invalid)" } })).toBeFalsy();
+  expect(accepted({ ...valid, after: { ...after, survivors: [survivor] } })).toBeFalsy();
+  expect(accepted({ ...valid, passed: false })).toBeFalsy();
+  expect(accepted({ ...valid, after: loss })).toBeFalsy();
   expect(
     accepted({ ...valid, after: loss, passed: false, reasons: ["More survivors"] }),
-  ).toBeTruthy()
+  ).toBeTruthy();
 }
-it("rejects inconsistent consumer comparisons and unsafe revisions", validate)
+
+it("rejects inconsistent consumer comparisons and unsafe revisions", validate);

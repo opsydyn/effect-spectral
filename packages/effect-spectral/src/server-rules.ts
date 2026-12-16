@@ -1,31 +1,36 @@
-import type { RulesetFunctionContext } from "@stoplight/spectral-core"
-import { Match, Schema } from "effect"
-import { methods, type Documentation } from "./coverage.js"
-import type { Policy } from "./policy.js"
+import type { RulesetFunctionContext } from "@stoplight/spectral-core";
+import { Match, Schema } from "effect";
 
-const disabled = Schema.is(Schema.Literal("off"))
-const text = Schema.String.check(Schema.isPattern(/\S/))
-const present = Schema.is(text)
-const grouped = Schema.is(Schema.NonEmptyArray(text))
-const host = Schema.Struct({ url: text })
-const hosted = Schema.is(Schema.NonEmptyArray(host))
+import { type Documentation, methods } from "./coverage.js";
+import type { Policy } from "./policy.js";
+
+const disabled = Schema.is(Schema.Literal("off"));
+const text = Schema.String.check(Schema.isPattern(/\S/));
+const present = Schema.is(text);
+const grouped = Schema.is(Schema.NonEmptyArray(text));
+const host = Schema.Struct({ url: text });
+const hosted = Schema.is(Schema.NonEmptyArray(host));
+
 const contact = Schema.is(
   Schema.Union([
     Schema.Struct({ name: text }),
     Schema.Struct({ email: text }),
     Schema.Struct({ url: text }),
   ]),
-)
+);
+
 const successful = (value: unknown) =>
-  Match.record(value) && Object.keys(value).some((code) => /^[23](?:\d\d|XX)$/.test(code))
+  Match.record(value) && Object.keys(value).some((code) => /^[23](?:\d\d|XX)$/.test(code));
+
 function duplicateIds(spec: Documentation) {
   const ids = Object.values(spec.paths)
     .flatMap((item) => methods.map((method) => item[method]?.operationId))
-    .filter(present)
+    .filter(present);
   return new Set(
     [...Map.groupBy(ids, (id) => id)].filter(([, entries]) => entries.length > 1).map(([id]) => id),
-  )
+  );
 }
+
 export const serverGuidance = new Map<string, string>([
   [
     "operation-operationId",
@@ -45,14 +50,15 @@ export const serverGuidance = new Map<string, string>([
   ],
   ["oas3-api-servers", "Annotate the API with OpenApi.Servers and a URL for each server."],
   ["info-contact", "Use OpenApi.Transform to add info.contact with a name, email or URL."],
-])
+]);
+
 export function serverRules(
   rules: Policy["rules"],
   operations: string,
   spec: Documentation,
   encode: (part: string | number) => string,
 ) {
-  const duplicates = !disabled(rules["operation-operationId-unique"]) && duplicateIds(spec)
+  const duplicates = !disabled(rules["operation-operationId-unique"]) && duplicateIds(spec);
   const rule = (
     id: keyof Policy["rules"],
     given: string,
@@ -64,9 +70,9 @@ export function serverRules(
       Match.value(input).pipe(
         Match.when(valid, () => []),
         Match.orElse(() => [{ message, path: context.path.map(encode) }]),
-      )
-    return { given, severity: rules[id], resolved: false, then: { field, function: validate } }
-  }
+      );
+    return { given, severity: rules[id], resolved: false, then: { field, function: validate } };
+  };
   return {
     "operation-operationId": rule(
       "operation-operationId",
@@ -110,5 +116,5 @@ export function serverRules(
       contact,
       "Provide a contact name, email or URL.",
     ),
-  }
+  };
 }

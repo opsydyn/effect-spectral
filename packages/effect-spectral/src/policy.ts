@@ -1,7 +1,8 @@
-import { Schema } from "effect"
+import { Schema } from "effect";
 
-export const levels = ["error", "warn", "info", "hint"] as const
-const severity = Schema.optionalKey(Schema.Literals([...levels, "off"]))
+export const levels = ["error", "warn", "info", "hint"] as const;
+const severity = Schema.optionalKey(Schema.Literals([...levels, "off"]));
+
 const overrides = Schema.Struct({
   "operation-operationId": severity,
   "operation-operationId-unique": severity,
@@ -22,14 +23,17 @@ const overrides = Schema.Struct({
   "rfc9457-title-string": severity,
   "rfc9457-detail-string": severity,
   "rfc9457-instance-uri": severity,
-})
+});
+
 export const policySchema = Schema.Struct({
   preset: Schema.optionalKey(Schema.Literals(["recommended", "server", "strict"])),
   rules: Schema.optionalKey(overrides),
   failOn: Schema.optionalKey(Schema.Literals([...levels, "never"])),
-})
-export type Options = typeof policySchema.Type
-const inactive = { advisory: "off", required: "off" } as const
+});
+
+export type Options = typeof policySchema.Type;
+const inactive = { advisory: "off", required: "off" } as const;
+
 const severityByPreset = {
   recommended: { core: "warn", summary: "warn", adoption: "off", extra: "off", ...inactive },
   server: {
@@ -41,9 +45,10 @@ const severityByPreset = {
     required: "error",
   },
   strict: { core: "error", summary: "error", adoption: "warn", extra: "error", ...inactive },
-} as const
+} as const;
+
 export const resolvePolicy = ({ preset = "recommended", rules, failOn = "error" }: Options) => {
-  const { core, extra, adoption, summary, advisory, required } = severityByPreset[preset]
+  const { core, extra, adoption, summary, advisory, required } = severityByPreset[preset];
   return {
     preset,
     failOn,
@@ -70,7 +75,8 @@ export const resolvePolicy = ({ preset = "recommended", rules, failOn = "error" 
       "rfc9457-instance-uri": extra,
       ...rules,
     },
-  } as const
-}
-export type Policy = ReturnType<typeof resolvePolicy>
-export const decodePolicy = Schema.decodeUnknownEffect(policySchema, { onExcessProperty: "error" })
+  } as const;
+};
+
+export type Policy = ReturnType<typeof resolvePolicy>;
+export const decodePolicy = Schema.decodeUnknownEffect(policySchema, { onExcessProperty: "error" });

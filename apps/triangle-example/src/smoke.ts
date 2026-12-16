@@ -1,9 +1,11 @@
-import { BunRuntime } from "@effect/platform-bun"
-import { Effect, Schema } from "effect"
-import { HttpRouter } from "effect/http"
-import { development } from "./service.js"
+import { BunRuntime } from "@effect/platform-bun";
+import { Effect, Schema } from "effect";
+import { HttpRouter } from "effect/http";
 
-const open = Effect.try(() => HttpRouter.toWebHandler(development, { disableLogger: true }))
+import { development } from "./service.js";
+
+const open = Effect.try(() => HttpRouter.toWebHandler(development, { disableLogger: true }));
+
 const expected = Schema.Struct({
   runtime: Schema.Struct({
     state: Schema.Literal("ready"),
@@ -18,22 +20,27 @@ const expected = Schema.Struct({
       ]),
     }),
   }),
-})
-const decode = Schema.decodeUnknownEffect(Schema.fromJsonString(expected))
+});
+
+const decode = Schema.decodeUnknownEffect(Schema.fromJsonString(expected));
+
 function* smoke() {
-  const app = yield* Effect.acquireRelease(open, (app) => Effect.promise(app.dispose))
+  const app = yield* Effect.acquireRelease(open, (app) => Effect.promise(app.dispose));
+
   async function get(path: string) {
-    const response = await app.handler(new Request("http://localhost" + path))
-    return response.text()
+    const response = await app.handler(new Request("http://localhost" + path));
+    return response.text();
   }
-  const json = yield* Effect.tryPromise(() => get("/docs/quality.json"))
-  yield* decode(json)
-  const html = yield* Effect.tryPromise(() => get("/docs/quality"))
+
+  const json = yield* Effect.tryPromise(() => get("/docs/quality.json"));
+  yield* decode(json);
+  const html = yield* Effect.tryPromise(() => get("/docs/quality"));
   const panel = Schema.String.check(
     Schema.isPattern(/Triangle of Trust · Ping/),
     Schema.isPattern(/Verify · 1 passed/),
-  )
-  yield* Schema.decodeUnknownEffect(panel)(html)
+  );
+  yield* Schema.decodeUnknownEffect(panel)(html);
 }
-const program = Effect.gen(smoke)
-BunRuntime.runMain(Effect.scoped(program))
+
+const program = Effect.gen(smoke);
+BunRuntime.runMain(Effect.scoped(program));

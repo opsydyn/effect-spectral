@@ -1,5 +1,5 @@
-import { defineConfig } from "oxlint"
-import { allRules, dddStrict, jsPlugins } from "@opsydyn/oxlint-effect"
+import { allRules, dddStrict, jsPlugins } from "@opsydyn/oxlint-effect";
+import { defineConfig } from "oxlint";
 
 export default defineConfig({
   plugins: ["typescript"],
@@ -9,4 +9,4 @@ export default defineConfig({
     ...dddStrict.rules,
     "typescript/no-explicit-any": "error",
   },
-})
+});
