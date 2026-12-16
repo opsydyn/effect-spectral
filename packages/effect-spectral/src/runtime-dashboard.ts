@@ -87,7 +87,7 @@ function origin(item: Check, index: number, runtime: RuntimeSnapshot) {
 function row(item: Check, index: number, runtime: RuntimeSnapshot) {
   const note = "note" in item && item.note
   return `<article><div class="runtime-name"><h3>${escape(item.name)}</h3>
- <small>${escape(item.source)} · <time datetime="${escape(item.recordedAt)}">${timestamp(item.recordedAt)}</time></small>
+ <small>${(item.discipline && disciplines[item.discipline] + " · ") || ""}${escape(item.source)} · <time datetime="${escape(item.recordedAt)}">${timestamp(item.recordedAt)}</time></small>
  ${origin(item, index, runtime)}${(note && `<p>${escape(note)}</p>`) || ""}</div>
  <span class="outcome" data-result="${item.outcome}">${labels[item.outcome]}</span>
  ${(item.lifecycle && coverage(item.lifecycle)) || ""}${detail(item, index)}</article>`
@@ -101,6 +101,38 @@ function warningFor(runtime: RuntimeSnapshot) {
   const stale = (runtime.evidence && "Showing the last valid evidence.") || "No previous evidence."
   return (message && `<p class="runtime-warning">${message} ${stale} Re-run to retry.</p>`) || ""
 }
+const disciplines = { specify: "Specify", verify: "Verify", attack: "Attack" }
+function outcomes(checks: readonly Check[]) {
+  const counts = checks.reduce((acc, c) => ({ ...acc, [c.outcome]: acc[c.outcome] + 1 }), {
+    passed: 0,
+    failed: 0,
+    skipped: 0,
+    detected: 0,
+  })
+  return (
+    (checks.length &&
+      `${counts.passed} passed · ${counts.failed} failed · ${counts.skipped} skipped · ${counts.detected} detected`) ||
+    "No evidence"
+  )
+}
+function portfolio(e: RuntimeEvidence | null) {
+  return Option.match(Option.fromNullishOr(e), { onNone: () => "", onSome: portable })
+}
+function portable(e: RuntimeEvidence) {
+  function cell(key: keyof typeof disciplines) {
+    const checks = e.checks.filter((c) => c.discipline === key)
+    return `<div><strong>${disciplines[key]} · ${outcomes(checks)}</strong></div>`
+  }
+  const m = e.mutation
+  const score = (m && `${m.caught} caught · ${m.missed} survived`) || "No evidence"
+  return Option.match(Option.fromUndefinedOr(e.triangle), {
+    onNone: () => "",
+    onSome: (
+      t,
+    ) => `<div class="runtime-summary"><h3>Triangle of Trust · ${escape(t.subject)}</h3><small>${escape(t.revision)} · ${escape(t.recordedAt)}</small></div>
+ <div class="trust-grid">${cell("specify")}${cell("verify")}${cell("attack")}<div><strong>Mutate · ${score}</strong></div></div>`,
+  })
+}
 function content(runtime: RuntimeSnapshot) {
   const warning = warningFor(runtime)
   const assessed = runtime.assessedAt && " · Assessed " + timestamp(runtime.assessedAt)
@@ -111,7 +143,7 @@ function content(runtime: RuntimeSnapshot) {
       '<p class="runtime-empty">No runtime checks recorded.</p>') ||
     ""
   return `<section class="runtime overview" aria-labelledby="runtime"><div class="runtime-head"><h2 tabindex="-1" id="runtime">Runtime contracts</h2>
- <small>Separate from documentation policy${assessed || ""}</small></div>${warning}${empty}${checks.map((item, index) => row(item, index, runtime)).join("")}${history(runtime.evidence)}</section>`
+ <small>Separate from documentation policy${assessed || ""}</small></div>${warning}${portfolio(runtime.evidence)}${empty}${checks.map((item, index) => row(item, index, runtime)).join("")}${history(runtime.evidence)}</section>`
 }
 export const runtimePanel = (runtime: RuntimeSnapshot | undefined) =>
   Option.match(Option.fromUndefinedOr(runtime), { onNone: () => "", onSome: content })

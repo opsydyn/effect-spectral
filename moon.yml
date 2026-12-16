@@ -27,6 +27,8 @@ tasks:
         "dev-app:typecheck",
         "dev-app:test-e2e",
         "compat-api:typecheck",
+        "triangle-example:typecheck",
+        "triangle-example:trust-smoke",
         "compat-api:test-e2e",
       ]
     options:

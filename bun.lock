@@ -39,6 +39,17 @@
         "@types/bun": "1.4.5",
       },
     },
+    "apps/triangle-example": {
+      "name": "@opsydyn/triangle-example",
+      "dependencies": {
+        "@effect/platform-bun": "4.2.1",
+        "@opsydyn/effect-spectral": "workspace:*",
+        "effect": "4.2.1",
+      },
+      "devDependencies": {
+        "@types/bun": "1.4.5",
+      },
+    },
     "packages/effect-spectral": {
       "name": "@opsydyn/effect-spectral",
       "version": "0.1.0-rc.1",
@@ -142,6 +153,8 @@
     "@opsydyn/effect-spectral-dev-app": ["@opsydyn/effect-spectral-dev-app@workspace:apps/dev-app"],
 
     "@opsydyn/oxlint-effect": ["@opsydyn/oxlint-effect@2.7.0", "", { "dependencies": { "@oxlint/plugins": "^1.71.0" } }, "sha512-fCMOLs9ZQAKirt5HeQ298P18N+gXJoalYifz6AFlDae41EW2IZutb3knhCEdTeR7U/A0SygQuutoBpcvOTx7rg=="],
+
+    "@opsydyn/triangle-example": ["@opsydyn/triangle-example@workspace:apps/triangle-example"],
 
     "@oxc-project/types": ["@oxc-project/types@0.161.0", "", {}, "sha512-9vJdwWhmlmA/bqykS4fdREI7aDvCjoYucXAB8ARsIZWFLx/1NeNXhTPgQab6ZuDp99exJXBlY1mY/oJf7rXYqg=="],
 

@@ -33,7 +33,7 @@
     "mutation:list": "mutant-cafe --list",
     "test:mutation": "mutant-cafe --jobs 2",
     "build": "tsc --project tsconfig.build.json",
-    "prepack": "bun run build"
+    "prepack": "bun run build && bash ../../qualification/pack-consumer.sh"
   },
   "dependencies": {
     "@effect/platform-node-shared": "4.2.1",

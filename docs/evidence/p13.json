@@ -1,0 +1,51 @@
+{
+  "phase": "P13",
+  "date": "2026-12-16",
+  "baseRevision": "ffd5bdd5e65d54e837fe6fcbcbf0e656cb1480ee",
+  "workspace": "dirty",
+  "scope": "Local private consumer qualification",
+  "tarballSha256": "493338f725eb01ce8d86270fd1c2c91041adb4b754ebf2421a5a060aab1507a4",
+  "versions": { "effect": "4.2.1", "bun": "1.4.4", "node": "24.15.0", "moon": "2.6.10" },
+  "replay": [
+    "bun install --frozen-lockfile",
+    "MOON_CONCURRENCY=2 bun run trust",
+    "bun moon run root:qualify-parity",
+    "bun moon run triangle-example:trust-smoke"
+  ],
+  "workspaceChecks": {
+    "moonTasks": 18,
+    "examples": 156,
+    "properties": 9,
+    "models": 9,
+    "simulations": 24,
+    "playwright": { "compat": 5, "dev": 44 }
+  },
+  "mutation": {
+    "tool": "Mutant Café",
+    "files": ["runtime-history.ts", "runtime-review.ts"],
+    "caught": 46,
+    "missed": 0,
+    "unviable": 2,
+    "notMutated": 17
+  },
+  "packedConsumer": {
+    "scripts": ["trust:collect", "trust:smoke"],
+    "cli": ["bun", "node"],
+    "schemaMatchesCli": true,
+    "invalidInputExit": 2,
+    "redacted": true,
+    "fault": { "expected": 201, "observed": 200, "collectorFailed": true, "traceValid": true },
+    "manualLocalProbes": {
+      "freshInstallFromGuide": "passed",
+      "ajv2020": "8.20.0 accepted the example and rejected version 99, excess check fields and failed checks missing traces",
+      "chromiumWidths": [320, 1280],
+      "loopbackRoutes": ["/ping", "/openapi.json", "/docs/quality", "/docs/quality.json"]
+    }
+  },
+  "gaps": [
+    "Ping demonstrates Verify only",
+    "Mutation scope excludes the new schema and collector",
+    "No hosted CI or independent consumer review",
+    "Node emitted DEP0040 for punycode"
+  ]
+}

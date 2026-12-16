@@ -7,6 +7,8 @@
     "#music": "./httpapi.ts"
   },
   "scripts": {
+    "trust:collect": "bun src/collect.ts",
+    "trust:smoke": "bun src/smoke.ts",
     "status": "bun cli/status.test.ts",
     "music": "bun cli/music.test.ts",
     "node": "node cli/music.test.ts"

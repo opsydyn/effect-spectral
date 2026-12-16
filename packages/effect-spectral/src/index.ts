@@ -1,5 +1,11 @@
-import { exploration, trustReport, runtimeSchema, type EvidenceSource } from "./runtime.js"
-export type { RuntimeEvidence } from "./runtime.js"
+import {
+  triangleEvidence,
+  exploration,
+  trustReport,
+  runtimeSchema,
+  type EvidenceSource,
+} from "./runtime.js"
+export type { RuntimeEvidence, TriangleEvidence } from "./runtime.js"
 import { verifyWebSocketConversation } from "./conversation.js"
 export { WebSocketConversationError, type WebSocketEvent } from "./conversation.js"
 import { verifyWebSocketUpgrade } from "./websocket.js"
@@ -102,6 +108,7 @@ const layer = <Id extends string, Groups extends HttpApiGroup.Constraint>(
 export const HttpApiSpectral = {
   Policy: policySchema,
   RuntimeEvidence: runtimeSchema,
+  TriangleEvidence: triangleEvidence,
   TrustReport: trustReport,
   Exploration: exploration,
   rulesLayer,

@@ -61,6 +61,7 @@ bun example.ts
 node example.ts
 echo "Packed README passed on Bun and Node"
 bash "$root/qualification/check-cli.sh" "$root"
+bash "$root/qualification/check-triangle.sh" "$root"
 if [[ ${1:-} == --package-only ]]; then
   exit 0
 fi

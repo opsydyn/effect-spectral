@@ -224,3 +224,25 @@ The checker covers operation removals, mandatory inputs, lost response guarantee
 ## Licence
 
 [MIT](LICENSE) · Copyright © 2026 Alan P Currie.
+
+## Portable Triangle of Trust evidence
+
+The tarball includes a Bun service, a response collector, a smoke test, inherited
+Moon tasks and a draft 2020-12 schema under `dist/consumer`. In a fresh project
+with Effect and @effect/platform-bun 4.2.1 installed alongside this package,
+copy the starter's `src` directory into the project. Run `bun src/collect.ts`,
+`bun run effect-spectral evidence reports/triangle.json`, then `bun src/smoke.ts`.
+Run `bun src/server.ts` and open http://127.0.0.1:43990/docs/quality.
+
+Use `bun run effect-spectral evidence-schema` for structural validation tooling.
+The CLI's `evidence FILE` command also enforces semantic constraints. It exits
+2 for invalid input. A valid report can contain failed checks. Enforce outcomes
+in the collector or CI. For strict decoding in Effect, use
+`Schema.decodeUnknownEffect(HttpApiSpectral.TriangleEvidence, { onExcessProperty: "error" })`.
+Pass the decoded report through the layer's optional `runtimeEvidence` effect.
+Keep evidence redacted and mount the dashboard only where appropriate.
+
+For Moon, copy `dist/consumer/triangle.yml` to `.moon/tasks/`, tag the project
+`triangle-consumer` and define package scripts `trust:collect` and `trust:smoke`
+that run the two Bun scripts above. Run `bun moon run orders:trust-smoke`
+with your project ID in place of orders.

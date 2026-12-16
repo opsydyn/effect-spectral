@@ -1,0 +1,25 @@
+inheritedBy:
+  tags: ["triangle-consumer"]
+tasks:
+  trust-schema:
+    command: "bun run effect-spectral evidence-schema"
+    options:
+      cache: false
+  trust-validate:
+    command: "bun run effect-spectral evidence reports/triangle.json"
+    options:
+      cache: false
+  trust-collect:
+    command: "bun run trust:collect"
+    options:
+      cache: false
+  trust-check:
+    command: "bun run effect-spectral evidence reports/triangle.json"
+    deps: ["trust-collect"]
+    options:
+      cache: false
+  trust-smoke:
+    command: "bun run trust:smoke"
+    deps: ["trust-check"]
+    options:
+      cache: false

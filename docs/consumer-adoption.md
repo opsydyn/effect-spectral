@@ -1,0 +1,107 @@
+# Bring Triangle of Trust evidence to an Effect HTTP service
+
+Start with one measured response. The [Ping example](../apps/triangle-example/src/service.ts)
+mounts `GET /ping` and `GET /openapi.json` on the service. Only the development
+layer adds the quality dashboard.
+
+## Try it here
+
+```sh
+bun install --frozen-lockfile
+bun moon run triangle-example:trust-smoke
+bun moon run triangle-example:dev
+```
+
+Open [the local dashboard](http://127.0.0.1:43990/docs/quality) or
+[its JSON snapshot](http://127.0.0.1:43990/docs/quality.json). Verify shows
+one passing observation. Specify, Attack and Mutate show **No evidence**.
+The dashboard displays evidence supplied by the app. Refresh reads the
+file again. It never runs a test command.
+
+## Start in a separate project
+
+Use the [private candidate](release.md). From this checkout run
+`(cd packages/effect-spectral && bun pm pack)`. Copy the resulting tarball
+to an empty directory. In that directory with Bun 1.4.4 and Node 24.15.0 run
+
+```sh
+printf '%s\n' '{"name":"orders","private":true,"type":"module","scripts":{"trust:collect":"bun src/collect.ts","trust:smoke":"bun src/smoke.ts"}}' >package.json
+bun add --exact effect@4.2.1 @effect/platform-bun@4.2.1 ./opsydyn-effect-spectral-0.1.0-rc.1.tgz
+bun add --dev --exact @moonrepo/cli@2.6.10 @types/bun@1.4.5 typescript@7.0.2
+kit=node_modules/@opsydyn/effect-spectral/dist/consumer
+cp -R "$kit/src" .
+mkdir -p .moon/tasks
+cp "$kit/triangle.yml" .moon/tasks/
+printf 'projects:\n  sources:\n    orders: "."\nvcs:\n  defaultBranch: main\n' >.moon/workspace.yml
+printf 'id: orders\ntags: ["triangle-consumer"]\n' >moon.yml
+bun moon run orders:trust-smoke
+bun src/server.ts
+```
+
+For an existing workspace keep your own sources and Moon configuration.
+Copy [the inherited tasks](../.moon/tasks/triangle.yml) once, add the tag to the
+chosen project, and implement the two package scripts in that project. Adapt
+[the collector](../apps/triangle-example/src/collect.ts) to your API, handler
+layer, group, endpoint and expected status. Update the [smoke assertions](../apps/triangle-example/src/smoke.ts)
+to check your subject and outcome. Keep reports out of source control.
+
+| Moon task      | Behaviour                                                                |
+| -------------- | ------------------------------------------------------------------------ |
+| trust-schema   | Print the structural schema. Use the CLI directly for clean JSON output. |
+| trust-validate | Validate an existing reports/triangle.json without overwriting it.       |
+| trust-collect  | Run trust:collect in the project directory.                              |
+| trust-check    | Collect, then validate if collection succeeded.                          |
+| trust-smoke    | Run trust-check followed by trust:smoke.                                 |
+
+All five tasks are uncached. In CI archive the report even on a failed check.
+Use a clean output directory per run to prevent accidental reuse of old files.
+
+## Produce v1 evidence
+
+```json
+{
+  "version": 1,
+  "triangle": { "subject": "Ping", "revision": "unknown", "recordedAt": "2026-12-16T10:00:00Z" },
+  "checks": [
+    {
+      "name": "GET /ping",
+      "discipline": "verify",
+      "source": "In-process HTTP",
+      "recordedAt": "2026-12-16T10:00:00Z",
+      "outcome": "passed"
+    }
+  ]
+}
+```
+
+- Use a full lowercase Git SHA or `unknown`. The example takes `GITHUB_SHA`
+  when present. Consumers must independently verify the checked-out revision.
+  Supplied check provenance and mutation bindings must match the envelope.
+- Supply up to 100 observations across `specify`, `verify` and `attack`.
+  Passed and skipped checks can include a note. Failed and detected checks
+  require a trace with a reason and events. Include replay seeds or commands
+  and lifecycle counts when measured. Redact all data before writing.
+- Optional `mutation` names the tool and version, separates caught and missed
+  from inconclusive counts and lists up to 20 survivors and 20 files.
+  Missing results stay visible as gaps. There is no aggregate score.
+- Use the exported `TriangleEvidence` type and `HttpApiSpectral.TriangleEvidence`
+  schema. The portable record is a subset of the dashboard input. Existing
+  workspace trust reports with PR comparisons use their existing adapter.
+
+```sh
+bun run effect-spectral evidence-schema >triangle-v1.schema.json
+bun run effect-spectral evidence reports/triangle.json
+```
+
+The bundled draft 2020-12 JSON Schema describes structure. The Effect decoder
+and CLI also enforce semantic constraints such as valid calendar dates, covered
+counts within totals and consistent revisions. The CLI rejects unknown fields,
+returns 2 on invalid input and returns 0 for **valid records including failed
+observations**. The example collector writes a redacted trace and fails the
+task on a contract mismatch. Static Spectral results remain independent.
+
+Keep the dashboard behind development or access controls. The sample reads
+at most 1 MiB and strictly decodes JSON before passing it to the layer.
+For independent review, change the expected status to 201 on a disposable
+copy. Confirm collection fails, the saved trace reports 200, and validation
+still succeeds. See [local qualification](evidence/p13.json).

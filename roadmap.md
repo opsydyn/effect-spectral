@@ -119,6 +119,13 @@ Raw frame fragmentation, masking, negotiated extensions and application-specific
 - [x] P12.1 · [Check refresh progress](docs/dashboard-simulation.md#explore-the-ui-separately), detect a stalled submit, shrink and replay violations, and surface nightly summaries separately from PR gates. [Local evidence](docs/evidence/p12-exploration.json).
 - [ ] Verify the scheduled Linux run, artifact retrieval and dashboard import on a hosted checkout.
 
+## P13 · Consumer adoption
+
+- [x] Export portable v1 evidence through Effect and JSON Schema. Validate files with the CLI on Bun and Node.
+- [x] Ship opt-in inherited Moon tasks and a [minimal Effect HTTP service](docs/consumer-adoption.md) with the private tarball.
+- [x] Exercise the packed consumer and a deliberate contract mismatch. [Local evidence](docs/evidence/p13.json).
+- [ ] Review adoption in an independently maintained service with its own evidence producer and CI policy.
+
 ## Assurance work alongside each milestone
 
 Use inherited Moon tasks scoped to participating projects. This table is the target schedule. Only tasks present in Moon configuration are executable. Leave caching off until lockfiles, toolchains, configs, seeds and all source inputs are hashed. Never cache fresh exploration.

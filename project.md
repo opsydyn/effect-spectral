@@ -42,3 +42,7 @@ Keep the product’s **API quality report** separate from the **engineering trus
 ## Scope
 
 Target Effect 4 first. Qualify Node and Bun runtimes separately. Defer a shared engine until both adapters demonstrate the same behaviour on fixtures. A separate search demo, a generic testing framework and a second documentation renderer are outside this initial repository.
+
+## Consumer evidence
+
+[Portable Triangle of Trust v1](docs/consumer-adoption.md) lets another Effect HTTP service supply observations without importing this workspace's CI history or task names. The Effect schema owns semantic validation. JSON Schema supports structural checks across languages. Producers own outcome gates, provenance and redaction. The dashboard only reads evidence and keeps static documentation results separate.

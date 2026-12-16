@@ -41,7 +41,7 @@ function origin(m: Mutation, head?: string) {
 }
 function effectiveness(m: Mutation, head?: string) {
   const survivors = m.survivors.map(escape).join(", ")
-  return `<div class="runtime-summary"><h3>Mutation effectiveness · Mutant Café ${escape(m.version)}</h3>
+  return `<div class="runtime-summary"><h3>Mutation effectiveness · ${escape(m.tool ?? "Mutant Café")} ${escape(m.version)}</h3>
  <p><strong>${score(m)}</strong> caught among conclusive results · ${m.missed} survived</p>
  <small>Report modified ${escape(m.recordedAt)} · ${origin(m, head)} · ${m.files.map(escape).join(", ")}</small>
  <p>${m.timeout} timed out · ${m.unviable} unviable · ${m.unreliable} unreliable · ${m.untested} untested · ${m.budgetSkipped} budget-skipped · ${m.notMutated} not mutated</p>

@@ -8,6 +8,8 @@ Use a [trusted operation rule](packages/effect-spectral/README.md#trusted-operat
 
 The [runtime contracts panel](docs/runtime-dashboard.md) shows observed checks, recorded lifecycle coverage, failure traces and replay information alongside Spectral findings. The development app probes its own tracks handler. Moon generates versioned WebSocket and quality-cache model results with Git provenance and freshness on each model run. The dashboard compares the latest two model runs, checks the recorded Git revision and shows local Mutant Café outcomes. [Replay a counterexample](docs/runtime-dashboard.md#replay-counterexamples) before rerunning the seeded campaigns.
 
+Try the [portable Triangle of Trust starter](docs/consumer-adoption.md) with `bun moon run triangle-example:dev`. It checks a real Ping response before serving the [local dashboard](http://127.0.0.1:43990/docs/quality).
+
 ## Verify a handler response
 
 Use [HttpApiSpectral.verifyResponse](docs/runtime-verification.md) inside tests to check buffered responses, HEAD, NDJSON, server-sent events and byte streams against an Effect endpoint. For live feeds use `streamSampleSize` and a test timeout. Declared headers are checked and reads default to 1 MiB. Enable `checkOpenApi` to catch response drift introduced by documentation overrides. Pass an expected status and media type to distinguish allowed declarations from the outcome your scenario requires. The original response remains readable for business assertions.

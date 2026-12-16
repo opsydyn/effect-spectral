@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Accept portable Triangle of Trust v1 evidence, export JSON Schema and ship reusable Moon tasks with a minimal Effect HTTP service.
+
 - Display a separately recorded Bombadil exploration summary with revision, property violations and verified replay counts.
 
 - Show optional simulation seeds, failure events and snapshot sequences in the Triangle of Trust panel.

@@ -1,0 +1,22 @@
+id: triangle-example
+tags: ["triangle-consumer"]
+dependsOn: ["effect-spectral"]
+tasks:
+  typecheck:
+    command: "bun run tsc -p tsconfig.json"
+    deps: ["^:build"]
+    options:
+      cache: false
+  trust-collect:
+    deps: ["^:build"]
+  trust-schema:
+    deps: ["^:build"]
+  trust-validate:
+    deps: ["^:build"]
+  dev:
+    command: "bun run dev"
+    deps: ["trust-check"]
+    options:
+      cache: false
+      persistent: true
+      runInCI: false

@@ -57,13 +57,17 @@ const common = {
   lifecycle: Schema.optionalKey(lifecycle),
   replay: Schema.optionalKey(replay),
 }
+const discipline = Schema.Literals(["specify", "verify", "attack"])
+const normal = { outcome: Schema.Literals(["passed", "skipped"]), note: Schema.optionalKey(label) }
+const traced = { outcome: Schema.Literals(["failed", "detected"]), trace }
+const fields = { ...common, discipline: Schema.optionalKey(discipline) }
 const check = Schema.Union([
-  Schema.Struct({
-    ...common,
-    outcome: Schema.Literals(["passed", "skipped"]),
-    note: Schema.optionalKey(label),
-  }),
-  Schema.Struct({ ...common, outcome: Schema.Literals(["failed", "detected"]), trace }),
+  Schema.Struct({ ...fields, ...normal }),
+  Schema.Struct({ ...fields, ...traced }),
+])
+const observation = Schema.Union([
+  Schema.Struct({ ...common, discipline, ...normal }),
+  Schema.Struct({ ...common, discipline, ...traced }),
 ])
 const binding = Schema.Struct({
   version: Schema.Literal(1),
@@ -72,7 +76,7 @@ const binding = Schema.Struct({
   sha256: Schema.String.check(Schema.isPattern(/^[a-f0-9]{64}$/)),
   seconds: count,
 })
-const mutation = Schema.Struct({
+const counts = {
   binding: Schema.optionalKey(binding),
   version: label,
   recordedAt,
@@ -86,11 +90,29 @@ const mutation = Schema.Struct({
   notMutated: count,
   survivors: Schema.Array(label).check(Schema.isMaxLength(20)),
   files: Schema.Array(label).check(Schema.isMaxLength(20)),
-}).check(
-  Schema.makeFilter(
-    (m) => m.survivors.length <= m.missed && Number.isSafeInteger(m.caught + m.missed),
-  ),
-)
+}
+function consistent(m: typeof summary.Type) {
+  return m.survivors.length <= m.missed && Number.isSafeInteger(m.caught + m.missed)
+}
+const summary = Schema.Struct({ ...counts, tool: Schema.optionalKey(label) })
+const mutation = summary.check(Schema.makeFilter(consistent))
+const namedMutation = Schema.Struct({ ...counts, tool: label }).check(Schema.makeFilter(consistent))
+const triangle = Schema.Struct({ subject: label, revision, recordedAt })
+const portable = Schema.Struct({
+  version: Schema.Literal(1),
+  triangle,
+  checks: Schema.Array(observation).check(Schema.isMaxLength(100)),
+  mutation: Schema.optionalKey(namedMutation),
+})
+function aligned(value: typeof portable.Type) {
+  const sha = value.triangle.revision
+  const binding = value.mutation?.binding
+  const checks = value.checks.every((c) => !c.provenance || c.provenance.revision === sha)
+  return checks && (!binding || binding.revision === sha)
+}
+export const triangleEvidence = portable.check(Schema.makeFilter(aligned))
+export type TriangleEvidence = typeof triangleEvidence.Type
+const isPortable = Schema.is(triangleEvidence)
 const prior = Schema.Struct({ checks: Schema.Array(check).check(Schema.isMaxLength(100)) })
 const runs = Schema.Array(prior).check(Schema.isMaxLength(5))
 const suite = {
@@ -197,7 +219,8 @@ function coherent(run: typeof explorationResult.Type) {
   return consistent && replay && (!passedStatus(run.status) || run.actions >= 2)
 }
 export const exploration = explorationResult.check(Schema.makeFilter(coherent))
-export const runtimeSchema = Schema.Struct({
+const envelope = Schema.Struct({
+  triangle: Schema.optionalKey(triangle),
   exploration: Schema.optionalKey(
     Schema.Union([exploration, Schema.Literals(["missing", "invalid"])]),
   ),
@@ -208,6 +231,13 @@ export const runtimeSchema = Schema.Struct({
   version: Schema.Literal(1),
   checks: Schema.Array(check).check(Schema.isMaxLength(100)),
 })
+function coherentEnvelope(value: typeof envelope.Type) {
+  return Match.value(value.triangle).pipe(
+    Match.when(undefined, () => value.checks.every((c) => !c.discipline)),
+    Match.orElse(() => !value.trust && isPortable(value)),
+  )
+}
+export const runtimeSchema = envelope.check(Schema.makeFilter(coherentEnvelope))
 export type RuntimeEvidence = typeof runtimeSchema.Type
 export type EvidenceSource = ReturnType<typeof Effect.fromResult<unknown, unknown>>
 function age(item: RuntimeEvidence["checks"][number], now: number) {

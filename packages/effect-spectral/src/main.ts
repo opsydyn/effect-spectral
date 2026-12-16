@@ -3,11 +3,12 @@ import * as NodeFileSystem from "@effect/platform-node-shared/NodeFileSystem"
 import * as NodePath from "@effect/platform-node-shared/NodePath"
 import * as NodeStdio from "@effect/platform-node-shared/NodeStdio"
 import * as NodeTerminal from "@effect/platform-node-shared/NodeTerminal"
-import { Console, Data, Effect, FileSystem, Layer, Match, Option, Schema } from "effect"
+import { Console, Data, Effect, FileSystem, JsonSchema, Layer, Match, Option, Schema } from "effect"
 import { Argument, CliConfig, CliOutput, Command, GlobalFlag } from "effect/cli"
 import { documentation } from "./coverage.js"
 import { inspectDocumentation } from "./lint.js"
 import { policySchema, resolvePolicy } from "./policy.js"
+import { triangleEvidence } from "./runtime.js"
 import { reviewedComparison } from "./cli.js"
 
 const platform = Layer.provideMerge(
@@ -98,6 +99,48 @@ const lintCommand = Command.make(
   },
   lint,
 ).pipe(Command.withDescription("Check documentation and write a JSON quality report."))
+const decodeEvidence = Schema.decodeUnknownEffect(Schema.fromJsonString(triangleEvidence), {
+  onExcessProperty: "error",
+})
+function* validateEvidence({ file }: { readonly file: string }) {
+  const input = yield* read(file)
+  const value = yield* decodeEvidence(input.text)
+  const summary = {
+    version: value.version,
+    valid: true,
+    checks: value.checks.length,
+    mutation: Boolean(value.mutation),
+  }
+  const json = yield* encode(summary)
+  yield* Console.log(json)
+}
+const evidenceError = Effect.mapError(
+  (cause) =>
+    new InvalidInput({
+      cause,
+      message: "Invalid Triangle of Trust evidence. Check the version 1 file.",
+    }),
+)
+const validateEvidenceHandler = Effect.fnUntraced(validateEvidence, evidenceError)
+const evidenceCommand = Command.make(
+  "evidence",
+  { file: Argument.String("evidence.json") },
+  validateEvidenceHandler,
+).pipe(
+  Command.withDescription("Validate a portable evidence file. Does not enforce test outcomes."),
+)
+function* schemaDocument() {
+  const { schema, definitions } = Schema.toJsonSchemaDocument(triangleEvidence, {
+    onExcessProperty: "error",
+  })
+  const doc = { $schema: JsonSchema.META_SCHEMA_URI_DRAFT_2020_12, ...schema, $defs: definitions }
+  const json = yield* encode(doc)
+  yield* Console.log(json)
+}
+const schemaDocumentHandler = Effect.fnUntraced(schemaDocument, evidenceError)
+const schemaCommand = Command.make("evidence-schema", {}, schemaDocumentHandler).pipe(
+  Command.withDescription("Write the structural JSON Schema for portable evidence v1."),
+)
 type CompareInput = {
   readonly baseline: string
   readonly candidate: string
@@ -133,7 +176,7 @@ function commands(digest: (bytes: Uint8Array) => string) {
     Command.withDescription(
       "Inspect Effect HTTP APIs. Exit 0 on pass, 1 when blocked and 2 on input or execution failure.",
     ),
-    Command.withSubcommands([lintCommand, compareCommand]),
+    Command.withSubcommands([lintCommand, compareCommand, evidenceCommand, schemaCommand]),
     Command.withExamples([
       {
         command: "effect-spectral lint openapi.json",
