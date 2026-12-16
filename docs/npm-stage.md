@@ -14,15 +14,13 @@ The uncached Moon task downloads the checksum-pinned npm 11.21.3 CLI. It builds 
 
 The offline npm staging dry run checks the version and SHA-512. Only the isolated consumer lock receives the new integrity. The frozen install exercises the README, CLI, Triangle example and HTTP contracts before copying the qualified archive to `reports/npm-stage/`. Use output from a successful run only. A dry run does not prove registry authentication or generate an attestation.
 
-See the [local rehearsal results](evidence/p15-stage.json). The [private review digest](p15-review.md) cannot authorise the public tarball. Record the commit, version and **public tarball SHA-256** shown in the Actions summary. Download the artifact and hash the extracted tarball, not the Actions zip.
+See the [rehearsal and registry results](evidence/p15-stage.json). The [private review digest](p15-review.md) cannot authorise the public tarball. Record the commit, version and **public tarball SHA-256** shown in the Actions summary. Download the artifact and hash the extracted tarball, not the Actions zip.
 
 ## First registration and trusted publishing
 
-The package was absent from public npm lookup on 16 December 2026. The organisation listed `opsydyn` as owner. Verify the intended maintainer with `npm whoami`, scope rights and 2FA before proceeding. Confirm the current package and publisher settings on npmjs.com.
+The maintainer staged RC.2 under `next` with the npm CLI. The downloaded tarball matched the [RC.2 rehearsal](https://github.com/opsydyn/effect-spectral/actions/runs/49857166029) byte for byte. That first upload has no GitHub provenance. The only public version at registration was the [npm placeholder](https://www.npmjs.com/package/@opsydyn/effect-spectral) `0.0.0-stage`.
 
-**First staging is a public action.** [npm staged publishing](https://docs.npmjs.com/staged-publishing/) creates a public `0.0.0-stage` placeholder for a new package. Its candidate contents stay unavailable to the public until approval. Get explicit authorisation for first registration. If npm requires initial maintainer staging before publisher settings exist, use a separately reviewed bootstrap plan. Do not approve a bootstrap version lacking required provenance. There is no token fallback in the workflow.
-
-When package settings are available, configure a [trusted publisher](https://docs.npmjs.com/trusted-publishers/) for GitHub Actions with these values.
+The [trusted publisher](https://docs.npmjs.com/trusted-publishers/) settings were read back from npm after registration.
 
 | Setting                                | Value                     |
 | -------------------------------------- | ------------------------- |
@@ -32,7 +30,9 @@ When package settings are available, configure a [trusted publisher](https://doc
 | Allowed action                         | `npm stage publish` only  |
 | Direct publish and dist-tag management | Both disabled             |
 
-Create the relationship close to the first authorised run. npm documents a two-day window for initial validation. Confirm its status on npm after the first successful operation. Never enter an npm token into a workflow input.
+The [protected validation run](https://github.com/opsydyn/effect-spectral/actions/runs/49878397097) staged RC.1 through GitHub OIDC. npm identified the actor as trusted automation. The downloaded tarball matched the reviewed digest. The [Sigstore entry](https://search.sigstore.dev/?logIndex=4440631507) identifies the workflow on main, the commit and the run. This provenance applies only to RC.1.
+
+**RC.1 is a validation upload only. Leave it unapproved.** RC.2 remains the maintainer upload. To release with GitHub provenance, prepare a fresh reviewed version on main and stage it through the protected workflow. Never enter an npm token into a workflow input.
 
 ## Request staging
 

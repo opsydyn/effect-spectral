@@ -31,7 +31,7 @@ Review [the P9.5 results](p9-parity.md) alongside the [machine-readable evidence
 ## Release gates
 
 - The private candidate carries the [MIT licence](../packages/effect-spectral/LICENSE), copyright © 2026 Alan P Currie.
-- The [GitHub repository](https://github.com/opsydyn/effect-spectral) is public and has [issues](https://github.com/opsydyn/effect-spectral/issues) enabled. The npm package remains marked `private` until publication is approved. The public npm organisation lists `opsydyn` as owner. Verify the authenticated maintainer separately.
+- The [GitHub repository](https://github.com/opsydyn/effect-spectral) is public and has [issues](https://github.com/opsydyn/effect-spectral/issues) enabled. The source manifest remains private. The authenticated maintainer `opsydyn` registered the npm placeholder. See the [staging record](npm-stage.md) for the two pending uploads and their different provenance.
 - Obtain consumer review of the baseline. Repeat qualification against the intended release runtime.
 - Verify the exact revision on hosted CI and retain the successful run and package digest.
 - Require human release approval. Publishing requires a separate decision and a new review of the private flag and archive checks.

@@ -144,12 +144,13 @@ Raw frame fragmentation, masking, negotiated extensions and application-specific
 - [x] P15.1 · [Prepare private package metadata and automate version qualification](docs/release.md#release-gates). [Local rehearsal](docs/evidence/p15-candidate.json).
 - [x] Verify public GitHub repository access and issue links.
 - [x] Verify the npm scope owner. The public npm organisation lists `opsydyn` as owner.
-- [ ] Verify authenticated publishing access for the intended npm maintainer.
+- [x] Verify the npm maintainer and staging access for `opsydyn`.
 - [x] P15.2 · [Rehearse Release Please drafts](docs/release.md#rehearse-a-draft-release-pr) with changelog and lockfile updates. [Local results](docs/evidence/p15-release-pr.json).
 - [x] P15.3 · Qualify draft `d73541a` on hosted CI, verify the main comparison and replay installed consumer and accessibility checks. [Evidence](docs/evidence/p15-review.json).
 - [ ] P15.3 · Complete [Safari VoiceOver and independent consumer sign-off](docs/p15-review.md) for the reviewed digest.
-- [x] P15.4 · [Prepare and qualify an npm staging archive](docs/npm-stage.md) with a protected GitHub environment, stage-only workflow and [local rehearsal evidence](docs/evidence/p15-stage.json).
-- [ ] P15.4 · Confirm authenticated first-package registration, bind the npm trusted publisher and verify a real OIDC stage with provenance.
+- [x] P15.4 · [Prepare and qualify an npm staging archive](docs/npm-stage.md) with a protected GitHub environment, stage-only workflow and [staging evidence](docs/evidence/p15-stage.json).
+- [x] P15.4 · Register the package, verify the staged RC.2 archive and configure stage-only GitHub trust.
+- [x] P15.4 · Verify [RC.1 staging through GitHub OIDC](https://github.com/opsydyn/effect-spectral/actions/runs/49878397097) with [Sigstore provenance](https://search.sigstore.dev/?logIndex=4440631507). RC.1 is for validation only.
 - [ ] P15.5 · Obtain human approval for the first public release and verify installation.
 
 ## Assurance work alongside each milestone

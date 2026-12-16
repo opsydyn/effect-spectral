@@ -1,15 +1,24 @@
 {
   "phase": "P15.4",
   "date": "2026-12-16",
-  "scope": "Local rehearsals with the staging harness applied to the listed source revisions",
-  "toolchain": { "bun": "1.4.4", "node": "24.15.0", "npm": "11.21.3" },
+  "scope": "Local and hosted rehearsals, initial npm registration and stage-only GitHub trust",
+  "toolchain": {
+    "bun": "1.4.4",
+    "node": "24.15.0",
+    "npm": "11.21.3"
+  },
   "rehearsals": [
     {
       "source": "c9f4e7c",
       "version": "0.1.0-rc.1",
       "publishableSha256": "0504dc7192e12737824a213b088bff231684243d6972596a3d7ab7a8011e0c86",
       "offlineStageDryRun": "passed",
-      "installedConsumer": "passed"
+      "installedConsumer": "passed",
+      "hosted": {
+        "run": 49856797686,
+        "head": "afe4c2b64f1d247f69fad0d61034db496d16a933",
+        "matchesLocalSha256": true
+      }
     },
     {
       "source": "d73541a3f466aa41ffa5ef1072247d6c38c299a5",
@@ -19,7 +28,12 @@
       "files": 90,
       "offlineStageDryRun": "passed",
       "installedConsumer": "passed",
-      "policyAgainstGitHubSettings": "passed"
+      "policyAgainstGitHubSettings": "passed",
+      "hosted": {
+        "run": 49857166029,
+        "head": "d912adb6690764aa4e979eceb5bce009618c179e",
+        "matchesLocalSha256": true
+      }
     }
   ],
   "githubEnvironment": {
@@ -30,10 +44,42 @@
     "allowedBranch": "main"
   },
   "registry": {
-    "authenticatedMaintainer": "unverified",
-    "trustedPublisher": "unverified",
-    "stage": "not attempted",
-    "provenance": "unverified",
+    "authenticatedMaintainer": "opsydyn",
+    "placeholder": "0.0.0-stage",
+    "trustedPublisher": {
+      "type": "github",
+      "repository": "opsydyn/effect-spectral",
+      "file": "npm-stage.yml",
+      "environment": "npm-stage",
+      "permissions": ["createStagedPackage"]
+    },
+    "stages": [
+      {
+        "version": "0.1.0-rc.2",
+        "tag": "next",
+        "via": "maintainer CLI",
+        "status": "staged",
+        "sha256": "2230df05da42cf8ed468496070c666104b1c0d90edd8596d27d480d0ea8c1476",
+        "downloadMatched": true,
+        "provenance": "not generated"
+      },
+      {
+        "version": "0.1.0-rc.1",
+        "tag": "next",
+        "via": "trusted automation",
+        "purpose": "validation only",
+        "status": "staged",
+        "sha256": "0504dc7192e12737824a213b088bff231684243d6972596a3d7ab7a8011e0c86",
+        "downloadMatched": true,
+        "provenance": {
+          "run": 49878397097,
+          "commit": "afe4c2b64f1d247f69fad0d61034db496d16a933",
+          "transparencyLogIndex": 4440631507,
+          "certificateIdentity": "https://github.com/opsydyn/effect-spectral/.github/workflows/npm-stage.yml@refs/heads/main",
+          "certificateContainsCommitAndRun": true
+        }
+      }
+    ],
     "publication": "not authorised"
   }
 }
