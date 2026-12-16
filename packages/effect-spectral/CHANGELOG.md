@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## [0.1.0-rc.3](https://github.com/opsydyn/effect-spectral/compare/v0.1.0-rc.1...v0.1.0-rc.3) (2026-12-16)
+
+### Highlights
 
 - Prepare a release candidate for review through GitHub Actions with npm staged publishing and signed build provenance. The earlier RC.1 and RC.2 uploads remain unpublished.
 
@@ -50,6 +52,43 @@
 
 - Preserve quality filters across refreshes and add keyboard navigation.
 - Opt into a compatibility dashboard for the live API and named candidate snapshots. Inspect affected operations, comparison pointers and suggested fixes.
+
+### Features
+
+- add opt-in server policy and operation diagnostics ([5226ee7](https://github.com/opsydyn/effect-spectral/commit/5226ee73b9dd72668d3eb298ab4eba19d6acc17e))
+- check dashboard refresh progress and surface nightly Bombadil evidence ([ffd5bdd](https://github.com/opsydyn/effect-spectral/commit/ffd5bdd5e65d54e837fe6fcbcbf0e656cb1480ee))
+- compare runtime evidence, replay counterexamples and show mutation effectiveness ([64e6799](https://github.com/opsydyn/effect-spectral/commit/64e679931d49549683c9eb089a506363da29ea42))
+- discover services from a registry and filter dashboard gates by freshness ([b41af85](https://github.com/opsydyn/effect-spectral/commit/b41af85e5f07166fe66d790a3109c0b22442e176))
+- display runtime contract evidence alongside Spectral findings ([172647a](https://github.com/opsydyn/effect-spectral/commit/172647a78e76a3ddc471525ef9cf9abdb2360a7a))
+- distinguish RFC 9457 adoption, malformed declarations and inspection gaps ([dd2bf03](https://github.com/opsydyn/effect-spectral/commit/dd2bf03a73ff675f548cc83c67a0c2ff0f2ef743))
+- enforce registry-wide freshness and regression gates in the CLI and CI ([2d85ab2](https://github.com/opsydyn/effect-spectral/commit/2d85ab29a883cda21edaa588c80cfe7553847f87))
+- evaluate reusable service profiles in the CLI, Moon and quality dashboard ([312bef4](https://github.com/opsydyn/effect-spectral/commit/312bef43322969eefd1fc2a0f73a4580134801f1))
+- generate model evidence with provenance and freshness from Moon and Vitest ([c9ca672](https://github.com/opsydyn/effect-spectral/commit/c9ca672e5aa3dbd925c14b22b5b058abae130a15))
+- improve the quality dashboard and preserve filters across refreshes ([995fcb0](https://github.com/opsydyn/effect-spectral/commit/995fcb03a47baea798a2e072e09e8ba5e8ef928f))
+- inject trusted operation rules through an Effect layer ([e1d28a8](https://github.com/opsydyn/effect-spectral/commit/e1d28a88791419d96179422471b3af87ab4d00f0))
+- pin registry artifacts and compare service outcomes across revisions ([a7d468b](https://github.com/opsydyn/effect-spectral/commit/a7d468b4feb28d1ab644f070aacce4400f468fb8))
+- publish Triangle of Trust evidence and gate PR regressions against main ([831c5e0](https://github.com/opsydyn/effect-spectral/commit/831c5e019e8a1bf1ccf1760455f66b8f14245dd9))
+- replay dashboard faults with Tear and trial Bombadil exploration ([76290bf](https://github.com/opsydyn/effect-spectral/commit/76290bf449723cb41855d0899a660d949c51f9da))
+- ship Effect CLI commands for snapshot lint and reviewed comparison ([4087e8c](https://github.com/opsydyn/effect-spectral/commit/4087e8c97125093869cb9cc19dba8337ca3fe0e4))
+- ship portable Triangle evidence, Moon tasks and an Effect HTTP starter ([5dfc5ca](https://github.com/opsydyn/effect-spectral/commit/5dfc5ca1e229d7631f360ba2ac3097384225b21f))
+- show live and preview API compatibility with operation-specific guidance ([a76009a](https://github.com/opsydyn/effect-spectral/commit/a76009ab71707549e7976de2d38555066ca72828))
+- surface consumer comparisons and pinned replay in the quality dashboard ([b5e0e71](https://github.com/opsydyn/effect-spectral/commit/b5e0e71aefd844465cb79ae076397930f63c5da7))
+- surface Triangle of Trust reports and replay commands in the quality dashboard ([e454e20](https://github.com/opsydyn/effect-spectral/commit/e454e207d999269bb0d26dd110b2e3cb8f08f0c4))
+- validate RFC 9457 Problem Details in strict policy ([8ed072b](https://github.com/opsydyn/effect-spectral/commit/8ed072bc091b1ec82bd47e8d7f43262c2cfb197e))
+- verify bidirectional WebSocket conversations and close lifecycles ([aa92126](https://github.com/opsydyn/effect-spectral/commit/aa92126f7753d27801b3da360287c87443d221ff))
+- verify buffered HTTP responses against Effect endpoint schemas ([1c90bdf](https://github.com/opsydyn/effect-spectral/commit/1c90bdf2aa496d9cfce67dc93fa3d7622cae3f90))
+- verify HEAD and bounded NDJSON, SSE and byte streams ([0d3341a](https://github.com/opsydyn/effect-spectral/commit/0d3341ab82709209925b1ea353581ff2aa76b472))
+- verify response headers, bound body reads and check OpenAPI overrides ([afb9f76](https://github.com/opsydyn/effect-spectral/commit/afb9f76419b914e366e29083626611a01b1c32b2))
+- verify SSE recovery and captured WebSocket upgrades ([50d182d](https://github.com/opsydyn/effect-spectral/commit/50d182d33899b08b1a9fc02e2abcb415fdb3822f))
+
+### Bug Fixes
+
+- recognise redundant schema constraints and strengthen P8 mutation coverage ([a544e86](https://github.com/opsydyn/effect-spectral/commit/a544e868953928c35a1174e64d675d585680576f))
+- use valid dashboard status and alert semantics and record P8 qualification ([208e09c](https://github.com/opsydyn/effect-spectral/commit/208e09c214a1882045527923bc2233085d04c99c))
+
+### Miscellaneous Chores
+
+- prepare the first provenance-backed release candidate for review ([4f10732](https://github.com/opsydyn/effect-spectral/commit/4f10732aa20ae942722dd4651d31d4bb0a55d580))
 
 ## 0.1.0-rc.1 · 2026-12-15
 
