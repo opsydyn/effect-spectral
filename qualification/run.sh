@@ -22,6 +22,22 @@ bun --version
 }
 bash "$root/qualification/check-archive.sh" ./*.tgz "$root/packages/effect-spectral"
 bash "$root/qualification/check-version.sh" "$archive"
+if [[ ${1:-} == --stage-rehearsal ]]; then
+  # Bind the input to the reviewed private lock. Change only the isolated
+  # consumer's tarball integrity before the frozen install below.
+  integrity() { openssl dgst -sha512 -binary "$archive" | openssl base64 -A; }
+  before=$(integrity)
+  bash "$root/qualification/prepare-stage.sh" "$archive" "$root"
+  node --input-type=module - "$before" "$(integrity)" <<'JS'
+import assert from "node:assert/strict";
+import { readFileSync, writeFileSync } from "node:fs";
+const [before, after] = process.argv.slice(2).map(hash => "sha512-" + hash);
+const lock = readFileSync("bun.lock", "utf8");
+assert.notEqual(before, after);
+assert.equal(lock.split(before).length, 2, "Unrecognised private archive");
+writeFileSync("bun.lock", lock.replace(before, after));
+JS
+fi
 shasum -a 256 "$archive"
 if [[ ${1:-} == --refresh-lock ]]; then
   bun update @opsydyn/effect-spectral --lockfile-only --ignore-scripts --cache-dir "$work/update-cache"
@@ -116,7 +132,7 @@ case ${1:-} in
     cp "$root/qualification/cli/postcodes.test.ts.in" cli/postcodes.test.ts
     bash "$root/qualification/postcodes.sh" "${POSTCODES_ROOT:-$root/../postcodesio-effect-client}" "$work/beta"
     ;;
-  --parity|"") ;;
+  --stage-rehearsal|--parity|"") ;;
   *) exit 2 ;;
 esac
 "$root/node_modules/.bin/oxlint" --config "$root/oxlint.config.ts" --deny-warnings cli
@@ -150,3 +166,9 @@ case ${1:-} in
     fi
     ;;
 esac
+
+if [[ ${1:-} == --stage-rehearsal ]]; then
+  mkdir -p "$root/reports/npm-stage"
+  cp "$archive" "$root/reports/npm-stage/opsydyn-effect-spectral.tgz"
+  shasum -a 256 "$root/reports/npm-stage/opsydyn-effect-spectral.tgz"
+fi

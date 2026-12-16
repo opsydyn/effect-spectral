@@ -148,7 +148,8 @@ Raw frame fragmentation, masking, negotiated extensions and application-specific
 - [x] P15.2 · [Rehearse Release Please drafts](docs/release.md#rehearse-a-draft-release-pr) with changelog and lockfile updates. [Local results](docs/evidence/p15-release-pr.json).
 - [x] P15.3 · Qualify draft `d73541a` on hosted CI, verify the main comparison and replay installed consumer and accessibility checks. [Evidence](docs/evidence/p15-review.json).
 - [ ] P15.3 · Complete [Safari VoiceOver and independent consumer sign-off](docs/p15-review.md) for the reviewed digest.
-- [ ] P15.4 · Configure npm trusted publishing and provenance under protected release approval.
+- [x] P15.4 · [Prepare and qualify an npm staging archive](docs/npm-stage.md) with a protected GitHub environment, stage-only workflow and [local rehearsal evidence](docs/evidence/p15-stage.json).
+- [ ] P15.4 · Confirm authenticated first-package registration, bind the npm trusted publisher and verify a real OIDC stage with provenance.
 - [ ] P15.5 · Obtain human approval for the first public release and verify installation.
 
 ## Assurance work alongside each milestone

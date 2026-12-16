@@ -1,0 +1,39 @@
+{
+  "phase": "P15.4",
+  "date": "2026-12-16",
+  "scope": "Local rehearsals with the staging harness applied to the listed source revisions",
+  "toolchain": { "bun": "1.4.4", "node": "24.15.0", "npm": "11.21.3" },
+  "rehearsals": [
+    {
+      "source": "c9f4e7c",
+      "version": "0.1.0-rc.1",
+      "publishableSha256": "0504dc7192e12737824a213b088bff231684243d6972596a3d7ab7a8011e0c86",
+      "offlineStageDryRun": "passed",
+      "installedConsumer": "passed"
+    },
+    {
+      "source": "d73541a3f466aa41ffa5ef1072247d6c38c299a5",
+      "version": "0.1.0-rc.2",
+      "privateSha256": "542a8c2bf574dc54dca19ad162830da5f594ecb54ac40e84ca3ab39dfc569263",
+      "publishableSha256": "2230df05da42cf8ed468496070c666104b1c0d90edd8596d27d480d0ea8c1476",
+      "files": 90,
+      "offlineStageDryRun": "passed",
+      "installedConsumer": "passed",
+      "policyAgainstGitHubSettings": "passed"
+    }
+  ],
+  "githubEnvironment": {
+    "name": "npm-stage",
+    "reviewer": "opsydyn",
+    "selfReviewAllowed": true,
+    "administratorBypass": false,
+    "allowedBranch": "main"
+  },
+  "registry": {
+    "authenticatedMaintainer": "unverified",
+    "trustedPublisher": "unverified",
+    "stage": "not attempted",
+    "provenance": "unverified",
+    "publication": "not authorised"
+  }
+}

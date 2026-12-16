@@ -97,3 +97,14 @@ tasks:
     options:
       cache: false
       runInCI: true
+  test-stage:
+    command: "bash qualification/test-stage.sh"
+    options:
+      cache: false
+      runInCI: true
+  rehearse-stage:
+    command: "bash qualification/run.sh --stage-rehearsal"
+    deps: ["test-stage"]
+    options:
+      cache: false
+      runInCI: true

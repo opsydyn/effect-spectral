@@ -40,12 +40,7 @@ When any packed byte changes, follow the [lockfile refresh instructions](consume
 
 ## Before the first public release
 
-1. Finish the [candidate review](p15-review.md). Keep the private archive as the rehearsal reference. Record the consumer decision and Safari VoiceOver results against its digest.
-2. Confirm the publishing account and its access to the `@opsydyn` scope with two-factor authentication. A public registry lookup for the package returned 404 on 16 December 2026. Check again before choosing the initial registration route.
-3. Set up a protected release environment with a required reviewer. Decide how to create the first package. [npm staged publishing](https://docs.npmjs.com/cli/v11/commands/npm-stage/) supports new packages. The local npm 11.12.1 lacks the stage command. npm 11.21.3 exposes it in CLI help. Staging and approval have not been tested against the registry. Configure [trusted publishing](https://docs.npmjs.com/trusted-publishers/) for the exact repository, workflow and environment when package settings are available. Verify provenance on the published artifact.
-4. Choose the version and distribution tag explicitly. Use `next` for a public RC and reserve `latest` for an approved stable release. Review release creation in `release-please-config.json`, which currently skips GitHub releases. The draft workflow alone cannot publish.
-5. After approval to prepare a public build, review the private checks in `qualification/prepare-release.sh` and `qualification/check-archive.sh`. Retain private rehearsal checks and separately validate a publishable artifact. Update the installation instructions, refresh integrity pins, qualify the exact new digest and obtain human release approval before publication.
-6. Verify public installation in clean Bun and Node consumers, CLI behaviour, distribution tag, registry integrity and provenance.
+Use the [staging runbook](npm-stage.md) and finish the [candidate review](p15-review.md). Keep the private and publishable digests separate. The [staging workflow](../.github/workflows/npm-stage.yml) only targets release candidates under `next`. The [draft workflow](../.github/workflows/release-please.yml) skips GitHub releases and cannot stage a package. Approval in npm makes the selected version public.
 
 ## Comparison with Elysia Spectral
 
