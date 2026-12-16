@@ -16,6 +16,7 @@ assert.deepEqual(
   [
     ["lookupPostcode 200", "verify", "passed"],
     ["lookupPostcode 404", "verify", "passed"],
+    ["Typed error guards", "specify", "passed"],
   ],
 )
 const layer = HttpApiSpectral.layer(Api, { runtimeEvidence: Effect.sync(() => record) })
@@ -31,6 +32,7 @@ async function verify() {
   assert.deepEqual(snapshot.report, (await Effect.runPromise(HttpApiSpectral.audit(Api))).report)
   const html = await (await read("")).text()
   assert.match(html, /Triangle of Trust · Postcodes\.io/)
+  assert.match(html, /Specify · 1 passed/)
   assert.match(html, /Verify · 2 passed · 0 failed/)
   assert.match(html, /Mutate · No evidence/)
 }

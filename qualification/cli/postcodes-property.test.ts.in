@@ -1,0 +1,9 @@
+import { expect, it } from "vitest"
+import { errorProperty } from "./test/helpers/errorProperty.ts"
+
+it("preserves error fields and distinguishes error tags", async () => {
+  expect(await errorProperty()).toMatchObject({
+    outcome: "passed",
+    replay: { seed: 9457, runs: 100 },
+  })
+})

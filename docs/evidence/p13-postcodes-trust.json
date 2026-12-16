@@ -1,0 +1,58 @@
+{
+  "phase": "P13.2",
+  "date": "2026-12-16",
+  "scope": "Local source archives with identical src and generated trees, current shared harness",
+  "comparison": {
+    "version": 1,
+    "harness": "9d9342c728b48b13dcae73e02fc5aed62be82522bd7c1293739fcfb9ca5c5a63",
+    "base": "f0a7667b72c6c264fdec9f14099f5455b416dfb4",
+    "head": "b63c0453cc0c9743f87fc92859f6d416c9839611",
+    "before": {
+      "revision": "f0a7667b72c6c264fdec9f14099f5455b416dfb4",
+      "seed": 9457,
+      "runs": 100,
+      "caught": 2,
+      "missed": 0,
+      "version": "0.2.0",
+      "unviable": 4
+    },
+    "after": {
+      "revision": "b63c0453cc0c9743f87fc92859f6d416c9839611",
+      "seed": 9457,
+      "runs": 100,
+      "caught": 2,
+      "missed": 0,
+      "version": "0.2.0",
+      "unviable": 4
+    },
+    "passed": true,
+    "reasons": []
+  },
+  "bindings": {
+    "base": {
+      "version": 1,
+      "revision": "f0a7667b72c6c264fdec9f14099f5455b416dfb4",
+      "workspace": "clean",
+      "sha256": "6c85c1400a3f5b7958382212f6b9e72afb7a1f77d8e932d7732b386573ffd375",
+      "seconds": 3
+    },
+    "head": {
+      "version": 1,
+      "revision": "b63c0453cc0c9743f87fc92859f6d416c9839611",
+      "workspace": "clean",
+      "sha256": "1d9d43942e4577a11080ac3a51c4e7ccceeef88a9d2297fa7f78664ac810f297",
+      "seconds": 3
+    }
+  },
+  "replay": "POSTCODES_BASE=f0a7667b72c6c264fdec9f14099f5455b416dfb4 POSTCODES_HEAD=b63c0453cc0c9743f87fc92859f6d416c9839611 bun moon run root:trust-postcodes",
+  "controlsRejected": [
+    "Swapped mutation binding and report",
+    "Mutation digest mismatch",
+    "Missing property"
+  ],
+  "gaps": [
+    "Only the error property runs under Vitest mutation",
+    "Four type guard mutants unviable on each side",
+    "No hosted execution"
+  ]
+}

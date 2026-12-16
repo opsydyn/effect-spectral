@@ -142,3 +142,43 @@ The static report must equal a direct audit of the same API.
 
 This tests local interoperability. The [historical compatibility findings](postcodes-compatibility.md)
 remain a separate release consideration. See [local results](evidence/p13-postcodes.json).
+
+## Compare Postcodes.io revisions
+
+The consumer's `trust:check` also generates 100 identifier and message pairs
+using Effect Arbitrary with seed 9457. It checks that missing-resource and
+validation errors preserve their fields and that the two public guards
+distinguish them. A failed property records its seed and measured run count.
+Re-run the consumer command with the same source and harness to replay it.
+
+For a local mutation comparison run the following from Effect Spectral with
+both workspaces installed. Use only trusted revisions and checkouts.
+
+```sh
+bun moon run root:trust-postcodes
+```
+
+The default pair is the consumer's HEAD and its first parent. Pin both
+`POSTCODES_BASE` and `POSTCODES_HEAD` to compare specific commits. For a PR
+use the exact base and candidate SHAs. Local uncommitted production edits are
+excluded. The task archives each revision's src and generated trees, then
+runs the same current test files and installed dependencies against both.
+The harness digest identifies those test files separately from the two
+source revisions. This measures both snapshots under today's contract.
+
+Mutant Café 0.2.0 requires Vitest. A temporary Vitest 5.1.2 project executes
+the same property against src/Errors.ts. The native Bun suite remains the
+consumer's ordinary CI gate. Mutation comparison is opt-in and local.
+
+The uncached task prints a directory under reports/postcodes. Each side has
+the Bun observations, raw mutation outcomes, a SHA-256 binding and a portable
+triangle.json. Validate a merged report with the CLI's `evidence` command.
+The run's comparison.json records revisions, harness hash, counts and reasons.
+Collection or decoding failures can stop the run before comparison.
+
+The comparison requires matching revisions, property seed and mutation tool
+version, passed observations, complete mutation execution and conclusive results.
+It rejects fewer property runs, fewer conclusive mutants, additional survivors
+or unviable cases and any drop in caught fraction. Review survivors by ID in
+the full results. A binding checks consistency and cannot authenticate an
+untrusted producer. See the [first comparison](evidence/p13-postcodes-trust.json).

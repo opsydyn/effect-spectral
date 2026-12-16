@@ -52,6 +52,12 @@ tasks:
     options:
       cache: false
       runInCI: false
+  trust-postcodes:
+    command: "bash qualification/postcodes-trust.sh"
+    deps: ["effect-spectral:build"]
+    options:
+      cache: false
+      runInCI: false
   qualify-postcodes-evidence:
     command: "bash qualification/run.sh --postcodes-evidence"
     options:

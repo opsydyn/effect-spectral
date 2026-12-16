@@ -2,6 +2,7 @@
   "entry": [
     "packages/effect-spectral/reporter/main.ts",
     "apps/dev-app/src/trust/main.ts",
+    "apps/dev-app/src/postcodes/main.ts",
     "apps/dev-app/test/explore/dashboard.ts"
   ]
 }
