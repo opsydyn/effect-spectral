@@ -29,12 +29,13 @@ printf '%s\n' '{"name":"orders","private":true,"type":"module","scripts":{"trust
 bun add --exact effect@4.2.1 @effect/platform-bun@4.2.1 ./opsydyn-effect-spectral-0.1.0-rc.1.tgz
 bun add --dev --exact @moonrepo/cli@2.6.10 @types/bun@1.4.5 typescript@7.0.2
 kit=node_modules/@opsydyn/effect-spectral/dist/consumer
-cp -R "$kit/src" "$kit/profile.json" .
+cp -R "$kit/src" "$kit/profile.json" "$kit/services.json" .
 mkdir -p .moon/tasks
 cp "$kit/triangle.yml" .moon/tasks/
 printf 'projects:\n  sources:\n    orders: "."\nvcs:\n  defaultBranch: main\n' >.moon/workspace.yml
 printf 'id: orders\ntags: ["triangle-consumer"]\n' >moon.yml
 bun moon run orders:trust-smoke orders:trust-gate
+bun moon run orders:trust-registry
 bun src/server.ts
 ```
 
@@ -45,16 +46,17 @@ chosen project, and implement the two package scripts in that project. Adapt
 layer, group, endpoint and expected status. Update the [smoke assertions](../apps/triangle-example/src/smoke.ts)
 to check your subject and outcome. Keep reports out of source control.
 
-| Moon task      | Behaviour                                                                |
-| -------------- | ------------------------------------------------------------------------ |
-| trust-schema   | Print the structural schema. Use the CLI directly for clean JSON output. |
-| trust-validate | Validate an existing reports/triangle.json without overwriting it.       |
-| trust-collect  | Run trust:collect in the project directory.                              |
-| trust-check    | Collect, then validate if collection succeeded.                          |
-| trust-gate     | Collect, validate and apply profile.json to reports/triangle.json.       |
-| trust-smoke    | Run trust-check followed by trust:smoke.                                 |
+| Moon task      | Behaviour                                                                     |
+| -------------- | ----------------------------------------------------------------------------- |
+| trust-schema   | Print the structural schema. Use the CLI directly for clean JSON output.      |
+| trust-validate | Validate an existing reports/triangle.json without overwriting it.            |
+| trust-collect  | Run trust:collect in the project directory.                                   |
+| trust-check    | Collect, then validate if collection succeeded.                               |
+| trust-gate     | Collect, validate and apply profile.json to reports/triangle.json.            |
+| trust-registry | Read services.json and evaluate all existing reports without collecting them. |
+| trust-smoke    | Run trust-check followed by trust:smoke.                                      |
 
-All six tasks are uncached. In CI archive the report even on a failed check.
+All seven tasks are uncached. In CI archive the report even on a failed check.
 Use a clean output directory per run to prevent accidental reuse of old files.
 
 ## Produce v1 evidence
@@ -344,5 +346,66 @@ unavailable. Baseline age is excluded because it describes historical evidence.
 Refresh before making a decision using an older snapshot.
 
 The dashboard returns `freshness` and `maxAgeHours` on each entry in
-`runtime.serviceGates`. A stale service may still pass its policy. The CLI
-service gate continues to enforce the reviewed checks and thresholds.
+`runtime.serviceGates`. By default age is informational. When a registry entry sets
+`requireFresh` to true, stale and future evidence block the registry and
+dashboards show the same reason. The standalone service-gate command reads
+only a profile and reports, so it has no registry age policy.
+
+## Enforce the registry in CI
+
+Check existing evidence from a consumer with the private package installed.
+
+```sh
+bun run effect-spectral registry-gate services.json
+```
+
+The CLI reads local files with Effect FileSystem and Path. It does not
+execute producers or read dashboard environment overrides. Use the same
+manifest and files for the dashboard and CLI. Review the manifest separately
+from submitted evidence. Explicitly select the correct Git revisions and
+verify mutation digests in the producer.
+
+Set `"requireFresh": true` alongside `"maxAgeHours": 24` for a service that
+must provide current evidence. This is the [starter policy](../apps/triangle-example/services.json).
+A missing or malformed report always blocks its service. An unusable profile
+counts as blocked and appears in `invalidProfiles`. An empty registry fails
+closed. All valid entries are assessed at a single time, in manifest order.
+
+| Exit | Meaning                                                               | Output                |
+| ---- | --------------------------------------------------------------------- | --------------------- |
+| 0    | Every service passed                                                  | Version 1 JSON report |
+| 1    | A gate blocked, a profile was unusable or no services were registered | Version 1 JSON report |
+| 2    | Unreadable or invalid registry, invocation or execution error         | Diagnostic on stderr  |
+
+Use `summary` for totals and `services` for the individual decisions. Each
+service records its revisions, age policy, freshness, reasons, checks that
+stopped passing and before/after mutation counts. Counts exclude invalid
+profiles from the service detail list but include them in the blocked total.
+No aggregate trust score is calculated.
+
+### Run in this checkout
+
+```sh
+bun moon run triangle-example:trust-gate
+bun moon run root:trust-postcodes
+bun moon run root:registry-gate
+```
+
+The final task evaluates [services.json](../services.json) without regenerating
+evidence. It saves pass and block results to `reports/registry.json`. Exit 2
+leaves any previous report untouched. Always check the exit status and the
+assessment time. The full local registry uses advisory freshness by default.
+
+The normal workspace CI path runs `triangle-example:trust-registry` after
+collecting Ping through Moon. It uses the starter registry so a clean checkout
+does not depend on a sibling repository. Postcodes.io is checked by the full
+local registry. To enforce all services on a shared runner, provision their
+reviewed profiles and collected reports first and point the CLI at that
+registry. Keep the gate uncached, preserve its exit code and retain blocked
+reports for diagnosis.
+
+For the library API, provide Effect FileSystem and Path, call
+`HttpApiSpectral.readRegistry(file)` and pass the result to
+`HttpApiSpectral.evaluateRegistry`. A malformed manifest yields a typed
+validation failure. A valid registry with policy failures yields a report
+with `passed` set to false.

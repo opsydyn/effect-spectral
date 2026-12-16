@@ -30,10 +30,17 @@ tasks:
         "triangle-example:typecheck",
         "triangle-example:trust-smoke",
         "triangle-example:trust-gate",
+        "triangle-example:trust-registry",
         "compat-api:test-e2e",
       ]
     options:
       cache: false
+  registry-gate:
+    command: "bash qualification/registry-gate.sh"
+    deps: ["effect-spectral:build"]
+    options:
+      cache: false
+      runInCI: false
   qualify:
     command: "bash qualification/run.sh"
     options:

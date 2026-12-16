@@ -100,18 +100,27 @@ function mutationGate(
     onSome: candidate,
   })
 }
-function regressions(b: TriangleEvidence, c: TriangleEvidence) {
+export function lostChecks(b: TriangleEvidence, c: TriangleEvidence) {
   const current = new Map(c.checks.map((check) => [key(check), check]))
   function lost(check: Check) {
     const observed = current.get(key(check))
-    return issue(passed(observed?.outcome), key(check) + " no longer passing")
+    const change = {
+      name: check.name,
+      discipline: check.discipline,
+      previous: check.outcome,
+      current: observed?.outcome ?? "missing",
+    }
+    return (passed(observed?.outcome) && []) || [change]
   }
+  return b.checks.filter((v) => passed(v.outcome)).flatMap(lost)
+}
+function regressions(b: TriangleEvidence, c: TriangleEvidence) {
   const different = b.triangle.revision !== c.triangle.revision
   const pinned = !unknownRevision(b.triangle.revision) && !unknownRevision(c.triangle.revision)
   return [
     ...issue(pinned && different, "Distinct known revisions required"),
     ...issue(unique(b.checks), "Duplicate baseline checks"),
-    ...b.checks.filter((v) => passed(v.outcome)).flatMap(lost),
+    ...lostChecks(b, c).map((change) => key(change) + " no longer passing"),
   ]
 }
 function evaluate(profile: ServiceProfile, c: TriangleEvidence, b?: TriangleEvidence) {

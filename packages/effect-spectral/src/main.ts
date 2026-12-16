@@ -1,3 +1,4 @@
+import { readRegistry } from "./registry-reader.js"
 import * as NodeChildProcessSpawner from "@effect/platform-node-shared/NodeChildProcessSpawner"
 import * as NodeFileSystem from "@effect/platform-node-shared/NodeFileSystem"
 import * as NodePath from "@effect/platform-node-shared/NodePath"
@@ -8,7 +9,7 @@ import { Argument, CliConfig, CliOutput, Command, GlobalFlag } from "effect/cli"
 import { documentation } from "./coverage.js"
 import { inspectDocumentation } from "./lint.js"
 import { policySchema, resolvePolicy } from "./policy.js"
-import { evaluateService, triangleEvidence } from "./runtime.js"
+import { evaluateRegistry, evaluateService, triangleEvidence } from "./runtime.js"
 import { reviewedComparison } from "./cli.js"
 
 const platform = Layer.provideMerge(
@@ -129,6 +130,23 @@ const evidenceCommand = Command.make(
 ).pipe(
   Command.withDescription("Validate a portable evidence file. Does not enforce test outcomes."),
 )
+function* registryFile({ file }: { readonly file: string }) {
+  const entries = yield* readRegistry(file)
+  return yield* evaluateRegistry(entries)
+}
+const registryError = Effect.mapError(
+  (cause) =>
+    new InvalidInput({
+      cause,
+      message: "Invalid or unavailable service registry. Check the manifest.",
+    }),
+)
+const checkRegistry = Effect.fnUntraced(registryFile, registryError, Effect.flatMap(output))
+const registryCommand = Command.make(
+  "registry-gate",
+  { file: Argument.String("services.json") },
+  checkRegistry,
+).pipe(Command.withDescription("Evaluate every registered service and write one JSON gate report."))
 const parseProfile = Schema.decodeUnknownEffect(Schema.fromJsonString(Schema.Unknown))
 function* reportFile(path: string) {
   const file = yield* read(path)
@@ -226,6 +244,7 @@ function commands(digest: (bytes: Uint8Array) => string) {
       evidenceCommand,
       schemaCommand,
       serviceCommand,
+      registryCommand,
     ]),
     Command.withExamples([
       {

@@ -28,3 +28,7 @@ tasks:
     deps: ["trust-check"]
     options:
       cache: false
+  trust-registry:
+    command: "bun run effect-spectral registry-gate services.json"
+    options:
+      cache: false

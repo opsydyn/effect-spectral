@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Evaluate a whole registry with optional freshness enforcement, per-service regression evidence and a shared Node and Bun CLI.
+
 - Discover service profiles through a local JSON manifest. Filter dashboard cards by service, gate and evidence freshness. Ship a reusable Bun registry reader.
 
 - Evaluate reusable service profiles through Effect, the service-gate CLI and Moon. Show multiple independent service results in the dashboard.

@@ -1,8 +1,10 @@
+import { readRegistry } from "./registry-reader.js"
 import { serviceRegistry } from "./registry.js"
 export type { ServiceRegistry } from "./registry.js"
 import { serviceProfile } from "./services.js"
 export type { ServiceProfile } from "./services.js"
 import {
+  evaluateRegistry,
   evaluateService,
   triangleEvidence,
   consumerComparison,
@@ -113,7 +115,9 @@ const layer = <Id extends string, Groups extends HttpApiGroup.Constraint>(
 }
 export const HttpApiSpectral = {
   ServiceRegistry: serviceRegistry,
+  readRegistry,
   ServiceProfile: serviceProfile,
+  evaluateRegistry,
   evaluateService,
   Policy: policySchema,
   RuntimeEvidence: runtimeSchema,

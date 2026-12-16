@@ -12,6 +12,8 @@ Try the [portable Triangle of Trust starter](docs/consumer-adoption.md) with `bu
 
 Run `bun moon run triangle-example:trust-gate` to evaluate a [service profile](docs/consumer-adoption.md#service-gates). The development dashboard discovers services from [services.json](services.json). [Register another service](docs/consumer-adoption.md#discover-services-from-a-registry) and filter by verdict or evidence freshness.
 
+Run `bun moon run root:registry-gate` to [check every registered service](docs/consumer-adoption.md#enforce-the-registry-in-ci) and save a consolidated JSON report.
+
 ## Verify a handler response
 
 Use [HttpApiSpectral.verifyResponse](docs/runtime-verification.md) inside tests to check buffered responses, HEAD, NDJSON, server-sent events and byte streams against an Effect endpoint. For live feeds use `streamSampleSize` and a test timeout. Declared headers are checked and reads default to 1 MiB. Enable `checkOpenApi` to catch response drift introduced by documentation overrides. Pass an expected status and media type to distinguish allowed declarations from the outcome your scenario requires. The original response remains readable for business assertions.

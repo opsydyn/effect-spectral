@@ -7,7 +7,12 @@ const relative = Schema.String.check(
   Schema.isMaxLength(512),
   Schema.isPattern(/^(?:[A-Za-z0-9_-][A-Za-z0-9._-]*\/)*[A-Za-z0-9_-][A-Za-z0-9._-]*\.json$/),
 )
-const common = { id: serviceId, profile: relative, maxAgeHours: Schema.optionalKey(hours) }
+const common = {
+  id: serviceId,
+  profile: relative,
+  maxAgeHours: Schema.optionalKey(hours),
+  requireFresh: Schema.optionalKey(Schema.Boolean),
+}
 const entry = Schema.Union([
   Schema.Struct({ ...common, report: relative }),
   Schema.Struct({ ...common, pair: relative }),
@@ -18,9 +23,12 @@ const entries = Schema.Array(entry).check(
 )
 export const serviceRegistry = Schema.Struct({ version: Schema.Literal(1), services: entries })
 export type ServiceRegistry = typeof serviceRegistry.Type
+export const registryDetails = Schema.Struct({
+  invalidProfiles: Schema.Array(serviceId).check(Schema.isMaxLength(20)),
+})
 export const registryStatus = Schema.Union([
   Schema.Literals(["missing", "invalid"]),
-  Schema.Struct({ invalidProfiles: Schema.Array(serviceId).check(Schema.isMaxLength(20)) }),
+  registryDetails,
 ])
 
 type Sample = {

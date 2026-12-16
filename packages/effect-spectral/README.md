@@ -315,5 +315,24 @@ with `HttpApiSpectral.ServiceRegistry` and supply their own file reader.
 
 Refresh reloads the files. The dashboard compares the oldest candidate
 timestamp with the configured window (1–8760 hours, default 24). Future
-timestamps take precedence. Freshness is informational and separate from
-the gate decision. Check `runtime.assessedAt` before relying on cached results.
+timestamps take precedence. Freshness is informational by default. Set `requireFresh` on an entry to block stale or future evidence. Check `runtime.assessedAt` before relying on cached results.
+
+## Enforce a registry in CI
+
+Run `bun run effect-spectral registry-gate services.json` after collecting
+evidence. The command reads existing files without executing producers.
+The starter includes `dist/consumer/services.json` for Ping and the inherited
+`trust-registry` Moon task. Configure task dependencies in the consumer.
+
+The version 1 JSON report contains the assessment time, overall pass flag,
+totals, invalid profile IDs and independent results with reasons, revisions,
+lost checks and before/after mutation counts. Missing or malformed evidence
+blocks its service. Empty registries and invalid profiles also block. The
+exit codes are 0 for pass, 1 for blocked and 2 for an unreadable or malformed
+manifest or execution error. Only exits 0 and 1 produce a report on stdout.
+
+Use `requireFresh: true` with `maxAgeHours` on individual entries to enforce
+the age window. The dashboard uses the same decision. The standalone service
+gate has no registry policy. For programmatic use, provide Effect FileSystem
+and Path to `HttpApiSpectral.readRegistry(file)`, then pass its result to
+`HttpApiSpectral.evaluateRegistry`. The supplied Bun reader provides both services.

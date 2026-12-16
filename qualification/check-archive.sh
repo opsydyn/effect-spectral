@@ -4,7 +4,7 @@ archive=$1
 source_dir=$2
 expected() {
   printf 'package/%s\n' package.json README.md LICENSE CHANGELOG.md bin/effect-spectral.js
-  printf 'package/dist/consumer/%s\n' triangle.yml registry.ts profile.json triangle-v1.schema.json src/{service,server,collect,smoke}.ts
+  printf 'package/dist/consumer/%s\n' triangle.yml registry.ts profile.json services.json triangle-v1.schema.json src/{service,server,collect,smoke}.ts
   for source in "$source_dir"/src/*.ts; do
     name=$(basename "$source" .ts)
     printf 'package/dist/%s\n' "$name.js" "$name.d.ts"

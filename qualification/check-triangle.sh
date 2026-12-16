@@ -4,7 +4,7 @@ set -euo pipefail
 root=$1
 kit=node_modules/@opsydyn/effect-spectral/dist/consumer
 mkdir -p .moon/tasks
-cp -R "$kit/src" "$kit/profile.json" "$kit/registry.ts" .
+cp -R "$kit/src" "$kit/profile.json" "$kit/services.json" "$kit/registry.ts" .
 cp "$kit/triangle.yml" .moon/tasks/
 printf 'projects:\n  sources:\n    orders: "."\nvcs:\n  defaultBranch: main\n' >.moon/workspace.yml
 printf 'id: orders\ntags: ["triangle-consumer"]\n' >moon.yml
@@ -14,6 +14,7 @@ unset MOON_WORKSPACE_ROOT MOON_PROJECT_ROOT MOON_PROJECT_ID MOON_TASK_ID MOON_TA
 moon="$root/node_modules/.bin/moon"
 "$moon" run orders:trust-smoke
 "$moon" run orders:trust-validate orders:trust-gate
+"$moon" run orders:trust-registry
 # A fresh reader observes edits, isolates corrupt entries and rejects paths escaping the manifest directory.
 mkdir registry
 cp profile.json registry/
@@ -50,6 +51,13 @@ node <<'JS'
 const assert = require("node:assert/strict")
 const fs = require("node:fs")
 const report = require("./.fault/reports/triangle.json")
+const ping = require("./services.json").services[0]
+const old = require("./reports/triangle.json")
+old.checks[0].recordedAt = "2000-01-01"
+fs.writeFileSync("old.json",JSON.stringify(old))
+fs.writeFileSync("stale.json",JSON.stringify({version:1,services:[{...ping,report:"old.json"}]}))
+fs.writeFileSync("mixed.json",JSON.stringify({version:1,services:[ping,{...ping,id:"mismatch"}]}))
+fs.writeFileSync("empty.json",JSON.stringify({version:1,services:[]}))
 const observed = report.checks[0]
 assert.equal(observed.outcome, "failed")
 assert.deepEqual(observed.trace.events, ["GET /ping", "200"])
@@ -58,6 +66,26 @@ fs.writeFileSync("extra.json", JSON.stringify(report))
 JS
 printf '%s' '{"version":99,"secret":"must-never-appear"}' >invalid.json
 for runtime in node bun; do
+  "$runtime" "$bin" registry-gate services.json >registry-pass.json
+  for manifest in stale mixed empty; do
+    code=0
+    "$runtime" "$bin" registry-gate "$manifest.json" >"registry-$manifest.json" || code=$?
+    [[ $code == 1 ]]
+  done
+  node <<'JS'
+const assert=require("node:assert/strict")
+const good=require("./registry-pass.json")
+assert.deepEqual(good.summary,{total:1,passed:1,blocked:0})
+assert.equal(good.services[0].freshness,"fresh")
+assert.equal(good.services[0].requireFresh,true)
+assert.deepEqual(require("./registry-stale.json").services[0].reasons,["Stale evidence"])
+assert.deepEqual(require("./registry-mixed.json").summary,{total:2,passed:1,blocked:1})
+assert.deepEqual(require("./registry-empty.json").reasons,["No services registered"])
+JS
+  code=0
+  "$runtime" "$bin" registry-gate invalid.json >invalid.out 2>error.txt || code=$?
+  [[ $code == 2 && ! -s invalid.out && -s error.txt ]]
+  if grep -q must-never-appear error.txt; then exit 1; fi
   "$runtime" "$bin" evidence-schema >schema.json
   cmp "$kit/triangle-v1.schema.json" schema.json
   "$runtime" "$bin" evidence reports/triangle.json >accepted.json

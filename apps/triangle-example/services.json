@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "services": [
+    {
+      "id": "ping",
+      "profile": "profile.json",
+      "report": "reports/triangle.json",
+      "requireFresh": true,
+      "maxAgeHours": 24
+    }
+  ]
+}

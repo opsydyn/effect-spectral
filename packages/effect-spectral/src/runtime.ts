@@ -1,4 +1,5 @@
-import { serviceAge, registryStatus, hours } from "./registry.js"
+import { assessEntry, consolidate } from "./registry-gate.js"
+import { registryDetails, registryStatus, hours } from "./registry.js"
 import { decideService, serviceProfile } from "./services.js"
 import { review } from "./runtime-review.js"
 import { Match, DateTime, Effect, Option, Schema } from "effect"
@@ -273,11 +274,34 @@ const decodeService = Schema.decodeUnknownEffect(serviceInput, { onExcessPropert
 export function evaluateService(value: unknown) {
   return decodeService(value).pipe(Effect.map(decideService))
 }
-const registered = Schema.Struct({ ...serviceInput.fields, maxAgeHours: Schema.optionalKey(hours) })
+const registered = Schema.Struct({
+  ...serviceInput.fields,
+  maxAgeHours: Schema.optionalKey(hours),
+  requireFresh: Schema.optionalKey(Schema.Boolean),
+})
 const services = Schema.Array(registered).check(
   Schema.isMaxLength(20),
   Schema.makeFilter((items) => new Set(items.map((item) => item.profile.id)).size === items.length),
 )
+const registryInput = Schema.Struct({
+  services,
+  registry: Schema.optionalKey(registryDetails),
+}).check(
+  Schema.makeFilter((input) => {
+    const ids = [
+      ...input.services.map((v) => v.profile.id),
+      ...(input.registry?.invalidProfiles ?? []),
+    ]
+    return ids.length <= 20 && new Set(ids).size === ids.length
+  }),
+)
+const strictRegistry = Schema.decodeUnknownEffect(registryInput, { onExcessProperty: "error" })
+function* evaluateAll(input: unknown) {
+  const value = yield* strictRegistry(input)
+  const now = yield* DateTime.now
+  return consolidate(value.services, value.registry?.invalidProfiles ?? [], now)
+}
+export const evaluateRegistry = Effect.fnUntraced(evaluateAll)
 const envelope = Schema.Struct({
   services: Schema.optionalKey(services),
   registry: Schema.optionalKey(registryStatus),
@@ -320,8 +344,7 @@ function age(item: RuntimeEvidence["checks"][number], now: number) {
   )
 }
 export type RuntimeSnapshot = {
-  readonly serviceGates?: readonly (ReturnType<typeof decideService> &
-    ReturnType<typeof serviceAge>)[]
+  readonly serviceGates?: readonly ReturnType<typeof assessEntry>[]
   readonly review?: ReturnType<typeof review>
   readonly freshness?: ReadonlyArray<ReturnType<typeof age>>
   readonly assessedAt?: string
@@ -345,10 +368,7 @@ export function readRuntime(source: EvidenceSource | undefined, previous?: Runti
       }
       const gates = current.services && {
         assessedAt: DateTime.formatIso(now),
-        serviceGates: current.services.map((entry) => ({
-          ...decideService(entry),
-          ...serviceAge(entry, DateTime.toEpochMillis(now)),
-        })),
+        serviceGates: current.services.map((entry) => assessEntry(entry, now)),
       }
       const comparison = (current.history || current.head) && { review: review(current) }
       return {

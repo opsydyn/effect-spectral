@@ -1,0 +1,90 @@
+{
+  "phase": "P14.2",
+  "base": "b41af85",
+  "workspace": "dirty",
+  "scope": "Local two-service run and isolated private tarball",
+  "tarballSha256": "6ad3ad98f3c2aa44a812304f6bb620ab819b6ea4c503209c6eb57693ee65ca65",
+  "report": {
+    "version": 1,
+    "assessedAt": "2026-12-16T11:57:03.604Z",
+    "passed": true,
+    "summary": {
+      "total": 2,
+      "passed": 2,
+      "blocked": 0
+    },
+    "invalidProfiles": [],
+    "reasons": [],
+    "services": [
+      {
+        "id": "ping",
+        "subject": "Ping",
+        "passed": true,
+        "reasons": [],
+        "freshness": "fresh",
+        "maxAgeHours": 24,
+        "requireFresh": false,
+        "changes": {
+          "lostChecks": [],
+          "mutation": {
+            "before": null,
+            "after": null
+          }
+        },
+        "baseline": null,
+        "candidate": "unknown"
+      },
+      {
+        "id": "postcodes",
+        "subject": "Postcodes.io",
+        "passed": true,
+        "reasons": [],
+        "freshness": "fresh",
+        "maxAgeHours": 168,
+        "requireFresh": false,
+        "changes": {
+          "lostChecks": [],
+          "mutation": {
+            "before": {
+              "tool": "Mutant Caf\u00e9",
+              "version": "0.2.0",
+              "caught": 2,
+              "missed": 0,
+              "unviable": 4
+            },
+            "after": {
+              "tool": "Mutant Caf\u00e9",
+              "version": "0.2.0",
+              "caught": 2,
+              "missed": 0,
+              "unviable": 4
+            }
+          }
+        },
+        "baseline": "b63c0453cc0c9743f87fc92859f6d416c9839611",
+        "candidate": "08d72d198c1f31c83d5b8b01a1896fa57ca91996"
+      }
+    ]
+  },
+  "workspaceChecks": {
+    "moonTasks": 20,
+    "vitest": 214,
+    "playwright": 55
+  },
+  "packedCli": {
+    "runtimes": ["bun", "node"],
+    "passed": ["fresh Ping"],
+    "blocked": [
+      "stale with requireFresh",
+      "empty registry",
+      "invalid profile alongside passing service"
+    ],
+    "invalid": ["malformed manifest"]
+  },
+  "gaps": [
+    "Hosted CI not run",
+    "Workspace CI registry contains Ping only",
+    "Postcodes.io evidence reused from local replay",
+    "Ping local revision unknown"
+  ]
+}

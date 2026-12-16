@@ -28,6 +28,21 @@ function policy(p: ServiceProfile) {
     (m && ` · Mutation ≥ ${m.minimumPercent}% · Allowed drop ${m.maximumDrop} pp`) || ""
   return `<p>Required · ${checks.join(", ")}${threshold}</p>`
 }
+function ageLabel(gate: Gate) {
+  const freshness = {
+    fresh: "Fresh",
+    future: "Future timestamp",
+    stale: "Stale",
+    unavailable: "Unavailable",
+  }[gate.freshness]
+  return (
+    freshness +
+    " · " +
+    gate.maxAgeHours +
+    "h window" +
+    ((gate.requireFresh && " · Freshness required") || "")
+  )
+}
 function card({ profile, candidate, baseline }: Entry, gate: Gate) {
   const status =
     (gate.passed && '<span class="outcome" data-result="passed">Passed</span>') ||
@@ -38,13 +53,7 @@ function card({ profile, candidate, baseline }: Entry, gate: Gate) {
     ""
   const body = (typeof candidate === "object" && observations(candidate)) || ""
   const problems = gate.reasons.map((r) => `<li>${escape(r)}</li>`).join("")
-  const freshness = {
-    fresh: "Fresh",
-    future: "Future timestamp",
-    stale: "Stale",
-    unavailable: "Unavailable",
-  }[gate.freshness]
-  return `<div><h3>${escape(profile.subject)} ${status}</h3><p class="service-age" data-age="${gate.freshness}">${freshness} · ${gate.maxAgeHours}h window</p>${prior}${body}${policy(profile)}${(problems && '<ul class="gate-issues">' + problems + "</ul>") || ""}</div>`
+  return `<div><h3>${escape(profile.subject)} ${status}</h3><p class="service-age" data-age="${gate.freshness}">${ageLabel(gate)}</p>${prior}${body}${policy(profile)}${(problems && '<ul class="gate-issues">' + problems + "</ul>") || ""}</div>`
 }
 const isReady = Schema.is(Schema.Literal("ready"))
 const states = ["Passed", "Blocked", "Fresh", "Stale", "Future", "Unavailable"]
