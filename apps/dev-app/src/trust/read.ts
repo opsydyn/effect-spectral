@@ -41,3 +41,9 @@ export const { read: readExploration } = reader(
   "EXPLORATION_REPORT",
   new URL("../../../../reports/exploration.json", import.meta.url),
 )
+
+export const { read: readConsumer } = reader(
+  HttpApiSpectral.ConsumerComparison,
+  "POSTCODES_REPORT",
+  new URL("../../../../reports/postcodes/latest.json", import.meta.url),
+)

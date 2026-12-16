@@ -1,4 +1,4 @@
-import { Config, Effect, Schema } from "effect"
+import { Config, DateTime, Effect, Schema } from "effect"
 import { HttpApiSpectral } from "@opsydyn/effect-spectral"
 import { verifyBinding } from "../evidence.js"
 import { comparePostcodes } from "../trust/postcodes.js"
@@ -72,6 +72,7 @@ function* load(dir: string) {
     missed,
     version,
     unviable,
+    survivors: mutation.survivors,
   }
 }
 function* compare() {
@@ -93,6 +94,18 @@ function* compare() {
     passed,
     reasons,
   })
+  const recordedAt = DateTime.formatIso(yield* DateTime.now)
+  const summary = yield* Schema.decodeUnknownEffect(HttpApiSpectral.ConsumerComparison)({
+    version: 1,
+    profile: "postcodes",
+    recordedAt,
+    harness,
+    before,
+    after,
+    passed,
+    reasons,
+  })
+  yield* write(dir + "/consumer.json", summary)
   return Number(!passed)
 }
 const program = Effect.gen(compare)

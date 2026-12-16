@@ -126,6 +126,7 @@ Raw frame fragmentation, masking, negotiated extensions and application-specific
 - [x] Exercise the packed consumer and a deliberate contract mismatch. [Local evidence](docs/evidence/p13.json).
 - [x] P13.1 · Exercise a [Postcodes.io producer and offline regression gate](docs/consumer-adoption.md#postcodesio-consumer-gate) with the packed dashboard on Bun and Node. [Local results](docs/evidence/p13-postcodes.json).
 - [x] P13.2 · [Replay the same Postcodes.io property on two Git revisions](docs/consumer-adoption.md#compare-postcodesio-revisions) and compare digest-bound Mutant Café results.
+- [x] P13.3 · [Review consumer comparisons](docs/consumer-adoption.md#review-the-consumer-comparison) in the dashboard with pinned replay, survivor IDs and evidence gaps. [Local evidence](docs/evidence/p13-consumer-dashboard.json).
 - [ ] Verify the consumer workflow on a hosted PR after independent review of both checkouts.
 
 ## Assurance work alongside each milestone

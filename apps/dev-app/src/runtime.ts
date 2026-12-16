@@ -1,4 +1,4 @@
-import { readTrust, readExploration } from "./trust/read.js"
+import { readConsumer, readTrust, readExploration } from "./trust/read.js"
 import { context } from "./evidence.js"
 import { HttpApiSpectral, type RuntimeEvidence } from "@opsydyn/effect-spectral"
 import { DateTime, Effect, Option, Result, Schema } from "effect"
@@ -76,6 +76,7 @@ function* inspect(handler: (request: Request) => Promise<Response>) {
   const { checks, history: prior } = models
   const extra = yield* context()
   const trust = yield* readTrust()
+  const consumer = yield* readConsumer()
   const exploration = yield* readExploration()
   const generated = (checks.length && checks) || [missing]
   return {
@@ -83,6 +84,7 @@ function* inspect(handler: (request: Request) => Promise<Response>) {
     ...extra,
     trust,
     exploration,
+    consumer,
     history: prior ?? [],
     checks: [current, ...generated, ...history],
   } as const satisfies RuntimeEvidence

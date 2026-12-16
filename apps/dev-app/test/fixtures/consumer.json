@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "profile": "postcodes",
+  "recordedAt": "2026-12-16T10:00:00Z",
+  "harness": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "before": {
+    "revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "seed": 9457,
+    "runs": 100,
+    "caught": 2,
+    "missed": 0,
+    "version": "0.2.0",
+    "unviable": 4,
+    "survivors": []
+  },
+  "after": {
+    "revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "seed": 9457,
+    "runs": 100,
+    "caught": 1,
+    "missed": 1,
+    "version": "0.2.0",
+    "unviable": 4,
+    "survivors": ["ed252581b177dd445532d149"]
+  },
+  "passed": false,
+  "reasons": ["More surviving mutants", "Mutation effectiveness 2/2 → 1/2"]
+}

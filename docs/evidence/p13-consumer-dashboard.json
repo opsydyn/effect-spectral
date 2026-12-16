@@ -1,0 +1,49 @@
+{
+  "phase": "P13.3",
+  "scope": "Local development dashboard",
+  "comparison": {
+    "version": 1,
+    "profile": "postcodes",
+    "recordedAt": "2026-12-16T08:33:17.564Z",
+    "harness": "9d9342c728b48b13dcae73e02fc5aed62be82522bd7c1293739fcfb9ca5c5a63",
+    "before": {
+      "revision": "b63c0453cc0c9743f87fc92859f6d416c9839611",
+      "seed": 9457,
+      "runs": 100,
+      "version": "0.2.0",
+      "caught": 2,
+      "missed": 0,
+      "unviable": 4,
+      "survivors": []
+    },
+    "after": {
+      "revision": "08d72d198c1f31c83d5b8b01a1896fa57ca91996",
+      "seed": 9457,
+      "runs": 100,
+      "version": "0.2.0",
+      "caught": 2,
+      "missed": 0,
+      "unviable": 4,
+      "survivors": []
+    },
+    "passed": true,
+    "reasons": []
+  },
+  "identicalProductionSources": true,
+  "workspaceTasksPassed": 18,
+  "checks": {
+    "vitest": 199,
+    "playwright": 53,
+    "packedConsumer": ["Bun", "Node"]
+  },
+  "browser": [
+    "Real comparison in Chromium at 1280px",
+    "Synthetic regression, survivor ID and keyboard replay at 320px",
+    "Missing, malformed and recovered summary via loopback refresh"
+  ],
+  "gaps": [
+    "No hosted CI or independent review",
+    "Four unviable guard mutations per side",
+    "No live provider or exploration coverage"
+  ]
+}

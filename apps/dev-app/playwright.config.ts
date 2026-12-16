@@ -11,6 +11,7 @@ export default defineConfig({
       env: {
         NODE_ENV: "development",
         PORT: "43981",
+        POSTCODES_REPORT: "test/fixtures/consumer.json",
         TRUST_REPORT: "test/fixtures/blocked.json",
         EXPLORATION_REPORT: "test/fixtures/exploration.json",
       },

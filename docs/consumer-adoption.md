@@ -182,3 +182,33 @@ It rejects fewer property runs, fewer conclusive mutants, additional survivors
 or unviable cases and any drop in caught fraction. Review survivors by ID in
 the full results. A binding checks consistency and cannot authenticate an
 untrusted producer. See the [first comparison](evidence/p13-postcodes-trust.json).
+
+## Review the consumer comparison
+
+Run `bun moon run root:trust-postcodes` followed by `bun moon run dev-app:dev`.
+Open [Consumer comparison](http://127.0.0.1:43980/docs/quality#consumer).
+Use the refresh control after another comparison completes.
+
+![Postcodes.io baseline and candidate with property seed, mutation counts and evidence gaps](screenshots/consumer.png)
+
+Each completed run writes a validated `consumer.json` and atomically replaces
+`reports/postcodes/latest.json`, even when a regression blocks the gate. If a
+run stops before comparison, the previous completed comparison remains. Check
+the recorded time and revisions before relying on it. To inspect an archived
+run, set `POSTCODES_REPORT` to its absolute consumer.json path before starting
+the app. The development server reads up to 1 MiB. Missing or invalid reports
+have their own status and leave the workspace gate and static findings intact.
+
+The panel shows up to 20 survivor IDs per revision. Use the corresponding
+results/outcomes.json for the full list. **Replay property and mutations**
+reveals the command with both Git revisions pinned. Run it manually from
+Effect Spectral with the trusted consumer checkout. The dashboard cannot
+execute it. Check the harness digest against the new comparison because the
+current test files can change independently of the selected revisions.
+
+The JSON snapshot exposes `runtime.evidence.consumer`. Other integrations can
+decode the summary with `HttpApiSpectral.ConsumerComparison` and supply that
+optional field on runtime evidence. This first profile supports Postcodes.io
+only. It records a comparison under the existing gate rules and does not
+change the portable Triangle v1 file format. A passing comparison says
+nothing about live Postcodes.io availability or untested application paths.

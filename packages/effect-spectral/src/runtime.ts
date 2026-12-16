@@ -219,7 +219,52 @@ function coherent(run: typeof explorationResult.Type) {
   return consistent && replay && (!passedStatus(run.status) || run.actions >= 2)
 }
 export const exploration = explorationResult.check(Schema.makeFilter(coherent))
+const survivorId = Schema.String.check(Schema.isPattern(/^[a-f0-9]{24}$/))
+const consumerSample = Schema.Struct({
+  revision: commit,
+  seed: Schema.Int,
+  runs: count.check(Schema.isGreaterThan(0)),
+  version: label,
+  caught: count,
+  missed: count,
+  unviable: count,
+  survivors: Schema.Array(survivorId).check(Schema.isMaxLength(20)),
+}).check(
+  Schema.makeFilter(
+    (s) =>
+      s.survivors.length === Math.min(20, s.missed) &&
+      new Set(s.survivors).size === s.survivors.length &&
+      Number.isSafeInteger(s.caught + s.missed),
+  ),
+)
+const comparison = Schema.Struct({
+  version: Schema.Literal(1),
+  profile: Schema.Literal("postcodes"),
+  recordedAt,
+  harness: Schema.String.check(Schema.isPattern(/^[a-f0-9]{64}$/)),
+  before: consumerSample,
+  after: consumerSample,
+  passed: Schema.Boolean,
+  reasons: Schema.Array(label).check(Schema.isMaxLength(20)),
+})
+function maintained(a: typeof consumerSample.Type, b: typeof consumerSample.Type) {
+  const prior = a.caught + a.missed
+  const next = b.caught + b.missed
+  const measured = prior > 0 && next >= prior
+  const losses = b.missed > a.missed || b.unviable > a.unviable
+  return measured && !losses
+}
+function consistentComparison({ before, after, passed, reasons }: typeof comparison.Type) {
+  const same = before.seed === after.seed && before.version === after.version
+  const clear = same && after.runs >= before.runs && maintained(before, after)
+  const coherent = passed === clear && passed === (reasons.length === 0)
+  return before.revision !== after.revision && coherent
+}
+export const consumerComparison = comparison.check(Schema.makeFilter(consistentComparison))
 const envelope = Schema.Struct({
+  consumer: Schema.optionalKey(
+    Schema.Union([consumerComparison, Schema.Literals(["missing", "invalid"])]),
+  ),
   triangle: Schema.optionalKey(triangle),
   exploration: Schema.optionalKey(
     Schema.Union([exploration, Schema.Literals(["missing", "invalid"])]),

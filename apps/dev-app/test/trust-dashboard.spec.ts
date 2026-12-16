@@ -58,3 +58,32 @@ async function nightly({ page, request }: PlaywrightTestArgs) {
   })
 }
 test("shows nightly browser evidence independently of the workspace gate", nightly)
+
+async function consumer({ page, request }: PlaywrightTestArgs) {
+  await page.setViewportSize({ width: 320, height: 800 })
+  await page.goto("/docs/quality?q=tracks")
+  const panel = page.getByRole("region", { name: "Consumer comparison" })
+  await expect(panel).toContainText("Comparison blocked")
+  await expect(panel).toContainText("Baseline · aaaaaaaaaaaa")
+  await expect(panel).toContainText("Candidate · bbbbbbbbbbbb")
+  await expect(panel).toContainText("Mutation effectiveness 2/2 → 1/2")
+  await expect(panel).toContainText("ed252581b177dd445532d149")
+  await expect(panel).toContainText("Seed 9457 · 100 runs")
+  await expect(panel).toContainText("4 unviable")
+  await expect(panel).toContainText("No exploration evidence")
+  await panel.getByRole("link", { name: "Replay property and mutations" }).press("Enter")
+  const command =
+    "POSTCODES_BASE=" +
+    "a".repeat(40) +
+    " POSTCODES_HEAD=" +
+    "b".repeat(40) +
+    " bun moon run root:trust-postcodes"
+  await expect(panel.getByText(command, { exact: true })).toBeVisible()
+  expect(page.url()).toContain("?q=tracks#consumer-replay")
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320)
+  await panel.getByRole("link", { name: "Back to comparison" }).press("Enter")
+  await expect(panel.getByText(command, { exact: true })).toBeHidden()
+  const snapshot = await (await request.get("/docs/quality.json")).json()
+  expect(snapshot.runtime.evidence.consumer.after.survivors).toEqual(["ed252581b177dd445532d149"])
+}
+test("reviews consumer regressions and replays pinned sources on mobile", consumer)

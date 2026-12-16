@@ -1,5 +1,6 @@
 import {
   triangleEvidence,
+  consumerComparison,
   exploration,
   trustReport,
   runtimeSchema,
@@ -111,6 +112,7 @@ export const HttpApiSpectral = {
   TriangleEvidence: triangleEvidence,
   TrustReport: trustReport,
   Exploration: exploration,
+  ConsumerComparison: consumerComparison,
   rulesLayer,
   verifyResponse,
   verifySse,

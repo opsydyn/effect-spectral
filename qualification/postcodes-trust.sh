@@ -50,5 +50,10 @@ export POSTCODE_HARNESS_SHA256
 POSTCODE_HARNESS_SHA256=$(cd "$run/harness" && shasum -a 256 property.test.ts test/triangle.test.ts test/helpers/*.ts | shasum -a 256 | cut -d ' ' -f 1)
 code=0
 bun apps/dev-app/src/postcodes/main.ts || code=$?
+# Publish only a complete, validated comparison, including a blocked gate.
+if [[ -f "$run/consumer.json" ]]; then
+  cp "$run/consumer.json" "$run/latest.tmp"
+  mv "$run/latest.tmp" "$out/latest.json"
+fi
 if [[ -f "$run/comparison.json" ]]; then cat "$run/comparison.json"; fi
 exit "$code"
