@@ -1,5 +1,6 @@
 {
   "entry": [
+    "apps/dev-app/src/showcase.ts",
     "packages/effect-spectral/reporter/main.ts",
     "apps/dev-app/src/trust/main.ts",
     "apps/dev-app/src/postcodes/main.ts",

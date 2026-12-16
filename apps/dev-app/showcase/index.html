@@ -1,0 +1,433 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Effect Spectral · Dashboard showcase</title>
+    <meta
+      name="description"
+      content="Explore API documentation checks, breaking changes and runtime evidence for an Effect HTTP app."
+    />
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #f5f6fc;
+        color: #191a32;
+        font:
+          16px/1.55 system-ui,
+          sans-serif;
+      }
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+      a:hover {
+        text-decoration: underline;
+        text-underline-offset: 4px;
+      }
+      a:focus-visible {
+        outline: 4px solid #eb8b28;
+        outline-offset: 4px;
+      }
+      .wrap {
+        width: min(1152px, 90%);
+        margin: auto;
+      }
+      header {
+        background: #16172d;
+        color: white;
+        overflow: hidden;
+      }
+      nav,
+      .brand,
+      footer,
+      .links {
+        display: flex;
+        align-items: center;
+        gap: 24px;
+        flex-wrap: wrap;
+      }
+      nav {
+        padding: 24px 0;
+        border-bottom: 1px solid #ffffff26;
+        font-size: 14px;
+      }
+      .brand {
+        font-weight: 750;
+        font-size: 19px;
+        gap: 10px;
+        margin-right: auto;
+        letter-spacing: -0.7px;
+      }
+      .hero {
+        display: grid;
+        grid-template-columns: 1fr 1.05fr;
+        gap: 6%;
+        align-items: center;
+        position: relative;
+        padding: 76px 0 90px;
+      }
+      .hero:before {
+        content: "";
+        position: absolute;
+        inset: 0 -20% 0 30%;
+        background: radial-gradient(ellipse, #5944bd88, transparent 68%);
+        pointer-events: none;
+      }
+      .hero > * {
+        position: relative;
+      }
+      small {
+        font:
+          700 12px/1.4 ui-monospace,
+          monospace;
+        letter-spacing: 1.3px;
+        text-transform: uppercase;
+        color: #5543b5;
+      }
+      header small {
+        color: #8eedda;
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      h1 {
+        font-size: clamp(43px, 5.1vw, 72px);
+        line-height: 1.03;
+        letter-spacing: -0.048em;
+        margin: 19px 0;
+      }
+      h1 span {
+        color: #baadff;
+      }
+      .hero p {
+        color: #d6d6eb;
+        font-size: 18px;
+        max-width: 460px;
+      }
+      .links {
+        margin-top: 32px;
+        font-size: 15px;
+        font-weight: 650;
+      }
+      .primary {
+        background: #a1f4dc;
+        color: #122d30;
+        padding: 13px 20px;
+        border-radius: 9px;
+      }
+      .primary:hover {
+        background: white;
+        text-decoration: none;
+      }
+      .preview {
+        display: block;
+        border-radius: 13px;
+        box-shadow:
+          0 22px 60px #09092480,
+          0 0 0 8px #ffffff15;
+        overflow: hidden;
+      }
+      .preview img {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+      section {
+        padding-top: 62px;
+      }
+      h2 {
+        font-size: clamp(30px, 3vw, 42px);
+        letter-spacing: -0.05em;
+        line-height: 1.16;
+        margin: 8px 0 12px;
+      }
+      section p,
+      footer {
+        color: #54576f;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 20px;
+        margin: 28px 0 0;
+      }
+      article,
+      .tile {
+        background: white;
+        border-radius: 16px;
+        border: 1px solid #dedfec;
+        overflow: hidden;
+      }
+      article {
+        display: flex;
+        flex-direction: column;
+        padding: 26px;
+        align-items: start;
+      }
+      article small {
+        color: #126252;
+        background: #def8ef;
+        letter-spacing: 0.6px;
+        padding: 5px 10px;
+        border-radius: 6px;
+      }
+      article:nth-child(2) small {
+        color: #8e4308;
+        background: #fff0d9;
+      }
+      article:last-child small {
+        color: #5440af;
+        background: #eeebff;
+      }
+      h3 {
+        font-size: 23px;
+        letter-spacing: -0.04em;
+        margin: 16px 0 6px;
+      }
+      article p {
+        margin-bottom: 22px;
+      }
+      article a,
+      footer a {
+        font-weight: 650;
+        color: #503bc2;
+      }
+      article a:first-of-type {
+        margin-top: auto;
+      }
+      article a + a {
+        margin-top: 8px;
+      }
+      .tile {
+        font-weight: 650;
+        letter-spacing: -0.02em;
+      }
+      .tile:hover {
+        border-color: #7051e8;
+      }
+      .tile img {
+        display: block;
+        width: 100%;
+        height: 165px;
+        object-fit: cover;
+        object-position: top;
+        border-bottom: 1px solid #e3e2f2;
+        background: #f5f6fc;
+      }
+      .tile span {
+        display: flex;
+        justify-content: space-between;
+        padding: 16px 20px;
+      }
+      .tile span:after {
+        content: "↗";
+        color: #503bc2;
+      }
+      footer {
+        margin-top: 64px;
+        padding: 28px 0 42px;
+        border-top: 1px solid #dbdbea;
+        font-size: 14px;
+      }
+      footer a:first-of-type {
+        margin-left: auto;
+      }
+      @media (max-width: 900px) {
+        .hero {
+          grid-template-columns: 1fr;
+          gap: 44px;
+          padding: 46px 0;
+        }
+        .hero p {
+          max-width: 580px;
+        }
+        .preview {
+          max-width: 600px;
+        }
+        .grid {
+          grid-template-columns: repeat(2, 1fr);
+        }
+        #reports .grid {
+          grid-template-columns: 1fr;
+        }
+      }
+      @media (max-width: 560px) {
+        .grid {
+          grid-template-columns: 1fr;
+        }
+        .brand {
+          font-size: 16px;
+          gap: 6px;
+        }
+        nav {
+          gap: 12px;
+          font-size: 13px;
+        }
+        nav a:first-of-type {
+          display: none;
+        }
+        .links {
+          gap: 15px;
+          font-size: 14px;
+        }
+        .primary {
+          padding: 12px;
+        }
+        section {
+          padding-top: 42px;
+        }
+        footer {
+          gap: 14px;
+        }
+        footer a:first-of-type {
+          margin-left: 0;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="wrap">
+        <nav aria-label="Main">
+          <div class="brand">
+            <svg
+              width="30"
+              height="30"
+              viewBox="0 0 24 24"
+              stroke="#b7a7ff"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              aria-hidden="true"
+            >
+              <path d="M2 10v4m4-8v12m4-15v18m4-14v10m4-12v14m4-9v4" /></svg
+            >Effect Spectral
+          </div>
+          <a href="#reports">Reports</a><a href="#gallery">Gallery</a
+          ><a href="https://github.com/opsydyn/effect-spectral">GitHub ↗</a>
+        </nav>
+        <div class="hero">
+          <div>
+            <small>Effect HTTP · Record Library demo</small>
+            <h1>What’s missing<br />from your <span>API?</span></h1>
+            <p>
+              Spot gaps in your docs, see which changes break clients and inspect the tests behind
+              an Effect HTTP contract.
+            </p>
+            <div class="links">
+              <a class="primary" href="quality.html">Explore API quality →</a
+              ><a href="openapi.json">View OpenAPI</a>
+            </div>
+          </div>
+          <a class="preview" href="quality.html"
+            ><img
+              src="dashboard.png"
+              alt="Open the Record Library dashboard with five documentation warnings"
+              width="1280"
+              height="1126"
+          /></a>
+        </div>
+      </div>
+    </header>
+    <main class="wrap">
+      <section id="reports">
+        <small>01 / Reports</small>
+        <h2>Follow a change through review</h2>
+        <p>
+          These read-only examples use sample data. Expand a finding for the suggested fix or open
+          its JSON report.
+        </p>
+        <div class="grid">
+          <article>
+            <small>5 warnings</small>
+            <h3>API quality</h3>
+            <p>
+              Find the missing summary for GET /tracks and see which Effect annotation would fix it.
+            </p>
+            <a href="summaries.html#findings">Inspect summaries →</a
+            ><a href="descriptions.html#findings">Inspect descriptions →</a>
+          </article>
+          <article>
+            <small>2 previews</small>
+            <h3>Compatibility</h3>
+            <p>Compare the current API with two proposals that would break existing clients.</p>
+            <a href="compatibility.html">Current contract →</a
+            ><a href="preview-1.html">1.1 · Require a page number →</a
+            ><a href="preview-2.html">2.0 · Remove GET /albums →</a>
+          </article>
+          <article>
+            <small>Sample regression</small>
+            <h3>Triangle of Trust</h3>
+            <p>
+              Investigate a drop in lifecycle coverage, review surviving mutations and find replay
+              instructions.
+            </p>
+            <a href="evidence.html">Explore the evidence →</a
+            ><a href="evidence.json">View evidence JSON →</a>
+          </article>
+        </div>
+      </section>
+      <section id="gallery">
+        <small>02 / Gallery</small>
+        <h2>Inside the dashboards</h2>
+        <p>Open a full-size screenshot from the development app, including mobile layouts.</p>
+        <div class="grid">
+          <a class="tile" href="dashboard.png"
+            ><img loading="lazy" src="dashboard.png" alt="" /><span>API quality</span></a
+          >
+          <a class="tile" href="compatibility.png"
+            ><img loading="lazy" src="compatibility.png" alt="" /><span>Compatibility</span></a
+          >
+          <a class="tile" href="runtime.png"
+            ><img loading="lazy" src="runtime.png" alt="" /><span>Runtime contracts</span></a
+          >
+          <a class="tile" href="runtime-history.png"
+            ><img loading="lazy" src="runtime-history.png" alt="" /><span
+              >Lifecycle history</span
+            ></a
+          >
+          <a class="tile" href="trust.png"
+            ><img loading="lazy" src="trust.png" alt="" /><span>Triangle of Trust</span></a
+          >
+          <a class="tile" href="exploration.png"
+            ><img loading="lazy" src="exploration.png" alt="" /><span>UI exploration</span></a
+          >
+          <a class="tile" href="consumer.png"
+            ><img loading="lazy" src="consumer.png" alt="" /><span>Consumer comparison</span></a
+          >
+          <a class="tile" href="services.png"
+            ><img loading="lazy" src="services.png" alt="" /><span>Service reports</span></a
+          >
+          <a class="tile" href="registry.png"
+            ><img loading="lazy" src="registry.png" alt="" /><span>Service registry</span></a
+          >
+          <a class="tile" href="mobile.png"
+            ><img loading="lazy" src="mobile.png" alt="" /><span>Quality on mobile</span></a
+          >
+          <a class="tile" href="compatibility-mobile.png"
+            ><img loading="lazy" src="compatibility-mobile.png" alt="" /><span
+              >Compatibility on mobile</span
+            ></a
+          >
+          <a class="tile" href="runtime-mobile.png"
+            ><img loading="lazy" src="runtime-mobile.png" alt="" /><span>Runtime on mobile</span></a
+          >
+        </div>
+      </section>
+      <footer>
+        Effect Spectral · MIT · Alan P Currie<a
+          href="https://github.com/opsydyn/effect-spectral/tree/main/apps"
+          >Run locally ↗</a
+        ><a href="https://github.com/opsydyn/effect-spectral/tree/main/packages/effect-spectral"
+          >Integration guide ↗</a
+        >
+      </footer>
+    </main>
+  </body>
+</html>

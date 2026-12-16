@@ -37,3 +37,9 @@ tasks:
     options:
       cache: false
       runInCI: false
+  pages:
+    command: "bun src/showcase.ts"
+    deps: ["typecheck"]
+    options:
+      cache: false
+      runInCI: true

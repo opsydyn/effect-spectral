@@ -2,6 +2,8 @@
 
 Check the documentation generated from an Effect HTTP API before starting a server. Each finding includes a rule, severity, JSON Pointer and suggested Effect annotation.
 
+[Try the read-only dashboard](https://opsydyn.github.io/effect-spectral/quality.html) · [Compare API versions](https://opsydyn.github.io/effect-spectral/compatibility.html) · [Browse all examples](https://opsydyn.github.io/effect-spectral/)
+
 ## Install the private candidate
 
 Save the reviewed tarball as `opsydyn-effect-spectral.tgz` and use it with the Effect 4 peer dependency. The package exports ESM and TypeScript declarations. Local qualification uses Bun 1.4.4 and Node 24.15.0.

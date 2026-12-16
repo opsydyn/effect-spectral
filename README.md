@@ -2,6 +2,8 @@
 
 Run documentation checks against an Effect 4 HTTP contract before starting a server. The private workspace package checks API descriptions, operation descriptions and summaries. It rejects blank text. See the [project brief](project.md), [decision](docs/adr/0001-lint-effect-contracts.md) and [roadmap](roadmap.md).
 
+[Explore the dashboard showcase](https://opsydyn.github.io/effect-spectral/) · [Inspect API findings](https://opsydyn.github.io/effect-spectral/quality.html) · [Compare breaking changes](https://opsydyn.github.io/effect-spectral/compatibility.html) · [Review sample trust evidence](https://opsydyn.github.io/effect-spectral/evidence.html)
+
 See the [private release candidate](docs/release.md) for package checks, consumer review and outstanding publication gates.
 
 Use a [trusted operation rule](packages/effect-spectral/README.md#trusted-operation-rules) to add team conventions to the library or dashboard. Supply the rules through one Effect Layer. The standalone CLI keeps its closed JSON policy.
