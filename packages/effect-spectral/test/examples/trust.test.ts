@@ -69,3 +69,26 @@ function invalid() {
   expect(valid({ ...report, gate: { passed: true, reasons: ["Failed"] } })).toBeFalsy()
 }
 it("rejects command injection in replay revisions and contradictory passing gates", invalid)
+
+const session = {
+  version: 1,
+  tool: "0.8.1",
+  source: "nightly",
+  revision: "a".repeat(40),
+  workspace: "clean",
+  recordedAt: "2026-12-15T12:00:00Z",
+  status: "passed",
+  actions: 3,
+  property: "",
+  replayActions: null,
+}
+const validSession = Schema.is(HttpApiSpectral.Exploration)
+function rejectContradictions() {
+  expect(validSession(session)).toBeTruthy()
+  expect(validSession({ ...session, actions: 0 })).toBeFalsy()
+  expect(validSession({ ...session, status: "violated" })).toBeFalsy()
+  expect(validSession({ ...session, property: "refreshProgress" })).toBeFalsy()
+  expect(validSession({ ...session, replayActions: 3 })).toBeFalsy()
+  expect(validSession({ ...session, status: "violated", property: "<script>" })).toBeFalsy()
+}
+it("rejects inconsistent browser outcomes and unknown property names", rejectContradictions)

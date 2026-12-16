@@ -17,6 +17,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+          fetch-depth: 0
       - name: Find successful main checks for the exact base commit
         id: baseline
         if: env.TRUST_BASE != ''

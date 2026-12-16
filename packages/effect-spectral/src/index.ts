@@ -1,4 +1,4 @@
-import { trustReport, runtimeSchema, type EvidenceSource } from "./runtime.js"
+import { exploration, trustReport, runtimeSchema, type EvidenceSource } from "./runtime.js"
 export type { RuntimeEvidence } from "./runtime.js"
 import { verifyWebSocketConversation } from "./conversation.js"
 export { WebSocketConversationError, type WebSocketEvent } from "./conversation.js"
@@ -103,6 +103,7 @@ export const HttpApiSpectral = {
   Policy: policySchema,
   RuntimeEvidence: runtimeSchema,
   TrustReport: trustReport,
+  Exploration: exploration,
   rulesLayer,
   verifyResponse,
   verifySse,

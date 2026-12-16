@@ -42,3 +42,19 @@ async function blocked({ page, request }: PlaywrightTestArgs) {
   expect(snapshot.runtime.evidence.trust).not.toHaveProperty("tools")
 }
 test("reviews a blocked PR and replays from the recorded report on mobile", blocked)
+
+async function nightly({ page, request }: PlaywrightTestArgs) {
+  await page.goto("/docs/quality")
+  const panel = page.getByRole("region", { name: "Browser exploration" })
+  await expect(panel).toContainText("Nightly")
+  await expect(panel).toContainText("refreshProgress")
+  await expect(panel).toContainText("8 actions · 6 replayed")
+  await expect(panel).toContainText("Different revision")
+  const snapshot = await (await request.get("/docs/quality.json")).json()
+  expect(snapshot.runtime.evidence.exploration).toMatchObject({
+    status: "violated",
+    source: "nightly",
+    replayActions: 6,
+  })
+}
+test("shows nightly browser evidence independently of the workspace gate", nightly)

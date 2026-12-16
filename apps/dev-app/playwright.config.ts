@@ -8,7 +8,12 @@ export default defineConfig({
     {
       command: "bun src/server.ts",
       url: "http://127.0.0.1:43981/openapi.json",
-      env: { NODE_ENV: "development", PORT: "43981", TRUST_REPORT: "test/fixtures/blocked.json" },
+      env: {
+        NODE_ENV: "development",
+        PORT: "43981",
+        TRUST_REPORT: "test/fixtures/blocked.json",
+        EXPLORATION_REPORT: "test/fixtures/exploration.json",
+      },
     },
     {
       command: "bun src/server.ts",

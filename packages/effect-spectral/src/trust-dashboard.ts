@@ -208,3 +208,55 @@ export function trustPanel(runtime?: RuntimeSnapshot) {
     ""
   )
 }
+
+type Exploration = typeof import("./runtime.js").exploration.Type
+function session(run: Exploration, head?: string) {
+  const source = { nightly: "Nightly", manual: "Manual", local: "Local" }[run.source]
+  const status = {
+    passed: "Refresh confirmed",
+    violated: "Property violated",
+    incomplete: "Incomplete",
+  }[run.status]
+  const origin = {
+    same: "Same revision",
+    different: "Different revision",
+    unknown: "Revision unknown",
+  }[revision(run.revision, head)]
+  const replay = Option.match(Option.fromNullishOr(run.replayActions), {
+    onNone: () => "",
+    onSome: (n) => " · " + n + " replayed",
+  })
+  const property = run.property && " · " + escape(run.property)
+  const guidance = {
+    refreshProgress: "The run number failed to advance within two seconds of Re-run.",
+    available: "Expected one enabled Re-run button, a run number and one runtime panel.",
+    noUnhandledPromiseRejections: "The browser reported an unhandled rejection.",
+    noUncaughtExceptions: "The browser reported an uncaught exception.",
+    "": "",
+  }[run.property]
+  return `<div class="runtime-summary"><strong>${source} · ${status}${property || ""}</strong><p>${guidance}</p>
+ <p>${run.actions} actions${replay} · Bombadil ${run.tool}</p>
+ <small>${run.recordedAt} · ${run.revision.slice(0, 12)} (${run.workspace}) · ${origin}</small></div>`
+}
+export function explorationPanel(runtime?: RuntimeSnapshot) {
+  const evidence = runtime?.evidence
+  const content = Match.value(evidence?.exploration).pipe(
+    Match.when(undefined, () => ""),
+    Match.when("missing", () => ""),
+    Match.when(
+      "invalid",
+      () =>
+        '<p class="runtime-warning">Invalid exploration summary. Restore a valid artifact and refresh.</p>',
+    ),
+    Match.orElse((run) => session(run, evidence?.head)),
+  )
+  const retained =
+    runtime &&
+    !ready(runtime.state) &&
+    '<p class="runtime-warning">Refresh failed. Showing the previous exploration summary.</p>'
+  return (
+    (content &&
+      `<section class="trust overview" aria-labelledby="explore"><div class="runtime-head"><h2 id="explore">Browser exploration</h2><small>Separate from PR gates</small></div>${retained || ""}${content}</section>`) ||
+    ""
+  )
+}

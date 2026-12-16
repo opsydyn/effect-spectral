@@ -209,6 +209,8 @@ An optional `mutation.binding` records `version` (1), Git `revision`, `workspace
 
 To show a consolidated Triangle of Trust report, decode the version 1 artifact with `Schema.decodeUnknownEffect(HttpApiSpectral.TrustReport)` and include the decoded value as `trust` alongside `version` and `checks` in your runtime evidence. The schema projects the dashboard fields and drops extra artifact fields, including replay commands. Supply `"missing"` or `"invalid"` for those states, or omit `trust` to hide the panel. Provide only trusted, redacted data. The panel shows the recorded gate independently of the Spectral result. Its replay links reveal workspace commands for manual use. Optional `attack.traces` entries include a numeric seed, status, events and snapshots. The dashboard projection excludes scheduler decisions. Tear remains a development dependency.
 
+For the optional browser exploration panel, decode a version 1 summary with `HttpApiSpectral.Exploration` and pass it as `exploration` on the runtime evidence. Supply `"invalid"` on decoding failure or omit the field to hide the region. The recorded browser result has its own revision and timestamp. It does not change the workspace gate or documentation policy. Keep raw browser traces and screenshots private.
+
 Read `runtime.state` and `runtime.evidence` separately from `report.passed` in the quality JSON. Invalid or unavailable sources retain the last valid evidence with a warning. Only supply safe display text. Commands appear as text and never execute in the dashboard.
 
 ## Compare versions

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Display a separately recorded Bombadil exploration summary with revision, property violations and verified replay counts.
+
 - Show optional simulation seeds, failure events and snapshot sequences in the Triangle of Trust panel.
 
 - Render an optional Triangle of Trust report in the shared dashboard and JSON snapshot, including baseline changes, survivor IDs and keyboard-accessible replay commands.

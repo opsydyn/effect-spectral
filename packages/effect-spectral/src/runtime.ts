@@ -170,7 +170,37 @@ export const trustReport = Schema.Struct({
       (r.comparison.expected === r.comparison.actual && r.comparison.changes.length === 0),
   ),
 )
+const explorationResult = Schema.Struct({
+  version: Schema.Literal(1),
+  tool: Schema.Literal("0.8.1"),
+  recordedAt,
+  revision: commit,
+  workspace: Schema.Literals(["clean", "dirty"]),
+  source: Schema.Literals(["nightly", "manual", "local"]),
+  status: Schema.Literals(["passed", "violated", "incomplete"]),
+  property: Schema.Literals([
+    "",
+    "available",
+    "refreshProgress",
+    "noUnhandledPromiseRejections",
+    "noUncaughtExceptions",
+  ]),
+  actions: count,
+  replayActions: Schema.NullOr(count),
+})
+const violatedStatus = Schema.is(Schema.Literal("violated"))
+const passedStatus = Schema.is(Schema.Literal("passed"))
+function coherent(run: typeof explorationResult.Type) {
+  const violated = violatedStatus(run.status)
+  const consistent = violated === Boolean(run.property)
+  const replay = run.replayActions === null || (violated && run.replayActions > 0)
+  return consistent && replay && (!passedStatus(run.status) || run.actions >= 2)
+}
+export const exploration = explorationResult.check(Schema.makeFilter(coherent))
 export const runtimeSchema = Schema.Struct({
+  exploration: Schema.optionalKey(
+    Schema.Union([exploration, Schema.Literals(["missing", "invalid"])]),
+  ),
   trust: Schema.optionalKey(Schema.Union([trustReport, Schema.Literals(["missing", "invalid"])])),
   history: Schema.optionalKey(runs),
   head: Schema.optionalKey(revision),

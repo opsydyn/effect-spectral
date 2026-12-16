@@ -1,0 +1,81 @@
+{
+  "milestone": "P12.1",
+  "environment": "macOS arm64 local CI-mode rehearsal",
+  "commands": [
+    "bun install --frozen-lockfile",
+    "bun moon run dev-app:test-explore-control",
+    "CI=true bun moon run dev-app:test-explore",
+    "MOON_CONCURRENCY=2 CI=true bun run trust",
+    "CI=true bun moon run root:qualify"
+  ],
+  "exploration": {
+    "version": 1,
+    "tool": "0.8.1",
+    "recordedAt": "2026-12-15T23:20:05Z",
+    "revision": "76290bf449723cb41855d0899a660d949c51f9da",
+    "workspace": "dirty",
+    "source": "local",
+    "status": "passed",
+    "property": "",
+    "actions": 56,
+    "replayActions": null
+  },
+  "control": {
+    "injection": "Cancel one form submission inside the managed browser",
+    "property": "refreshProgress",
+    "boundSeconds": 2,
+    "originalActions": 8,
+    "reducedActions": 6,
+    "initialSha256": "436312cdb72f49bff10b66c00dbf7bdca8432e2dc8899d5fa4ff1fd84131e654",
+    "reducedSha256": "cbf2c8f317280aa8b02fcb49623b4d166a15cf62c4df7267d67da6af257f0af5",
+    "replaySha256": "848957ae7222ed9e9038cc76420ba2134cdf18f0e1113886b94ddbba634e1daa",
+    "replayExit": 2,
+    "replayEvents": [
+      "refreshDashboard(1)",
+      "awaitProgress()",
+      "awaitProgress()",
+      "awaitProgress()",
+      "awaitProgress()",
+      "awaitProgress()"
+    ],
+    "moonControl": "Independent run reproduced the same violation in six actions without further reduction"
+  },
+  "trust": {
+    "gate": {
+      "passed": true,
+      "reasons": []
+    },
+    "examples": 153,
+    "properties": 9,
+    "model": 9,
+    "simulation": 24,
+    "playwright": [44, 5],
+    "mutation": {
+      "version": "0.2.0",
+      "recordedAt": "2026-12-15T23:22:50.962Z",
+      "caught": 46,
+      "missed": 0,
+      "timeout": 0,
+      "unviable": 2,
+      "unreliable": 0,
+      "untested": 0,
+      "budgetSkipped": 0,
+      "notMutated": 17,
+      "files": ["runtime-history.ts", "runtime-review.ts"],
+      "survivors": [],
+      "binding": {
+        "version": 1,
+        "revision": "76290bf449723cb41855d0899a660d949c51f9da",
+        "workspace": "dirty",
+        "sha256": "cb98ae5728cf2a8a73e52872d7ce8edebfcb82a79b8e15e84bd263e994da61c6",
+        "seconds": 127
+      }
+    }
+  },
+  "archiveSha256": "54e4450aa88fd99a6083e5ea4c00f07e54fac3a4d091c81b15cab84c3c5f1181",
+  "limits": [
+    "Local workflow commands only. Scheduled Linux execution and artifact transfer unverified.",
+    "No raw browser traces published. The controlled stall is a cancelled submission.",
+    "The mutation scope covers runtime-history and runtime-review."
+  ]
+}

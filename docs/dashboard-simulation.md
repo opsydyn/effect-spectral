@@ -30,13 +30,36 @@ In an isolated copy, a deliberate fault kept the previous documentation report a
 
 ## Explore the UI separately
 
-Use the matching [Bombadil 0.8.1 release](https://github.com/antithesishq/bombadil/releases/tag/v0.8.1) on PATH and a supported Chrome installation. Verify the release digest before execution. This trial used the macOS arm64 binary and a managed headless browser. Use synthetic data only. Browser traces contain screenshots and the local directory includes rendered HTML.
+The workspace pins [Bombadil 0.8.1](https://github.com/antithesishq/bombadil/releases/tag/v0.8.1) in the dev app. Use `bun install --frozen-lockfile` with Chrome available. The [custom specification](../apps/dev-app/test/explore/dashboard.ts) runs in a fresh managed browser. Use synthetic data only. Local traces contain screenshots and the working directory includes rendered HTML.
 
 ```sh
 bun moon run dev-app:test-explore
-BOMBADIL_TRACE="$PWD/reports/explore.RUN/trace.bin" bun moon run dev-app:test-explore
+bun moon run dev-app:test-explore-control
 ```
 
-Substitute the directory printed by the first run. Each invocation starts a new loopback dev app on port 43989, restricts exploration to the quality path prefix, writes a separate ignored trace directory and stops its own server. The default exploration limit is eight seconds. Reproduction follows the trace and can diverge when UI state, app versions or layout change. Keep the same reports and checkout for reproduction.
+Each uncached invocation starts a loopback dev app on port 43989, restricts exploration to the quality path prefix and stops its own server. Run these tasks sequentially. A normal eight-second session must finish without a violation and log both a refresh action and confirmation of a higher run number. A missing confirmation is incomplete evidence. The two-second progress bound is a local test assumption. Slow machines can exceed it.
 
-The default specification exercised search, tabs, replay links and refresh. The recorded session reproduced locally. This supports a separate exploratory trial. It does not establish a liveness guarantee. Before scheduling nightly runs, add an explicit property for a refresh that never returns and demonstrate detection against a controlled fault. Keep screenshots and raw logs outside published artifacts.
+The specification checks for an enabled Re-run button, a run number and a runtime panel. It samples dashboard links and initiates one refresh. A [bounded temporal property](https://antithesishq.github.io/bombadil/browser/3.4.1-properties.html) requires the displayed attempt to advance. The control cancels the submit event in the disposable browser and leaves the old run visible. It exercises a stalled UI, without hanging the browser thread or introducing a server fault mode.
+
+## Replay a browser failure
+
+The runner prints a unique directory under `reports/`. Replace RUN below with the generated suffix. The workspace-installed executable is under `apps/dev-app/node_modules/.bin/`.
+
+```sh
+BOMBADIL_TRACE="$PWD/reports/explore.RUN/trace.bin" bun moon run dev-app:test-explore
+BOMBADIL_TRACE="$PWD/reports/explore.RUN/reduced.bin" bun moon run dev-app:test-explore-control
+```
+
+Use the first command for normal traces and the second for injected controls. A reproduced violation returns a failing exit on direct replay. The control task without a trace succeeds only after detecting and reproducing the expected violation. Replays and injected controls never replace the normal exploration summary.
+
+The wrapper attempts [experimental shrinking](https://antithesishq.github.io/bombadil/browser/4.2-shrinking-violations.html) on violations with a 50-second budget. It retains the original trace. Only a new browser replay that reports the same property fills the replay action count. A shorter trace is not guaranteed. Keep the same checkout, inputs and browser for reproduction. Inspect a trace locally with `apps/dev-app/node_modules/.bin/bombadil browser inspect PATH`.
+
+## Review nightly evidence
+
+[Dashboard exploration](../.github/workflows/explore.yml) is scheduled for 03:17 UTC and supports manual dispatch. It has no pull-request trigger. It publishes only `exploration.json` for 14 days when the runner produces a summary. Raw traces, logs, screenshots and HTML remain on the runner and disappear when a hosted runner is discarded. To investigate a hosted failure, rerun locally and retain the new trace.
+
+Extract the artifact and set `EXPLORATION_REPORT` to the absolute path of the JSON when starting `bun moon run dev-app:dev`. The default file is `reports/exploration.json` from the local trial. Replace the file and use **Re-run** to refresh the shared snapshot. The **Browser exploration** region shows the source, verdict, action counts, timestamp and revision independently of PR policy. Missing files hide the region. Malformed data displays a warning. The JSON view uses `runtime.evidence.exploration`.
+
+![Local exploration summary](screenshots/exploration.png)
+
+[Local evidence](evidence/p12-exploration.json) covers the positive run, injected failure, reduction and confirmation. Hosted scheduling and artifact transfer remain unverified.

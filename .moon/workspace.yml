@@ -2,3 +2,6 @@ projects:
   globs: ["packages/*", "apps/*"]
   sources:
     root: "."
+
+vcs:
+  defaultBranch: main

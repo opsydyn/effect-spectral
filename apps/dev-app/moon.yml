@@ -30,4 +30,10 @@ tasks:
     deps: ["^:build", "effect-spectral:test-model"]
     options:
       cache: false
+      runInCI: true
+  test-explore-control:
+    command: "bash ../../qualification/explore.sh --stall"
+    deps: ["^:build", "effect-spectral:test-model"]
+    options:
+      cache: false
       runInCI: false

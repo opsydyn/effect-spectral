@@ -35,7 +35,7 @@ tasks:
     command: "bash qualification/run.sh"
     options:
       cache: false
-      runInCI: false
+      runInCI: true
   package-check:
     command: "bash qualification/run.sh --package-only"
     options:
@@ -59,10 +59,10 @@ tasks:
     command: "bash qualification/mutation.sh"
     options:
       cache: false
-      runInCI: false
+      runInCI: true
   trust:
     command: "bun apps/dev-app/src/trust/main.ts"
     deps: ["effect-spectral:build"]
     options:
       cache: false
-      runInCI: false
+      runInCI: true

@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "tool": "0.8.1",
+  "recordedAt": "2026-12-15T12:00:00Z",
+  "source": "nightly",
+  "revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "workspace": "clean",
+  "status": "violated",
+  "property": "refreshProgress",
+  "actions": 8,
+  "replayActions": 6
+}

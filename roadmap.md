@@ -116,7 +116,8 @@ Raw frame fragmentation, masking, negotiated extensions and application-specific
 - [x] Exercise the shared cache with Tear under overlapping requests, cancellation, inspection failure, runtime timeout and retry. Record and replay scheduler choices.
 - [x] Include the bounded simulation campaign in workspace checks and the trust report. Verify concurrent HTTP readers and replay a deliberate stale-report regression.
 - [x] Trial a bounded Bombadil session on loopback and rerun the saved trace. [Assessment](docs/dashboard-simulation.md) · [Local evidence](docs/evidence/p12.json).
-- [ ] Validate a dashboard-specific liveness property against a deliberate UI deadlock before adopting nightly exploration.
+- [x] P12.1 · [Check refresh progress](docs/dashboard-simulation.md#explore-the-ui-separately), detect a stalled submit, shrink and replay violations, and surface nightly summaries separately from PR gates. [Local evidence](docs/evidence/p12-exploration.json).
+- [ ] Verify the scheduled Linux run, artifact retrieval and dashboard import on a hosted checkout.
 
 ## Assurance work alongside each milestone
 

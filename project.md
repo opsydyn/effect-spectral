@@ -10,7 +10,7 @@ The initial assessment used Effect 4.2.1 and the [Elysia reference](https://gith
 
 ## Product contract
 
-- [Simulate concurrent dashboard requests](docs/dashboard-simulation.md) with pinned Tear and virtual time. Preserve decisions and failures. Keep exploratory browser traces private and separate from merge gates.
+- [Simulate concurrent dashboard requests](docs/dashboard-simulation.md) with pinned Tear and virtual time. Preserve decisions and failures. Check refresh progress with Bombadil, replay reduced failures and share bounded nightly summaries. Keep raw browser traces private and separate from merge gates.
 
 - Publish [workspace assurance evidence](docs/ci-evidence.md) separately from consumer HTTP reports. Compare main-bound PRs with the exact base revision and verify mutation provenance. Display the recorded gate independently in the opt-in dashboard, with reviewed replay commands and visible revision differences.
 
