@@ -1,0 +1,178 @@
+{
+  "phase": "P16.3 compatibility review",
+  "date": "2026-12-16",
+  "revision": "b1ae4c3fb89f29853859ffb21e93221d16053f01",
+  "publishedRc3Sha256": "85d0700f74b4519d8840ffa3ce6edd56eefed46827d358490ad42757b3d51c7f",
+  "stableRehearsalSha256": "ce16596e950ea5e148f7c056ee1ab1250559e9a57f926d09b2a10aa890a2f913",
+  "toolchain": {
+    "npm": "11.21.3",
+    "node": "24.15.0",
+    "bun": "1.4.4",
+    "effectPeer": "^4.2.1",
+    "registryMatches": ["4.2.1"],
+    "tested": ["4.2.1"]
+  },
+  "matchingSurface": {
+    "runtimeExports": [
+      "CustomRuleError",
+      "HttpApiSpectral",
+      "ResponseContractError",
+      "SseConnectionError",
+      "WebSocketConversationError",
+      "WebSocketUpgradeError"
+    ],
+    "httpApiSpectral": [
+      "ConsumerComparison",
+      "Exploration",
+      "Policy",
+      "RuntimeEvidence",
+      "ServiceProfile",
+      "ServiceRegistry",
+      "TriangleEvidence",
+      "TrustReport",
+      "audit",
+      "check",
+      "compare",
+      "evaluateRegistry",
+      "evaluateService",
+      "layer",
+      "lint",
+      "readRegistry",
+      "rulesLayer",
+      "verifyResponse",
+      "verifySse",
+      "verifyWebSocketConversation",
+      "verifyWebSocketUpgrade"
+    ],
+    "declarationFiles": 38,
+    "schemaDocuments": [
+      "ConsumerComparison",
+      "Exploration",
+      "Policy",
+      "RuntimeEvidence",
+      "ServiceProfile",
+      "ServiceRegistry",
+      "TriangleEvidence",
+      "TrustReport"
+    ],
+    "triangleV1SchemaSha256": "10ea24f2fabf2e3b9bec41ff5f3cb3260898b01bdc07ce0ea4856a570a8a942c",
+    "cliHelp": [
+      "compare",
+      "evidence",
+      "evidence-schema",
+      "lint",
+      "registry-gate",
+      "registry-snapshot",
+      "registry-verify",
+      "root",
+      "service-gate"
+    ],
+    "lintAndCompareExitCodes": [0, 1, 2]
+  },
+  "statusFixture": {
+    "changedFields": ["findings[0].recommendation"],
+    "finding": "rfc9457-problem-details",
+    "passed": true
+  },
+  "postcodes": {
+    "baselineSha256": "951280b7493911fa7538df0110c322a3c1784ecc959ad9756caa136f65b0aabf",
+    "candidateSha256": "848a2a30372c51a38a961244fda4284053a4a02ee23618a03a4f50e18c6f4742",
+    "report": {
+      "from": "0.0.1",
+      "to": "0.0.1",
+      "passed": false,
+      "changes": [
+        {
+          "code": "response-anyOf-changed",
+          "pointer": "/paths/~1postcodes~1{postcode}/get/responses/200/content/application~1json/schema/properties/eastings/anyOf"
+        },
+        {
+          "code": "response-anyOf-changed",
+          "pointer": "/paths/~1postcodes~1{postcode}/get/responses/200/content/application~1json/schema/properties/northings/anyOf"
+        },
+        {
+          "code": "response-anyOf-changed",
+          "pointer": "/paths/~1postcodes~1{postcode}/get/responses/200/content/application~1json/schema/properties/index_of_multiple_deprivation/anyOf"
+        },
+        {
+          "code": "response-anyOf-changed",
+          "pointer": "/paths/~1postcodes~1{postcode}/get/responses/200/content/application~1json/schema/properties/senedd_constituency_no/anyOf"
+        },
+        {
+          "code": "response-oneOf-changed",
+          "pointer": "/paths/~1postcodes/post/responses/200/content/application~1json/schema/items/properties/result/oneOf"
+        }
+      ]
+    }
+  },
+  "keyboard": [
+    {
+      "engine": "webkit",
+      "version": "27.2",
+      "width": 320,
+      "key": "Tab",
+      "control": ["SELECT"],
+      "dashboard": ["SELECT"]
+    },
+    {
+      "engine": "webkit",
+      "version": "27.2",
+      "width": 320,
+      "key": "Alt+Tab",
+      "control": ["A", "H2", "INPUT"],
+      "dashboard": ["A", "H2", "INPUT"]
+    },
+    {
+      "engine": "webkit",
+      "version": "27.2",
+      "width": 1440,
+      "key": "Tab",
+      "control": ["SELECT"],
+      "dashboard": ["SELECT"]
+    },
+    {
+      "engine": "webkit",
+      "version": "27.2",
+      "width": 1440,
+      "key": "Alt+Tab",
+      "control": ["A", "H2", "INPUT"],
+      "dashboard": ["A", "H2", "INPUT"]
+    },
+    {
+      "engine": "chromium",
+      "version": "160.0.8195.19",
+      "width": 320,
+      "key": "Tab",
+      "control": ["A", "H2", "INPUT"],
+      "dashboard": ["A", "H2", "INPUT"]
+    },
+    {
+      "engine": "chromium",
+      "version": "160.0.8195.19",
+      "width": 1440,
+      "key": "Tab",
+      "control": ["A", "H2", "INPUT"],
+      "dashboard": ["A", "H2", "INPUT"]
+    }
+  ],
+  "maintainerDecision": {
+    "date": "2026-12-16",
+    "maintainer": "Alan P Currie",
+    "scope": "release preparation only",
+    "version": "0.1.0",
+    "effectPeer": "^4.2.1",
+    "plannedStageTag": "next",
+    "safariAndVoiceOver": "untested, gap accepted for 0.1.0",
+    "postcodes": "five findings accepted for 0.1.0 preparation, comparison remains blocked",
+    "waivers": [],
+    "liveStagingAuthorised": false,
+    "publicationAuthorised": false,
+    "latest": "separate decision required"
+  },
+  "gaps": [
+    "Safari and VoiceOver untested",
+    "No live Postcodes.io provider calls",
+    "No other Effect 4.x version in the declared range available at review time",
+    "Stable archive is a local rehearsal only"
+  ]
+}

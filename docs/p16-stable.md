@@ -1,6 +1,6 @@
 # P16 · Preparing 0.1.0
 
-The published build is [0.1.0-rc.3](p15-rc3.md). The proposed first stable version is **0.1.0**. The revised [package guide](../packages/effect-spectral/README.md) applies to the next build. Existing RC.3 installations can run its first example unchanged.
+The published build is [0.1.0-rc.3](p15-rc3.md). The first stable target is **0.1.0**. The revised [package guide](../packages/effect-spectral/README.md) applies to the next build. Existing RC.3 installations can run its first example unchanged.
 
 ## Rehearse locally
 
@@ -30,6 +30,31 @@ Both package managers installed RC.3 via `next`. The first example printed `3` a
 
 The [native integration](problem-details.md#verify-before-decoding) uses the Effect 4.2.1 codec for consumption and response construction. Spectral retains raw status and encoded body checks. The new recommendation for composed statuses changes diagnostic text. The P16.2 archive comparison above predates this change. Both [updated rehearsals](evidence/p16-native.json) passed the typed 404, middleware 400 and drift controls. The stable rehearsal retained all published TypeScript declarations byte for byte.
 
+## Compatibility review · 16 December 2026
+
+The [comparison record](evidence/p16-compatibility.json) binds the public RC.3 download and the P16.3 stable rehearsal to their archive digests. Separate npm installs used Effect 4.2.1. Each install ran on both Node and Bun.
+
+| Surface              | Result                                                                                                                                                                                                                         |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Root ESM entry point | The six runtime exports and 21 members of `HttpApiSpectral` matched. All 38 declaration files were byte-identical.                                                                                                             |
+| Public schemas       | All eight schemas exported through `HttpApiSpectral` generated matching JSON Schema documents. Both runtimes emitted the exact bundled Triangle v1 schema through `evidence-schema`.                                           |
+| CLI                  | Root help and the eight command help pages matched. The [CLI fixtures](../qualification/check-cli.sh) reproduced exit 0 for pass, 1 for blocked and 2 for invalid input on lint and compare.                                   |
+| Diagnostic consumers | The Status API snapshot still passed with one adoption warning on the readiness 503. Only its recommendation changed. Use rule codes and pointers for automation.                                                              |
+| Postcodes.io         | Both archives returned the same five blocking findings on the pinned snapshots. No exceptions or provider calls were made. Direct decoder users still need to account for [extra request keys](p15-rc3.md#follow-up-controls). |
+| Keyboard             | At 320 and 1440 pixels the rehearsal matched the plain HTML control. Chromium Tab and WebKit Option+Tab reached the skip link. WebKit Tab went to Service. These checks do not establish spoken output or Safari behaviour.    |
+
+The package and its pinned `@effect/platform-node-shared@4.2.1` dependency both declare `effect@^4.2.1`. The npm query `npm view 'effect@^4.2.1' version --json` returned only 4.2.1. Keep the peer range and document 4.2.1 as the tested version. Repeat the checks at the lower bound and newest matching release when they differ. Pay particular attention to CLI output, HTTP reflection and Problem Details encoding.
+
+### Maintainer decision
+
+On 16 December 2026, Alan P Currie approved preparing **0.1.0** with the existing `effect@^4.2.1` peer range and `next` as the intended staging tag. He accepted both limitations for this version without waivers. Safari and VoiceOver remain untested. The Postcodes.io comparison remains blocked on all five findings.
+
+This decision covers preparation only. The protected publisher still accepts only release candidates. Live staging, npm publication and promotion to `latest` remain separate decisions.
+
+### Publication sequence
+
+Prepare 0.1.0 through a reviewed release PR. Rebuild from the exact merged revision, rehearse with the final changelog and record the new digest. Stage through the protected workflow under `next` once its stable policy is separately approved. Verify the staged bytes and provenance before human npm approval. Recheck the public package and obtain a separate decision for `latest`. Do not reuse either local rehearsal archive.
+
 ## Draft release notes
 
 Effect Spectral checks an Effect HTTP API before its server starts. Authors can inspect warnings in development, enforce thresholds in CI and expose a private quality dashboard alongside API documentation. The CLI checks exported OpenAPI snapshots and compares them with reviewed baselines. Runtime verification and Triangle of Trust evidence are optional.
@@ -38,8 +63,9 @@ Applications using RC.3 should try the [first endpoint](../packages/effect-spect
 
 ## Before publishing
 
-- [ ] Review the public exports, CLI exit codes, evidence schemas and peer dependency range. Qualification currently exercises Effect 4.2.1. Record any compatibility commitments beyond that version.
-- [ ] Revisit the [RC.3 limitations](p15-rc3.md#follow-up-controls). Safari and VoiceOver remain untested. Five findings still block the Postcodes.io comparison. RC.3 acceptance applies only to that release.
+- [x] Review public exports, CLI exit codes, evidence schemas and the peer dependency range.
+- [x] Replay the [RC.3 limitations](p15-rc3.md#follow-up-controls) against the stable rehearsal.
+- [x] Record the [0.1.0 decision](#maintainer-decision) on accessibility coverage, consumer findings, peer range and staging tag.
 - [ ] Review a stable Release Please proposal, including the changelog and both lockfiles. The current [configuration](../release-please-config.json), [proposal checks](../qualification/prepare-release.sh) and [draft rehearsal](../qualification/release-pr.sh) expect prereleases.
 - [ ] Review the stable version policy separately. Keep the [protected environment](npm-stage.md), exact digest, successful main checks, GitHub provenance and npm 2FA. The [live policy](../qualification/stage-policy.sh) rejects 0.1.0 today. Add positive and negative stable tests before changing it.
 - [ ] Qualify the final versioned archive on the reviewed revision. Obtain human approval for the exact digest and intended tag. Verify public integrity, provenance, installation and CLI behaviour after approval. Treat promotion to `latest` as a separate decision.
