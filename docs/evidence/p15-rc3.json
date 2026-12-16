@@ -101,9 +101,60 @@
       "ownerReview": ["safe integer limits", "bulk handler discards extra fields"]
     }
   },
+  "followUpControls": {
+    "date": "2026-12-16",
+    "keyboard": {
+      "control": "plain HTML link, select, heading and search input",
+      "widths": [320, 1440],
+      "matchingSequences": 6,
+      "webkitTab": ["SELECT"],
+      "webkitOptionTabEnterOptionTab": ["A", "H2", "INPUT"],
+      "chromiumTabEnterTab": ["A", "H2", "INPUT"]
+    },
+    "postcodes": {
+      "beta": "3679d93388e91d082115cd146656a62c01eb320f",
+      "candidate": "08d72d198c1f31c83d5b8b01a1896fa57ca91996",
+      "responseCasesPerRevision": 100,
+      "checksPerCase": ["guard", "encode", "decode"],
+      "fields": [
+        "eastings",
+        "northings",
+        "index_of_multiple_deprivation",
+        "senedd_constituency_no",
+        "quality"
+      ],
+      "shapes": ["single", "bulk item"],
+      "values": [
+        null,
+        -9007199254740992,
+        -9007199254740991,
+        -1,
+        0,
+        1,
+        9007199254740991,
+        9007199254740992,
+        0.5,
+        "1"
+      ],
+      "responseMismatches": 0,
+      "extraRequestKeys": ["future", "filter"],
+      "betaDecoder": "drops extras",
+      "candidateDecoder": "preserves extras",
+      "bothHandlers": {
+        "transport": "recording Fetch substitute",
+        "forwardedKeys": ["postcodes"],
+        "acceptedBatchSizesTested": [1, 50, 100],
+        "rejectedBeforeFetch": [0, 101]
+      }
+    }
+  },
   "humanReview": {
-    "voiceOver": "pending",
-    "independentConsumer": "pending",
-    "publication": "not authorised"
+    "date": "2026-12-16",
+    "maintainer": "Alan P Currie",
+    "scope": "@opsydyn/effect-spectral@0.1.0-rc.3",
+    "voiceOver": "untested, gap accepted for RC.3",
+    "independentConsumer": "agent findings reviewed, limitations accepted for RC.3",
+    "consumerExceptions": [],
+    "publication": "authorised under next only"
   }
 }
