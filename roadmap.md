@@ -143,9 +143,11 @@ Raw frame fragmentation, masking, negotiated extensions and application-specific
 
 - [x] P15.1 · [Prepare private package metadata and automate version qualification](docs/release.md#release-gates). [Local rehearsal](docs/evidence/p15-candidate.json).
 - [x] Verify public GitHub repository access and issue links.
-- [ ] Verify npm scope ownership.
+- [x] Verify the npm scope owner. The public npm organisation lists `opsydyn` as owner.
+- [ ] Verify authenticated publishing access for the intended npm maintainer.
 - [x] P15.2 · [Rehearse Release Please drafts](docs/release.md#rehearse-a-draft-release-pr) with changelog and lockfile updates. [Local results](docs/evidence/p15-release-pr.json).
-- [ ] P15.3 · Qualify the exact candidate on hosted CI and complete the consumer and accessibility reviews.
+- [x] P15.3 · Qualify draft `d73541a` on hosted CI, verify the main comparison and replay installed consumer and accessibility checks. [Evidence](docs/evidence/p15-review.json).
+- [ ] P15.3 · Complete [Safari VoiceOver and independent consumer sign-off](docs/p15-review.md) for the reviewed digest.
 - [ ] P15.4 · Configure npm trusted publishing and provenance under protected release approval.
 - [ ] P15.5 · Obtain human approval for the first public release and verify installation.
 

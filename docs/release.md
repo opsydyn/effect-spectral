@@ -2,7 +2,7 @@
 
 The [current package](../packages/effect-spectral/package.json) is a private evaluation build. See the [shipped README](../packages/effect-spectral/README.md), [changelog](../packages/effect-spectral/CHANGELOG.md) and [local evidence](evidence/p7.json).
 
-See the [P8 readiness review](p8-readiness.md) for the tested revision, local package digest and outstanding accessibility work.
+Use the [P15.3 review checklist](p15-review.md) for the draft archive digest, hosted comparison and pending human decisions. The [P8 readiness review](p8-readiness.md) documents the earlier candidate.
 
 ## Reproduce the candidate
 
@@ -26,17 +26,26 @@ The [fixture review file](../apps/compat-api/baseline/review.json) only exercise
 
 ## P9 review
 
-Review [the P9.5 results](p9-parity.md) alongside the [machine-readable evidence](evidence/p9-parity.json). Replay the optional parity and consumer checks with the intended private archive. Confirm the expected differences in RFC diagnostics, the fixed 404 behaviour and the unresolved Postcodes.io changes with their owners. The P8 accessibility scan predates the dashboard changes. Repeat it on the candidate proposed for release.
+Review [the P9.5 results](p9-parity.md) alongside the [machine-readable evidence](evidence/p9-parity.json). Replay the optional parity and consumer checks with the intended private archive. Confirm the expected differences in RFC diagnostics, the fixed 404 behaviour and the unresolved Postcodes.io changes with their owners. The [P15.3 scan](evidence/p15-review.json) covers the refreshed draft. Repeat the review if the release digest changes.
 
 ## Release gates
 
 - The private candidate carries the [MIT licence](../packages/effect-spectral/LICENSE), copyright © 2026 Alan P Currie.
-- The [GitHub repository](https://github.com/opsydyn/effect-spectral) is public and has [issues](https://github.com/opsydyn/effect-spectral/issues) enabled. The npm package remains marked `private` until publication is approved. Verify npm scope ownership separately.
+- The [GitHub repository](https://github.com/opsydyn/effect-spectral) is public and has [issues](https://github.com/opsydyn/effect-spectral/issues) enabled. The npm package remains marked `private` until publication is approved. The public npm organisation lists `opsydyn` as owner. Verify the authenticated maintainer separately.
 - Obtain consumer review of the baseline. Repeat qualification against the intended release runtime.
 - Verify the exact revision on hosted CI and retain the successful run and package digest.
 - Require human release approval. Publishing requires a separate decision and a new review of the private flag and archive checks.
 
 When any packed byte changes, follow the [lockfile refresh instructions](consumer-qualification.md#refresh-a-reviewed-build). The package manifest is the version source for the CLI and archive checks. For a new version, change the manifest and changelog, then run `bun moon run root:refresh-candidate` and review both lockfiles. The consumer stages `opsydyn-effect-spectral.tgz` under a fixed filename and pins its integrity. Keep different builds in separate directories and identify the approved archive by digest.
+
+## Before the first public release
+
+1. Finish the [candidate review](p15-review.md). Keep the private archive as the rehearsal reference. Record the consumer decision and Safari VoiceOver results against its digest.
+2. Confirm the publishing account and its access to the `@opsydyn` scope with two-factor authentication. A public registry lookup for the package returned 404 on 16 December 2026. Check again before choosing the initial registration route.
+3. Set up a protected release environment with a required reviewer. Decide how to create the first package. [npm staged publishing](https://docs.npmjs.com/cli/v11/commands/npm-stage/) supports new packages. The local npm 11.12.1 lacks the stage command. npm 11.21.3 exposes it in CLI help. Staging and approval have not been tested against the registry. Configure [trusted publishing](https://docs.npmjs.com/trusted-publishers/) for the exact repository, workflow and environment when package settings are available. Verify provenance on the published artifact.
+4. Choose the version and distribution tag explicitly. Use `next` for a public RC and reserve `latest` for an approved stable release. Review release creation in `release-please-config.json`, which currently skips GitHub releases. The draft workflow alone cannot publish.
+5. After approval to prepare a public build, review the private checks in `qualification/prepare-release.sh` and `qualification/check-archive.sh`. Retain private rehearsal checks and separately validate a publishable artifact. Update the installation instructions, refresh integrity pins, qualify the exact new digest and obtain human release approval before publication.
+6. Verify public installation in clean Bun and Node consumers, CLI behaviour, distribution tag, registry integrity and provenance.
 
 ## Comparison with Elysia Spectral
 

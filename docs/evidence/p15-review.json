@@ -1,0 +1,356 @@
+{
+  "phase": "P15.3",
+  "date": "2026-12-16",
+  "candidate": {
+    "version": "0.1.0-rc.2",
+    "draft": 1,
+    "head": "d73541a3f466aa41ffa5ef1072247d6c38c299a5",
+    "private": true,
+    "tarballSha256": "542a8c2bf574dc54dca19ad162830da5f594ecb54ac40e84ca3ab39dfc569263",
+    "releasePleaseRun": 49822463422,
+    "offlineNpmPack": {
+      "npm": "11.12.1",
+      "matchingPathsAndSizes": 90,
+      "scripts": false
+    }
+  },
+  "hosted": {
+    "main": {
+      "run": 49822463913,
+      "artifact": 17012705489,
+      "zipSha256": "26bec0beb1b33f0b4e02b23bd298af7146761ad445f7fc0e0a439f608bd9e7bd",
+      "revision": "6d77e9fb77c4341a891e5dadc95a41c204089cc5",
+      "comparison": {
+        "expected": null,
+        "actual": null,
+        "changes": []
+      },
+      "gate": {
+        "passed": true,
+        "reasons": []
+      },
+      "mutations": {
+        "scope": ["runtime-history.ts", "runtime-review.ts"],
+        "outcomes": {
+          "version": "0.2.0",
+          "recordedAt": "2026-12-16T14:43:49.126Z",
+          "caught": 46,
+          "missed": 0,
+          "timeout": 0,
+          "unviable": 2,
+          "unreliable": 0,
+          "untested": 0,
+          "budgetSkipped": 0,
+          "notMutated": 17,
+          "files": ["runtime-history.ts", "runtime-review.ts"],
+          "survivors": [],
+          "binding": {
+            "version": 1,
+            "revision": "6d77e9fb77c4341a891e5dadc95a41c204089cc5",
+            "workspace": "clean",
+            "sha256": "523dee7f1a74670758554427edd8638c1a42d860b9c50844e7f2e8f3ec80d62c",
+            "seconds": 130
+          }
+        }
+      }
+    },
+    "prMerge": {
+      "run": 49822798020,
+      "artifact": 17010979286,
+      "zipSha256": "4ed545c7880b320919a0cab438ed55242dc49b56b1e46c0df8033215afa82d52",
+      "revision": "eaad00a4b1f670c1c5d9eba5df56722c95071efc",
+      "comparison": {
+        "expected": "6d77e9fb77c4341a891e5dadc95a41c204089cc5",
+        "actual": "6d77e9fb77c4341a891e5dadc95a41c204089cc5",
+        "changes": []
+      },
+      "gate": {
+        "passed": true,
+        "reasons": []
+      },
+      "mutations": {
+        "scope": ["runtime-history.ts", "runtime-review.ts"],
+        "outcomes": {
+          "version": "0.2.0",
+          "recordedAt": "2026-12-16T14:48:06.844Z",
+          "caught": 46,
+          "missed": 0,
+          "timeout": 0,
+          "unviable": 2,
+          "unreliable": 0,
+          "untested": 0,
+          "budgetSkipped": 0,
+          "notMutated": 17,
+          "files": ["runtime-history.ts", "runtime-review.ts"],
+          "survivors": [],
+          "binding": {
+            "version": 1,
+            "revision": "eaad00a4b1f670c1c5d9eba5df56722c95071efc",
+            "workspace": "clean",
+            "sha256": "3213e28273145900197d5ad2b5418c5859ed215925b6f644f39aef5a681aa6cd",
+            "seconds": 80
+          }
+        }
+      }
+    },
+    "eachRun": {
+      "vitest": 215,
+      "playwright": 55,
+      "fallowAboveThreshold": 0,
+      "installedStatusApi": "passed"
+    },
+    "pages": {
+      "main": 49822463873,
+      "pullRequest": 49822798029,
+      "files": 26,
+      "prDeployment": false
+    }
+  },
+  "consumers": {
+    "scope": "Local installed tarball with pinned snapshots and simulated upstream. No live provider calls.",
+    "postcodes": {
+      "source": "08d72d198c1f31c83d5b8b01a1896fa57ca91996",
+      "originalUpgrade": "d862545ef52620ffb56154842e66060c06140b3f",
+      "beta": "3679d93388e91d082115cd146656a62c01eb320f",
+      "baselineSha256": "951280b7493911fa7538df0110c322a3c1784ecc959ad9756caa136f65b0aabf",
+      "closedSha256": "848a2a30372c51a38a961244fda4284053a4a02ee23618a03a4f50e18c6f4742",
+      "originalFindings": 9,
+      "closedComparison": {
+        "from": "0.0.1",
+        "to": "0.0.1",
+        "passed": false,
+        "changes": [
+          {
+            "code": "response-anyOf-changed",
+            "pointer": "/paths/~1postcodes~1{postcode}/get/responses/200/content/application~1json/schema/properties/eastings/anyOf"
+          },
+          {
+            "code": "response-anyOf-changed",
+            "pointer": "/paths/~1postcodes~1{postcode}/get/responses/200/content/application~1json/schema/properties/northings/anyOf"
+          },
+          {
+            "code": "response-anyOf-changed",
+            "pointer": "/paths/~1postcodes~1{postcode}/get/responses/200/content/application~1json/schema/properties/index_of_multiple_deprivation/anyOf"
+          },
+          {
+            "code": "response-anyOf-changed",
+            "pointer": "/paths/~1postcodes~1{postcode}/get/responses/200/content/application~1json/schema/properties/senedd_constituency_no/anyOf"
+          },
+          {
+            "code": "response-oneOf-changed",
+            "pointer": "/paths/~1postcodes/post/responses/200/content/application~1json/schema/items/properties/result/oneOf"
+          }
+        ]
+      },
+      "exceptions": [],
+      "bulkWithExtraField": [
+        {
+          "size": 0,
+          "status": 400,
+          "forwardedKeys": []
+        },
+        {
+          "size": 1,
+          "status": 200,
+          "forwardedKeys": ["postcodes"]
+        },
+        {
+          "size": 100,
+          "status": 200,
+          "forwardedKeys": ["postcodes"]
+        },
+        {
+          "size": 101,
+          "status": 400,
+          "forwardedKeys": []
+        }
+      ],
+      "producer": {
+        "revisionClaim": "unknown",
+        "checks": 3,
+        "verifiedOn": ["Node", "Bun"]
+      }
+    },
+    "openSubsonic": {
+      "revision": "6c6278e94126b90d0321e86503416ea3e5b3be2b",
+      "strictFindings": 175,
+      "operations": 172,
+      "injectedNullabilityChanges": 2
+    },
+    "elysia": {
+      "revision": "116fbf84aca879ced27f35020d56662d002f36cf",
+      "sharedFixtures": 6,
+      "acceptCasesPerFramework": 6
+    }
+  },
+  "accessibility": {
+    "platform": "macOS 26.6.2",
+    "playwright": "1.66.0",
+    "chromium": "160.0.8195.19",
+    "axeCore": "4.14.1",
+    "tags": ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"],
+    "viewports": ["1440x950", "320x720"],
+    "scans": [
+      {
+        "state": "quality-1440",
+        "documentWidth": 1440,
+        "passes": 45,
+        "violations": [],
+        "incompleteGroups": 1
+      },
+      {
+        "state": "filtered-1440",
+        "documentWidth": 1440,
+        "passes": 45,
+        "violations": [],
+        "incompleteGroups": 1
+      },
+      {
+        "state": "empty-1440",
+        "documentWidth": 1440,
+        "passes": 44,
+        "violations": [],
+        "incompleteGroups": 1
+      },
+      {
+        "state": "live-1440",
+        "documentWidth": 1440,
+        "passes": 31,
+        "violations": [],
+        "incompleteGroups": 1
+      },
+      {
+        "state": "query-1440",
+        "documentWidth": 1440,
+        "passes": 36,
+        "violations": [],
+        "incompleteGroups": 1
+      },
+      {
+        "state": "removed-1440",
+        "documentWidth": 1440,
+        "passes": 36,
+        "violations": [],
+        "incompleteGroups": 1
+      },
+      {
+        "state": "unavailable-1440",
+        "documentWidth": 1440,
+        "passes": 31,
+        "violations": [],
+        "incompleteGroups": 0
+      },
+      {
+        "state": "stale-1440",
+        "documentWidth": 1440,
+        "passes": 42,
+        "violations": [],
+        "incompleteGroups": 0
+      },
+      {
+        "state": "quality-320",
+        "documentWidth": 320,
+        "passes": 45,
+        "violations": [],
+        "incompleteGroups": 1
+      },
+      {
+        "state": "filtered-320",
+        "documentWidth": 320,
+        "passes": 45,
+        "violations": [],
+        "incompleteGroups": 1
+      },
+      {
+        "state": "empty-320",
+        "documentWidth": 320,
+        "passes": 44,
+        "violations": [],
+        "incompleteGroups": 1
+      },
+      {
+        "state": "live-320",
+        "documentWidth": 320,
+        "passes": 31,
+        "violations": [],
+        "incompleteGroups": 1
+      },
+      {
+        "state": "query-320",
+        "documentWidth": 320,
+        "passes": 36,
+        "violations": [],
+        "incompleteGroups": 1
+      },
+      {
+        "state": "removed-320",
+        "documentWidth": 320,
+        "passes": 36,
+        "violations": [],
+        "incompleteGroups": 1
+      },
+      {
+        "state": "unavailable-320",
+        "documentWidth": 320,
+        "passes": 31,
+        "violations": [],
+        "incompleteGroups": 0
+      },
+      {
+        "state": "stale-320",
+        "documentWidth": 320,
+        "passes": 42,
+        "violations": [],
+        "incompleteGroups": 0
+      }
+    ],
+    "incompleteReason": "Non-text characters in decorative arrows",
+    "arrowStyles": [
+      {
+        "label": "Trace and replay\n↓",
+        "fg": "rgb(85, 64, 200)",
+        "bg": "rgb(255, 255, 255)",
+        "ratio": 7.11,
+        "hidden": "true"
+      },
+      {
+        "label": "Previous runs (0)\n↓",
+        "fg": "rgb(85, 64, 200)",
+        "bg": "rgb(255, 255, 255)",
+        "ratio": 7.11,
+        "hidden": "true"
+      },
+      {
+        "label": "Baseline\n1.0.0\n→\nCandidate\n2.0.0",
+        "fg": "rgb(86, 93, 116)",
+        "bg": "rgb(255, 255, 255)",
+        "ratio": 6.53,
+        "hidden": "true"
+      }
+    ],
+    "keyboard": {
+      "tabVisits": 160,
+      "forcedColors": ["none", "active"],
+      "journeysPassed": 4,
+      "unoutlinedOrFullyOffscreen": 0,
+      "partiallyClipped": [
+        {
+          "width": 320,
+          "bottomCssPx": [720.109375]
+        },
+        {
+          "width": 1440,
+          "bottomCssPx": [950.078125, 950.09375]
+        }
+      ],
+      "focusAfterRerun": "BODY",
+      "focusAfterPreview": "BODY"
+    }
+  },
+  "humanReview": {
+    "consumer": "pending",
+    "voiceOver": "pending",
+    "baselineApproval": "pending",
+    "publication": "not authorized"
+  }
+}
