@@ -1,0 +1,26 @@
+{
+  "date": "2026-12-16",
+  "phase": "P16.1–P16.2",
+  "baseCommit": "4e4b6b87c641fc866421178b77327ec87fb8a7a9",
+  "toolchain": { "node": "24.15.0", "bun": "1.4.4", "npm": "11.21.3", "effect": "4.2.1" },
+  "publicOnboarding": {
+    "tag": "next",
+    "resolved": "0.1.0-rc.3",
+    "sha256": "85d0700f74b4519d8840ffa3ce6edd56eefed46827d358490ad42757b3d51c7f",
+    "firstExample": "revised README",
+    "passed": ["npm/node", "npm/bun", "bun/node", "bun/bun"],
+    "stdout": ["3", "true"]
+  },
+  "stableRehearsal": {
+    "version": "0.1.0",
+    "sha256": "123c2c07944adb6ada5d23534d0eb5084682e0971138da8e735da6154cf34fd0",
+    "matchingPaths": 90,
+    "changedFromPublic": ["README.md", "package.json (version only)"],
+    "firstExamplePassed": ["npm/node", "npm/bun", "bun/node", "bun/bun"],
+    "cliVersion": "0.1.0",
+    "staging": "offline dry run only",
+    "livePolicyRejectsStable": true,
+    "provenance": "not generated",
+    "published": false
+  }
+}

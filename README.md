@@ -1,10 +1,50 @@
 # Effect Spectral
 
-Run documentation checks against an Effect 4 HTTP contract before starting a server. The private workspace package checks API descriptions, operation descriptions and summaries. It rejects blank text. See the [project brief](project.md), [decision](docs/adr/0001-lint-effect-contracts.md) and [roadmap](roadmap.md).
+Run documentation checks against an Effect 4 HTTP contract before starting a server. Effect Spectral checks API descriptions, operation descriptions and summaries. It rejects blank text. See the [project brief](project.md), [decision](docs/adr/0001-lint-effect-contracts.md) and [roadmap](roadmap.md).
 
 [Explore the dashboard showcase](https://opsydyn.github.io/effect-spectral/) · [Inspect API findings](https://opsydyn.github.io/effect-spectral/quality.html) · [Compare breaking changes](https://opsydyn.github.io/effect-spectral/compatibility.html) · [Review sample trust evidence](https://opsydyn.github.io/effect-spectral/evidence.html)
 
-Install [RC.3 from npm](https://www.npmjs.com/package/@opsydyn/effect-spectral/v/0.1.0-rc.3) with `npm install @opsydyn/effect-spectral@next effect@4.2.1` or `bun add @opsydyn/effect-spectral@next effect@4.2.1`. Use the explicit `next` tag until a stable release is available. See the [release review](docs/p15-rc3.md) for verification and known limitations.
+## Try it
+
+Install the [public release candidate](https://www.npmjs.com/package/@opsydyn/effect-spectral/v/0.1.0-rc.3) with either command. Use `@next` while the default tag points to the holding version. To reproduce [the reviewed release](docs/p15-rc3.md), replace `@next` with `@0.1.0-rc.3`.
+
+```sh
+npm install @opsydyn/effect-spectral@next effect@4.2.1
+# or
+bun add @opsydyn/effect-spectral@next effect@4.2.1
+```
+
+Save this as `check.mts`. You can lint the API before writing a handler or starting a server.
+
+```ts
+import { HttpApiSpectral } from "@opsydyn/effect-spectral";
+import { Effect } from "effect";
+import { HttpApi, HttpApiEndpoint, HttpApiGroup, OpenApi } from "effect/http-api";
+
+const list = HttpApiEndpoint.get("list", "/tracks");
+const group = HttpApiGroup.make("tracks");
+const library = HttpApi.make("Library");
+const draft = library.add(group.add(list));
+const report = await Effect.runPromise(HttpApiSpectral.lint(draft));
+console.log(report.findings.length); // 3
+
+const documented = list
+  .annotate(OpenApi.Summary, "List tracks")
+  .annotate(OpenApi.Description, "Return every track in the library.");
+const api = library.add(group.add(documented)).annotate(OpenApi.Description, "Browse music.");
+const checked = await Effect.runPromise(HttpApiSpectral.check(api, { failOn: "warn" }));
+console.log(checked.passed); // true
+```
+
+Run `node check.mts` or `bun check.mts`. The first line prints `3` for the missing API description, endpoint summary and endpoint description. The second prints `true` after the annotations fix all three. To inspect individual findings, print `report.findings`. To check an existing service, pass your own `HttpApi` to `HttpApiSpectral.lint`.
+
+`lint` returns a report. `check` returns the same report on success and fails with `ThresholdError` carrying the report and threshold when any finding meets or exceeds it. The default is `error`. Use `warn` to enforce the three built-in documentation rules. The remaining choices are `info`, `hint` and `never`. Even with `never`, generation, rule setup and engine failures remain typed as `GenerationError`, `RulesetError` and `ExecutionError`.
+
+Findings include a JSON Pointer to the closest existing node. Operation findings also include method, path and the generated operation ID. The rules target the eight standard OpenAPI 3.1 path methods. External documents are not fetched. Enable strict for group, schema and error descriptions and [RFC 9457 Problem Details](docs/problem-details.md). See [publication policy, migration and CI exports](docs/publication.md). Full OpenAPI validation remains out of scope.
+
+## Explore the package
+
+See the [package guide](packages/effect-spectral/README.md) for policy examples, [mount the quality dashboard](#integrate-the-layer) in development or [lint an exported file](#standalone-cli) in CI. Only contributors running the workspace checks need the [repository setup](#verification).
 
 Use a [trusted operation rule](packages/effect-spectral/README.md#trusted-operation-rules) to add team conventions to the library or dashboard. Supply the rules through one Effect Layer. The standalone CLI keeps its closed JSON policy.
 
@@ -32,33 +72,6 @@ The [packaged CLI](packages/effect-spectral/README.md#standalone-cli) accepts ex
 ```
 
 Use `effect-spectral lint --help` or `effect-spectral compare --help` in a package script for command details. Generate shell completions with `effect-spectral --completions zsh`. Lint defaults to strict. Pass a [policy file](docs/publication.md) after the snapshot to override it. Comparison uses the same [review and digest rules](docs/compatibility.md) as the demo. Exit 0 accepts, 1 blocks and 2 signals an input or execution failure.
-
-## Try it
-
-Use the versions in `.prototools` and follow the [verification steps](#verification) below, including the Chromium install. The check builds the ESM entry point and declarations. From a workspace consumer with Effect and the package installed, use the same contract you pass to Scalar or Swagger.
-
-```ts
-import { HttpApiSpectral } from "@opsydyn/effect-spectral";
-import { Effect } from "effect";
-import { HttpApi, HttpApiEndpoint, HttpApiGroup, OpenApi } from "effect/http-api";
-
-const list = HttpApiEndpoint.get("list", "/tracks");
-const tracks = HttpApiGroup.make("tracks");
-const library = HttpApi.make("Library");
-const incomplete = library.add(tracks.add(list));
-const report = await Effect.runPromise(HttpApiSpectral.lint(incomplete));
-console.log(report.findings); // Three warnings, including tracks.list
-
-const documented = list
-  .annotate(OpenApi.Summary, "List tracks")
-  .annotate(OpenApi.Description, "Returns all tracks in the library.");
-const api = library.add(tracks.add(documented)).annotate(OpenApi.Description, "Browse music.");
-await Effect.runPromise(HttpApiSpectral.check(api, { failOn: "warn" }));
-```
-
-`lint` returns a report. `check` returns the same report on success and fails with `ThresholdError` carrying the report and threshold when any finding meets or exceeds it. The default is `error`. Use `warn` to enforce the three built-in documentation rules. The remaining choices are `info`, `hint` and `never`. Even with `never`, generation, rule setup and engine failures remain typed as `GenerationError`, `RulesetError` and `ExecutionError`.
-
-Findings include a JSON Pointer to the closest existing node. Operation findings also include method, path and the generated operation ID. The rules target the eight standard OpenAPI 3.1 path methods. External documents are not fetched. Enable strict for group, schema and error descriptions and [RFC 9457 Problem Details](docs/problem-details.md). See [publication policy, migration and CI exports](docs/publication.md). Full OpenAPI validation remains out of scope.
 
 ## Read coverage and recommendations
 

@@ -16,6 +16,8 @@ The offline npm staging dry run checks the version and SHA-512. Only the isolate
 
 See the [rehearsal and registry results](evidence/p15-stage.json). The [private review digest](p15-review.md) cannot authorise the public tarball. Record the commit, version and **public tarball SHA-256** shown in the Actions summary. Download the artifact and hash the extracted tarball, not the Actions zip.
 
+For the [local stable rehearsal](p16-stable.md), run `bun moon run root:rehearse-stable`. The task writes a separate archive under `reports/stable-rehearsal/`. The live staging policy continues to reject stable versions.
+
 ## First registration and trusted publishing
 
 The maintainer staged RC.2 under `next` with the npm CLI. The downloaded tarball matched the [RC.2 rehearsal](https://github.com/opsydyn/effect-spectral/actions/runs/49857166029) byte for byte. That first upload has no GitHub provenance. The only public version at registration was the [npm placeholder](https://www.npmjs.com/package/@opsydyn/effect-spectral) `0.0.0-stage`.

@@ -9,33 +9,25 @@ tar -xzf "$archive"
 version=$(jq -er 'select(.private == true and .name == "@opsydyn/effect-spectral") | .version' package/package.json)
 [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+-rc\.[0-9]+$ ]] || exit 1
 [[ "$version" == "$(jq -er '."packages/effect-spectral"' "$root/.release-please-manifest.json")" ]] || exit 1
-node --input-type=module <<'JS'
+node --input-type=module - "$3" <<'JS'
 import assert from "node:assert/strict";
 import { readFileSync, writeFileSync } from "node:fs";
 const file = "package/package.json";
 const pkg = JSON.parse(readFileSync(file));
 assert.equal(pkg.publishConfig, undefined);
+const mode = process.argv[2];
+assert.ok(mode === "--stage-rehearsal" || mode === "--stable-rehearsal");
+if (mode === "--stable-rehearsal") pkg.version = pkg.version.split("-")[0];
 delete pkg.private;
 delete pkg.scripts;
 delete pkg.devDependencies;
 writeFileSync(file, JSON.stringify(pkg, null, 2) + "\n");
 const readme = readFileSync("package/README.md", "utf8");
-const install = [
-  "## Install",
-  "",
-  "This is a release candidate for Effect 4. The package exports ESM and TypeScript declarations.",
-  "",
-  "```sh",
-  "bun add effect@4.2.1 " + pkg.name + "@" + pkg.version,
-  "```",
-  "",
-  ""
-].join("\n");
-const next = readme.replace(/## Install the private candidate[\s\S]*?(?=## Standalone CLI)/, install);
-assert.notEqual(next, readme);
-assert.ok(!next.includes("opsydyn-effect-spectral.tgz"));
-writeFileSync("package/README.md", next);
+const marker = pkg.name + "@next";
+assert.equal(readme.split(marker).length, 3, "Expected npm and Bun install commands");
+writeFileSync("package/README.md", readme.replaceAll(marker, pkg.name + "@" + pkg.version));
 JS
+version=$(jq -er .version package/package.json)
 # Pin npm independently of the CLI bundled with Node.
 curl --fail --silent --show-error --location https://registry.npmjs.org/npm/-/npm-11.21.3.tgz -o npm.tgz
 echo 'ee5fc68e724c4bdba38db9d96d9c661d4e736e4be7001ae44d2fbbaa52159514  npm.tgz' | shasum -a 256 -c -

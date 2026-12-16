@@ -108,3 +108,9 @@ tasks:
     options:
       cache: false
       runInCI: true
+  rehearse-stable:
+    command: "bash qualification/run.sh --stable-rehearsal"
+    deps: ["test-stage"]
+    options:
+      cache: false
+      runInCI: false

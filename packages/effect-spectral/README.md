@@ -4,13 +4,64 @@ Check the documentation generated from an Effect HTTP API before starting a serv
 
 [Try the read-only dashboard](https://opsydyn.github.io/effect-spectral/quality.html) · [Compare API versions](https://opsydyn.github.io/effect-spectral/compatibility.html) · [Browse all examples](https://opsydyn.github.io/effect-spectral/)
 
-## Install the private candidate
+## Install
 
-Save the reviewed tarball as `opsydyn-effect-spectral.tgz` and use it with the Effect 4 peer dependency. The package exports ESM and TypeScript declarations. Local qualification uses Bun 1.4.4 and Node 24.15.0.
+Choose one command in your application directory. Effect is a peer dependency. These examples use Effect 4.2.1, Node 24.15.0 and Bun 1.4.4. The package exports ESM and TypeScript declarations.
 
 ```sh
-bun add effect@4.2.1 ./opsydyn-effect-spectral.tgz
+npm install @opsydyn/effect-spectral@next effect@4.2.1
 ```
+
+```sh
+bun add @opsydyn/effect-spectral@next effect@4.2.1
+```
+
+## Check your first endpoint
+
+Save this as `check.mts`. You can lint the API before writing a handler or starting a server.
+
+```ts
+import { HttpApiSpectral } from "@opsydyn/effect-spectral";
+import { Effect } from "effect";
+import { HttpApi, HttpApiEndpoint, HttpApiGroup, OpenApi } from "effect/http-api";
+
+const list = HttpApiEndpoint.get("list", "/tracks");
+const group = HttpApiGroup.make("tracks");
+const library = HttpApi.make("Library");
+const draft = library.add(group.add(list));
+const report = await Effect.runPromise(HttpApiSpectral.lint(draft));
+console.log(report.findings.length); // 3
+
+const documented = list
+  .annotate(OpenApi.Summary, "List tracks")
+  .annotate(OpenApi.Description, "Return every track in the library.");
+const api = library.add(group.add(documented)).annotate(OpenApi.Description, "Browse music.");
+const checked = await Effect.runPromise(HttpApiSpectral.check(api, { failOn: "warn" }));
+console.log(checked.passed); // true
+```
+
+Run `node check.mts` or `bun check.mts`. The first line prints `3` for the missing API description, endpoint summary and endpoint description. The second prints `true` after the annotations fix all three. To inspect individual findings, print `report.findings`. To check an existing service, pass your own `HttpApi` to `HttpApiSpectral.lint`.
+
+For a browser view, [mount the quality layer](#serve-quality-beside-scalar) in development. For CI with an existing OpenAPI file, [use the CLI](#standalone-cli). The CLI defaults to strict rules. The library defaults to recommended rules.
+
+## Choose a policy
+
+Use `{"preset":"server"}` for deployed HTTP APIs. Missing summaries, empty or blank operation tags (`effect-operation-tags`) and duplicate IDs (`operation-operationId-unique`) are errors. Missing descriptions, operation IDs (`operation-operationId`), 2xx or 3xx responses (`operation-success-response`) and server URLs (`oas3-api-servers`) are warnings. Enable `info-contact` explicitly to require a non-blank name, URL or email. The six new rules are off in recommended and strict. Server leaves publication and Problem Details checks off unless enabled individually.
+
+The recommended preset warns on missing API descriptions, endpoint summaries and endpoint descriptions. The default threshold is `error`, so warnings alone pass. Strict makes all three errors and adds group, named schema and numeric 4xx/5xx response description checks.
+
+```ts
+const policy = {
+  preset: "strict",
+  rules: { "effect-group-description": "warn" },
+} as const;
+const { document, report: publication } = await Effect.runPromise(
+  HttpApiSpectral.audit(api, policy),
+);
+const qualityRoutes = HttpApiSpectral.layer(api, policy);
+```
+
+Overrides accept `error`, `warn`, `info`, `hint` or `off`. Set `failOn` to a severity or `never`. Inspection returns findings even when the threshold fails. Enforcement with `check` fails with a `ThresholdError` carrying the report. Handle `GenerationError`, `RulesetError` and `ExecutionError` separately. Coverage measures whether text is present and cannot establish that the text is accurate.
 
 ## Standalone CLI
 
@@ -41,45 +92,6 @@ The executable uses Effect 4.2.1’s `effect/cli` commands and `@effect/platform
 ```
 
 Each exception needs a matching change's `code`, exact `pointer` and a nonblank `reason`. Bind the review to the exact candidate bytes using a top-level `candidateSha256`. Only `operation-removed` and `response-required-removed` accept baseline-only exceptions. The report keeps waived changes. Missing, stale or duplicate approvals and mismatched digests fail the command. Protect the review independently of the proposed change.
-
-## Check your first endpoint
-
-```ts
-import { HttpApiSpectral } from "@opsydyn/effect-spectral";
-import { Effect, Schema } from "effect";
-import { HttpApi, HttpApiEndpoint, HttpApiGroup, OpenApi } from "effect/http-api";
-
-const list = HttpApiEndpoint.get("list", "/tracks");
-const group = HttpApiGroup.make("tracks");
-const library = HttpApi.make("Library");
-const draft = library.add(group.add(list));
-const report = await Effect.runPromise(HttpApiSpectral.lint(draft));
-console.log(report.findings.length); // 3
-
-const documented = list
-  .annotate(OpenApi.Summary, "List tracks")
-  .annotate(OpenApi.Description, "Return every track in the library.");
-const api = library.add(group.add(documented)).annotate(OpenApi.Description, "Browse music.");
-const checked = await Effect.runPromise(HttpApiSpectral.check(api, { failOn: "warn" }));
-console.log(checked.passed); // true
-```
-
-Use `{"preset":"server"}` for deployed HTTP APIs. Missing summaries, empty or blank operation tags (`effect-operation-tags`) and duplicate IDs (`operation-operationId-unique`) are errors. Missing descriptions, operation IDs (`operation-operationId`), 2xx or 3xx responses (`operation-success-response`) and server URLs (`oas3-api-servers`) are warnings. Enable `info-contact` explicitly to require a non-blank name, URL or email. The six new rules are off in recommended and strict. Server leaves publication and Problem Details checks off unless enabled individually.
-
-The recommended preset warns on missing API descriptions, endpoint summaries and endpoint descriptions. The default threshold is `error`, so warnings alone pass. Strict makes all three errors and adds group, named schema and numeric 4xx/5xx response description checks.
-
-```ts
-const policy = {
-  preset: "strict",
-  rules: { "effect-group-description": "warn" },
-} as const;
-const { document, report: publication } = await Effect.runPromise(
-  HttpApiSpectral.audit(api, policy),
-);
-const qualityRoutes = HttpApiSpectral.layer(api, policy);
-```
-
-Overrides accept `error`, `warn`, `info`, `hint` or `off`. Set `failOn` to a severity or `never`. Inspection returns findings even when the threshold fails. Enforcement with `check` fails with a `ThresholdError` carrying the report. Handle `GenerationError`, `RulesetError` and `ExecutionError` separately. Coverage measures whether text is present and cannot establish that the text is accurate.
 
 ## Verify a response in a test
 
@@ -113,6 +125,8 @@ Use `HttpApiSpectral.verifyWebSocketUpgrade({ method, requestHeaders, status, re
 Pass a capture of complete messages in order. Each schema receives the original text or Uint8Array sent by its side. Use `Schema.fromJsonString` for JSON over text.
 
 ```ts
+import { Schema } from "effect";
+
 const conversation = await Effect.runPromise(
   HttpApiSpectral.verifyWebSocketConversation({
     client: Schema.fromJsonString(Schema.Struct({ subscribe: Schema.String })),

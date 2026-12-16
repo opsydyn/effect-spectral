@@ -154,6 +154,13 @@ Raw frame fragmentation, masking, negotiated extensions and application-specific
 - [x] P15.5 · [Stage RC.3 with GitHub provenance](docs/p15-rc3.md) and compare the npm download with both rehearsals. [Evidence](docs/evidence/p15-rc3.json).
 - [x] P15.5 · Publish [RC.3 under `next`](docs/p15-rc3.md#public-verification) with human approval and verify installation.
 
+## P16 · Public onboarding and first stable release
+
+- [x] P16.1 · [Install the public candidate](README.md#try-it) with npm and Bun. Run the first endpoint independently on both runtimes. Pin both commands in the packed guide.
+- [x] P16.2 · [Rehearse 0.1.0 locally](docs/p16-stable.md) and compare the archive with published RC.3. Preserve the RC-only live policy. [Evidence](docs/evidence/p16.json).
+- [ ] P16.3 · Review API and tooling compatibility, consumer limitations and accessibility for stable. Agree on the stable version, release notes and publication policy.
+- [ ] P16.4 · Qualify the stable proposal and protected publisher. Review final bytes and provenance before npm approval. Decide separately on promotion to `latest`.
+
 ## Assurance work alongside each milestone
 
 Use inherited Moon tasks scoped to participating projects. This table is the target schedule. Only tasks present in Moon configuration are executable. Leave caching off until lockfiles, toolchains, configs, seeds and all source inputs are hashed. Never cache fresh exploration.

@@ -1,6 +1,6 @@
-# Release candidate
+# Release qualification
 
-The [current package](../packages/effect-spectral/package.json) is a private evaluation build. See the [shipped README](../packages/effect-spectral/README.md), [changelog](../packages/effect-spectral/CHANGELOG.md) and [local evidence](evidence/p7.json).
+Install the public candidate with `npm install @opsydyn/effect-spectral@next effect@4.2.1` or follow the [package guide](../packages/effect-spectral/README.md). The [workspace manifest](../packages/effect-spectral/package.json) stays private. The public archive is prepared in an isolated directory.
 
 The [RC.3 review](p15-rc3.md) records approval, publication under `next` and verification of the public tarball. The [P15.3 checklist](p15-review.md) records the earlier private rehearsal. The [P8 readiness review](p8-readiness.md) documents the earlier candidate.
 
@@ -38,9 +38,9 @@ Review [the P9.5 results](p9-parity.md) alongside the [machine-readable evidence
 
 When any packed byte changes, follow the [lockfile refresh instructions](consumer-qualification.md#refresh-a-reviewed-build). The package manifest is the version source for the CLI and archive checks. For a new version, change the manifest and changelog, then run `bun moon run root:refresh-candidate` and review both lockfiles. The consumer stages `opsydyn-effect-spectral.tgz` under a fixed filename and pins its integrity. Keep different builds in separate directories and identify the approved archive by digest.
 
-## Before the first public release
+## Prepare the first stable release
 
-Use the [staging runbook](npm-stage.md) and finish the [candidate review](p15-review.md). Keep the private and publishable digests separate. The [staging workflow](../.github/workflows/npm-stage.yml) only targets release candidates under `next`. The [draft workflow](../.github/workflows/release-please.yml) skips GitHub releases and cannot stage a package. Approval in npm makes the selected version public.
+Follow the [0.1.0 rehearsal and review checklist](p16-stable.md). Keep the private and publishable digests separate. The [staging workflow](../.github/workflows/npm-stage.yml) only targets release candidates under `next`. The [draft workflow](../.github/workflows/release-please.yml) skips GitHub releases and cannot stage a package. Approval in npm makes the selected version public.
 
 ## Comparison with Elysia Spectral
 

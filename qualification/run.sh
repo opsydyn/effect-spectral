@@ -22,12 +22,19 @@ bun --version
 }
 bash "$root/qualification/check-archive.sh" ./*.tgz "$root/packages/effect-spectral"
 bash "$root/qualification/check-version.sh" "$archive"
-if [[ ${1:-} == --stage-rehearsal ]]; then
+case ${1:-} in
+  --stage-rehearsal) output=npm-stage ;;
+  --stable-rehearsal) output=stable-rehearsal ;;
+  *) output="" ;;
+esac
+if [[ -n "$output" ]]; then
   # Bind the input to the reviewed private lock. Change only the isolated
   # consumer's tarball integrity before the frozen install below.
   integrity() { openssl dgst -sha512 -binary "$archive" | openssl base64 -A; }
   before=$(integrity)
-  bash "$root/qualification/prepare-stage.sh" "$archive" "$root"
+  version=$(jq -er .version "$root/packages/effect-spectral/package.json")
+  if [[ "$1" == --stable-rehearsal ]]; then version=${version%-rc.*}; fi
+  bash "$root/qualification/prepare-stage.sh" "$archive" "$root" "$1"
   node --input-type=module - "$before" "$(integrity)" <<'JS'
 import assert from "node:assert/strict";
 import { readFileSync, writeFileSync } from "node:fs";
@@ -45,6 +52,9 @@ fi
 # A local tarball can change without a version change. Never reuse a prior installation.
 bun install --ignore-scripts --frozen-lockfile --cache-dir "$work/cache"
 diff -qr "$root/packages/effect-spectral/dist" node_modules/@opsydyn/effect-spectral/dist
+if [[ -n "$output" ]]; then
+  bash "$root/qualification/check-onboarding.sh" "$version"
+fi
 # Execute the exact examples shipped to consumers, without workspace resolution.
 awk '/^```ts$/ { code=1; next } /^```$/ { code=0 } code' node_modules/@opsydyn/effect-spectral/README.md > example.ts
 cat >> example.ts <<'EOF'
@@ -132,7 +142,7 @@ case ${1:-} in
     cp "$root/qualification/cli/postcodes.test.ts.in" cli/postcodes.test.ts
     bash "$root/qualification/postcodes.sh" "${POSTCODES_ROOT:-$root/../postcodesio-effect-client}" "$work/beta"
     ;;
-  --stage-rehearsal|--parity|"") ;;
+  --stage-rehearsal|--stable-rehearsal|--parity|"") ;;
   *) exit 2 ;;
 esac
 "$root/node_modules/.bin/oxlint" --config "$root/oxlint.config.ts" --deny-warnings cli
@@ -167,8 +177,8 @@ case ${1:-} in
     ;;
 esac
 
-if [[ ${1:-} == --stage-rehearsal ]]; then
-  mkdir -p "$root/reports/npm-stage"
-  cp "$archive" "$root/reports/npm-stage/opsydyn-effect-spectral.tgz"
-  shasum -a 256 "$root/reports/npm-stage/opsydyn-effect-spectral.tgz"
+if [[ -n "$output" ]]; then
+  mkdir -p "$root/reports/$output"
+  cp "$archive" "$root/reports/$output/opsydyn-effect-spectral.tgz"
+  shasum -a 256 "$root/reports/$output/opsydyn-effect-spectral.tgz"
 fi
