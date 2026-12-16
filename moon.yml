@@ -52,6 +52,11 @@ tasks:
     options:
       cache: false
       runInCI: false
+  qualify-postcodes-evidence:
+    command: "bash qualification/run.sh --postcodes-evidence"
+    options:
+      cache: false
+      runInCI: false
   qualify-parity:
     command: "bash qualification/run.sh --parity"
     options:

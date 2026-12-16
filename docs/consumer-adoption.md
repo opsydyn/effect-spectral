@@ -105,3 +105,40 @@ at most 1 MiB and strictly decodes JSON before passing it to the layer.
 For independent review, change the expected status to 201 on a disposable
 copy. Confirm collection fails, the saved trace reports 200, and validation
 still succeeds. See [local qualification](evidence/p13.json).
+
+## Postcodes.io consumer gate
+
+The [Postcodes.io client](https://github.com/opsydyn/postcodesio-effect-client)
+uses its own Bun test suite. The P13.1 changes in that checkout provide
+`bun run trust:check` and an offline CI step. The client needs no dependency
+on the private Effect Spectral tarball or Moon.
+
+The test calls the native lookup handler twice through an in-process router.
+An injected fetch implementation serves fixtures. Both status and JSON body
+must match the known successful lookup and the typed PostcodeNotFound response.
+A separate negative control supplies a different valid postcode with status
+200 and requires a failed observation. The control stays out of the report.
+
+The producer writes `reports/triangle.json` before asserting the two outcomes.
+A mismatch includes a reason and status events without request or response
+bodies. CI supplies `GITHUB_SHA`. Local runs default to `unknown`. The workflow
+does not upload evidence.
+
+### Replay against the private package
+
+Use a trusted sibling checkout containing the producer changes with its frozen
+dependencies installed. From Effect Spectral run
+
+```sh
+bun moon run root:qualify-postcodes-evidence
+```
+
+Set `POSTCODES_ROOT` to an absolute checkout path for another location. This
+uncached task runs the sibling's test script and replaces its local report.
+It clears the parent SHA to avoid attributing consumer checks to Effect Spectral.
+It then copies the report and API sources to an isolated installation and
+checks the CLI, strict schema, dashboard JSON and HTML on Bun and Node.
+The static report must equal a direct audit of the same API.
+
+This tests local interoperability. The [historical compatibility findings](postcodes-compatibility.md)
+remain a separate release consideration. See [local results](evidence/p13-postcodes.json).

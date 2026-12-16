@@ -1,0 +1,37 @@
+import input from "../postcode.json" with { type: "json" }
+import assert from "node:assert/strict"
+import { HttpApiSpectral } from "@opsydyn/effect-spectral"
+import { Effect, Schema } from "effect"
+import { HttpRouter } from "effect/http"
+import { Api } from "../src/server/Api.ts"
+
+const decode = Schema.decodeUnknownSync(HttpApiSpectral.TriangleEvidence, {
+  onExcessProperty: "error",
+})
+const record = decode(input)
+assert.equal(record.triangle.subject, "Postcodes.io")
+assert.equal(record.triangle.revision, "unknown")
+assert.deepEqual(
+  record.checks.map((check) => [check.name, check.discipline, check.outcome]),
+  [
+    ["lookupPostcode 200", "verify", "passed"],
+    ["lookupPostcode 404", "verify", "passed"],
+  ],
+)
+const layer = HttpApiSpectral.layer(Api, { runtimeEvidence: Effect.sync(() => record) })
+const dashboard = HttpRouter.toWebHandler(layer, { disableLogger: true })
+async function read(suffix: string) {
+  const response = await dashboard.handler(new Request("http://localhost/docs/quality" + suffix))
+  assert.equal(response.status, 200)
+  return response
+}
+async function verify() {
+  const snapshot = await (await read(".json")).json()
+  assert.deepEqual(snapshot.runtime, { state: "ready", evidence: record })
+  assert.deepEqual(snapshot.report, (await Effect.runPromise(HttpApiSpectral.audit(Api))).report)
+  const html = await (await read("")).text()
+  assert.match(html, /Triangle of Trust · Postcodes\.io/)
+  assert.match(html, /Verify · 2 passed · 0 failed/)
+  assert.match(html, /Mutate · No evidence/)
+}
+await verify().finally(dashboard.dispose)

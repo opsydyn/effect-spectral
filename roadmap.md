@@ -124,7 +124,8 @@ Raw frame fragmentation, masking, negotiated extensions and application-specific
 - [x] Export portable v1 evidence through Effect and JSON Schema. Validate files with the CLI on Bun and Node.
 - [x] Ship opt-in inherited Moon tasks and a [minimal Effect HTTP service](docs/consumer-adoption.md) with the private tarball.
 - [x] Exercise the packed consumer and a deliberate contract mismatch. [Local evidence](docs/evidence/p13.json).
-- [ ] Review adoption in an independently maintained service with its own evidence producer and CI policy.
+- [x] P13.1 · Exercise a [Postcodes.io producer and offline regression gate](docs/consumer-adoption.md#postcodesio-consumer-gate) with the packed dashboard on Bun and Node. [Local results](docs/evidence/p13-postcodes.json).
+- [ ] Verify the consumer workflow on a hosted PR after independent review of both checkouts.
 
 ## Assurance work alongside each milestone
 

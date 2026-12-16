@@ -62,6 +62,26 @@ node example.ts
 echo "Packed README passed on Bun and Node"
 bash "$root/qualification/check-cli.sh" "$root"
 bash "$root/qualification/check-triangle.sh" "$root"
+if [[ ${1:-} == --postcodes-evidence ]]; then
+  consumer=$(cd "${POSTCODES_ROOT:-$root/../postcodesio-effect-client}" && pwd)
+  # Only run against a trusted local checkout. Keep the producer independent of the tarball.
+  (cd "$consumer" && unset GITHUB_SHA && bun run trust:check)
+  cp "$consumer/reports/triangle.json" postcode.json
+  mkdir -p src/server generated
+  cp "$consumer/src/server/Api.ts" src/server/
+  cp "$consumer/src/Results.ts" src/
+  cp "$consumer/generated/PostcodesProduction.ts" generated/
+  cp "$root/qualification/cli/postcodes-evidence.test.ts.in" cli/postcodes-evidence.test.ts
+  "$root/node_modules/.bin/oxlint" --config "$root/oxlint.config.ts" --deny-warnings cli
+  "$root/node_modules/.bin/oxfmt" --config "$root/.oxfmtrc.json" --check cli
+  bun run tsc --module preserve --moduleResolution bundler --target es2024 --strict --noEmit --resolveJsonModule --allowImportingTsExtensions cli/postcodes-evidence.test.ts
+  for runtime in node bun; do
+    "$runtime" node_modules/.bin/effect-spectral evidence postcode.json
+    "$runtime" cli/postcodes-evidence.test.ts
+  done
+  echo 'Postcodes.io evidence and dashboard verified on Bun and Node'
+  exit 0
+fi
 if [[ ${1:-} == --package-only ]]; then
   exit 0
 fi

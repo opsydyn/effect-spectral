@@ -1,0 +1,35 @@
+{
+  "phase": "P13.1",
+  "date": "2026-12-16",
+  "scope": "Local offline fixtures and in-process routers",
+  "baseRevisions": {
+    "effect-spectral": "5dfc5ca1e229d7631f360ba2ac3097384225b21f",
+    "postcodesio-effect-client": "f0a7667b72c6c264fdec9f14099f5455b416dfb4"
+  },
+  "uncommittedChangesInBothCheckouts": true,
+  "consumer": {
+    "existingTestsPassed": 41,
+    "gateTestsPassed": 2,
+    "verify": ["lookupPostcode 200", "lookupPostcode 404"],
+    "negativeControl": "Different postcode at HTTP 200 rejected with Lookup body mismatch",
+    "revision": "unknown"
+  },
+  "replay": "bun moon run root:qualify-postcodes-evidence",
+  "packedConsumer": {
+    "bun": "1.4.4",
+    "node": "24.15.0",
+    "effect": "4.2.1",
+    "checks": [
+      "CLI validation",
+      "strict v1 decoding",
+      "dashboard HTML",
+      "JSON evidence equality",
+      "static audit equality"
+    ]
+  },
+  "gaps": [
+    "No live provider calls",
+    "No hosted workflow execution or artifact publication",
+    "No consumer mutation or exploration evidence"
+  ]
+}
