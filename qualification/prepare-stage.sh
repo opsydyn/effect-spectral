@@ -27,9 +27,10 @@ delete pkg.scripts;
 delete pkg.devDependencies;
 writeFileSync(file, JSON.stringify(pkg, null, 2) + "\n");
 const readme = readFileSync("package/README.md", "utf8");
-const marker = pkg.name + "@next";
-assert.equal(readme.split(marker).length, 3, "Expected npm and Bun install commands");
-writeFileSync("package/README.md", readme.replaceAll(marker, pkg.name + "@" + pkg.version));
+const install = /^(npm install|bun add) @opsydyn\/effect-spectral@\d+\.\d+\.\d+ effect@4\.2\.1$/gm;
+assert.deepEqual(Array.from(readme.matchAll(install), match => match[1]), ["npm install", "bun add"]);
+writeFileSync("package/README.md", readme.replace(install, (_, command) =>
+  command + " " + pkg.name + "@" + pkg.version + " effect@4.2.1"));
 JS
 version=$(jq -er .version package/package.json)
 # Pin npm independently of the CLI bundled with Node.
@@ -44,7 +45,8 @@ candidate="opsydyn-effect-spectral-$version.tgz"
 tar -xzf "$candidate" -C packed
 diff -qr package packed/package
 diff -u <(tar -tzf "$archive" | LC_ALL=C sort) <(tar -tzf "$candidate" | LC_ALL=C sort)
-"${npm_cli[@]}" stage publish "./$candidate" --offline --ignore-scripts --dry-run --access public --tag next --provenance --json > preview.json
+# Keep the offline preview independent of registry metadata cached by npm view.
+"${npm_cli[@]}" stage publish "./$candidate" --offline --cache "$work/preview-cache" --ignore-scripts --dry-run --access public --tag next --provenance --json > preview.json
 integrity="sha512-$(openssl dgst -sha512 -binary "$candidate" | openssl base64 -A)"
 jq -e --arg version "$version" --arg integrity "$integrity" '
   .["@opsydyn/effect-spectral"] |

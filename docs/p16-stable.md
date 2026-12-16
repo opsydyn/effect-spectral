@@ -1,8 +1,26 @@
-# P16 · Preparing 0.1.0
+# P16 · Effect Spectral 0.1.0
 
-The published build is [0.1.0-rc.3](p15-rc3.md). The first stable target is **0.1.0**. The revised [package guide](../packages/effect-spectral/README.md) applies to the next build. Existing RC.3 installations can run its first example unchanged.
+[0.1.0](https://www.npmjs.com/package/@opsydyn/effect-spectral/v/0.1.0) shipped on 16 December 2026. Both `latest` and `next` pointed to 0.1.0 after promotion. Use the [package guide](../packages/effect-spectral/README.md#install) to install the exact version.
+
+## Publication evidence
+
+The [publication record](evidence/p16-publication.json) identifies the npm archive, Git revision, checks and signed build. The earlier rehearsal reports below describe different points in the release process.
+
+1. **P16.4** — [PR #2](https://github.com/opsydyn/effect-spectral/pull/2) changed the package version, changelog, release manifest and both Bun locks. The [PR rehearsal](https://github.com/opsydyn/effect-spectral/actions/runs/49919468250) matched the local proposal byte for byte.
+2. **P16.5** — [Main checks](https://github.com/opsydyn/effect-spectral/actions/runs/49921736668) passed at [e2aefa5](https://github.com/opsydyn/effect-spectral/commit/e2aefa5fddf34d0871487083fdd67031c528bed9), catching all 46 viable mutations. The [protected workflow](https://github.com/opsydyn/effect-spectral/actions/runs/49923666665) used GitHub OIDC to stage the same bytes under `next`.
+3. **P16.6** — After npm approval, the public tarball matched the staged download and the registry integrity value. Sigstore verification covered the GitHub workflow certificate, signature and [transparency log](https://search.sigstore.dev/?logIndex=4442802421). The public SLSA statement matched the verified staged statement, including the archive digest, source revision and workflow run.
+4. Clean npm (`@next`) and Bun (`@0.1.0`) installs passed the first endpoint and CLI checks on Node and Bun with Effect 4.2.1. After promotion to `latest`, a fresh npm install without a package version passed the same checks.
+
+To compare a fresh download with the reviewed archive, run these commands in an empty directory.
+
+```sh
+npm pack @opsydyn/effect-spectral@0.1.0 --ignore-scripts
+echo '98b260d43cf676e929bee52b39acb0775099e8e71fc8d849a4314329bfe365a2  opsydyn-effect-spectral-0.1.0.tgz' | shasum -a 256 -c -
+```
 
 ## Rehearse locally
+
+The following instructions describe the pre-merge RC.3 checkout at [87898b8](https://github.com/opsydyn/effect-spectral/commit/87898b858291d1e27b1454c093c85f440ca53d08).
 
 Use the [pinned toolchain](../.prototools) from the workspace root.
 
@@ -49,13 +67,9 @@ The package and its pinned `@effect/platform-node-shared@4.2.1` dependency both 
 
 On 16 December 2026, Alan P Currie approved preparing **0.1.0** with the existing `effect@^4.2.1` peer range and `next` as the intended staging tag. He accepted both limitations for this version without waivers. Safari and VoiceOver remain untested. The Postcodes.io comparison remains blocked on all five findings.
 
-This decision covers preparation only. Live staging, npm publication and promotion to `latest` remain separate decisions.
+The later staging, publication and promotion decisions are recorded in the [publication evidence](#publication-evidence).
 
-### Publication sequence
-
-Prepare 0.1.0 through a reviewed release PR. Rebuild from the exact merged revision, rehearse with the final changelog and record the new digest. Stage through the protected workflow under `next` once its stable policy is separately approved. Verify the staged bytes and provenance before human npm approval. Recheck the public package and obtain a separate decision for `latest`. Do not reuse either local rehearsal archive.
-
-## Draft release notes
+## Release notes
 
 Effect Spectral checks an Effect HTTP API before its server starts. Authors can inspect warnings in development, enforce thresholds in CI and expose a private quality dashboard alongside API documentation. The CLI checks exported OpenAPI snapshots and compares them with reviewed baselines. Runtime verification and Triangle of Trust evidence are optional.
 
@@ -63,15 +77,11 @@ Applications using RC.3 should try the [first endpoint](../packages/effect-spect
 
 ## P16.4 · Local proposal
 
-Run `bun moon run root:rehearse-release` with full Git history. Review the generated changelog, five-file patch and 0.1.0 archive together under `reports/stable-proposal.*/`. This exercises Release Please against local history and the protected job’s packing path. The [local record](evidence/p16-release.json) cannot establish GitHub provenance. Rebuild on the final main revision and review its digest separately.
-
-[PR #1](https://github.com/opsydyn/effect-spectral/pull/1) still carried `autorelease: pending` on 16 December. Release Please 17.12.0 recognised that merged release in a local replay. It no longer matched after removing the label from the replay. After reviewing the [RC.3 publication](p15-rc3.md), obtain approval to remove the pending label on GitHub. Run **Draft release PR** from updated main. No RC.3 Git tag exists.
+At [87898b8](https://github.com/opsydyn/effect-spectral/commit/87898b858291d1e27b1454c093c85f440ca53d08), `bun moon run root:rehearse-release` produced the [local proposal](evidence/p16-release.json). Its five-file patch and archive matched the hosted draft. Clearing the pending label on the published [RC.3 PR](https://github.com/opsydyn/effect-spectral/pull/1) allowed Release Please to open PR #2.
 
 ## Before publishing
 
-- [x] Review public exports, CLI exit codes, evidence schemas and the peer dependency range.
-- [x] Replay the [RC.3 limitations](p15-rc3.md#follow-up-controls) against the stable rehearsal.
-- [x] Record the [0.1.0 decision](#maintainer-decision) on accessibility coverage, consumer findings, peer range and staging tag.
-- [ ] Review the hosted draft, including its changelog and both locks. Require checks on the final five-file change.
-- [ ] Review the [version policy](../qualification/stage-policy.sh) and confirm the [environment protections](npm-stage.md) on main. Require an exact manifest match, green checks, the reviewed archive digest, GitHub provenance and npm 2FA.
-- [ ] Qualify the final versioned archive on the reviewed revision. Obtain human approval for the exact digest and intended tag. Verify public integrity, provenance, installation and CLI behaviour after approval. Treat promotion to `latest` as a separate decision.
+- [x] Review exports, CLI exit codes, evidence schemas, the Effect peer range and [accepted limitations](#maintainer-decision).
+- [x] Review the hosted draft and require checks on its final five files.
+- [x] Check the manifest, successful main revision, [environment protections](npm-stage.md), exact archive digest and GitHub provenance before npm approval.
+- [x] Verify the public installation under `next` before promotion. Check the unversioned install after promotion.

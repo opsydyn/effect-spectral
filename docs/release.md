@@ -1,6 +1,6 @@
 # Release qualification
 
-Install the public candidate with `npm install @opsydyn/effect-spectral@next effect@4.2.1` or follow the [package guide](../packages/effect-spectral/README.md). The [workspace manifest](../packages/effect-spectral/package.json) stays private. The public archive is prepared in an isolated directory.
+Install [stable 0.1.0](p16-stable.md#publication-evidence) with `npm install @opsydyn/effect-spectral@0.1.0 effect@4.2.1` or follow the [package guide](../packages/effect-spectral/README.md). The [workspace manifest](../packages/effect-spectral/package.json) stays private. The public archive is prepared in an isolated directory.
 
 The [RC.3 review](p15-rc3.md) records approval, publication under `next` and verification of the public tarball. The [P15.3 checklist](p15-review.md) records the earlier private rehearsal. The [P8 readiness review](p8-readiness.md) documents the earlier candidate.
 
@@ -18,7 +18,7 @@ The last command prints the temporary consumer directory and archive digest. It 
 
 ## Status API review
 
-Run `bun moon run root:qualify` to repeat the package checks and exercise the [in-repo service](../apps/compat-api/src/api.ts) using the installed release candidate. The CI workflow runs this task. See [consumer qualification](consumer-qualification.md) for the optional external trials.
+Run `bun moon run root:qualify` to repeat the package checks and exercise the [in-repo service](../apps/compat-api/src/api.ts) using the installed package. The CI workflow runs this task. See [consumer qualification](consumer-qualification.md) for the optional external trials.
 
 Review [the v1 fixture](../apps/compat-api/baseline/status-v1.json) against the intended client contract. GET /v1/health returns status and version. GET /v1/ready declares both a 200 readiness result and a 503 JSON failure with a reason. The tests check both states and deliberately remove the failure response in a copy.
 
@@ -31,16 +31,16 @@ Review [the P9.5 results](p9-parity.md) alongside the [machine-readable evidence
 ## Release gates
 
 - The private candidate carries the [MIT licence](../packages/effect-spectral/LICENSE), copyright © 2026 Alan P Currie.
-- The [GitHub repository](https://github.com/opsydyn/effect-spectral) is public and has [issues](https://github.com/opsydyn/effect-spectral/issues) enabled. The source manifest remains private. The authenticated maintainer `opsydyn` registered the npm placeholder. See the [staging record](npm-stage.md) for the two pending uploads and their different provenance.
+- The [GitHub repository](https://github.com/opsydyn/effect-spectral) is public and has [issues](https://github.com/opsydyn/effect-spectral/issues) enabled. The source manifest remains private. See the [staging record](npm-stage.md) for the original placeholder and earlier RC uploads.
 - Obtain consumer review of the baseline. Repeat qualification against the intended release runtime.
 - Verify the exact revision on hosted CI and retain the successful run and package digest.
 - Require human release approval. Publishing requires a separate decision and a new review of the private flag and archive checks.
 
 When any packed byte changes, follow the [lockfile refresh instructions](consumer-qualification.md#refresh-a-reviewed-build). The package manifest is the version source for the CLI and archive checks. For a new version, change the manifest and changelog, then run `bun moon run root:refresh-candidate` and review both lockfiles. The consumer stages `opsydyn-effect-spectral.tgz` under a fixed filename and pins its integrity. Keep different builds in separate directories and identify the approved archive by digest.
 
-## Prepare the first stable release
+## First stable release
 
-Follow the [0.1.0 rehearsal and review checklist](p16-stable.md). Keep the private and publishable digests separate. The [staging workflow](../.github/workflows/npm-stage.yml) targets RCs and the first stable version under `next`. The [draft workflow](../.github/workflows/release-please.yml) skips GitHub releases and cannot stage a package. Approval in npm makes the selected version public.
+See the [0.1.0 publication evidence](p16-stable.md#publication-evidence). Keep the private and publishable digests separate. The [staging workflow](../.github/workflows/npm-stage.yml) targets RCs and the first stable version under `next`. The [draft workflow](../.github/workflows/release-please.yml) skips GitHub releases and cannot stage a package. Approval in npm makes the selected version public.
 
 ## Comparison with Elysia Spectral
 
@@ -59,7 +59,7 @@ step, tag creation or GitHub release step. Treat the source, draft PR and workfl
 
 ## Rehearse a draft release PR
 
-From a trusted checkout with full history and the pinned tools, run
+The 0.1.0 rehearsal expects the pre-merge RC.3 manifest. To replay it, use a full checkout at [87898b8](https://github.com/opsydyn/effect-spectral/commit/87898b858291d1e27b1454c093c85f440ca53d08) with the pinned tools.
 
 ```sh
 bun install --frozen-lockfile
@@ -75,7 +75,7 @@ The task checks both upstream schemas, rejects an unexpected README change and
 qualifies the staged private package twice, including a fresh frozen install.
 The P16.4 rehearsal also checks the exact five-file diff and runs the staging dry run. Inspect the patch, changelog and archive under `reports/stable-proposal.*/`. Never upload a local rehearsal.
 
-The [configuration](../release-please-config.json) starts after the published RC.3 revision `cca93a7` and requests 0.1.0 once. Only the library participates. The [manifest](../.release-please-manifest.json) stays at RC.3 until the draft merges. Remove the fixed version and review the history boundary before the next cycle. The packaged changelog omits the prospective tag comparison because the tags do not exist.
+The [configuration](../release-please-config.json) starts after the published RC.3 revision `cca93a7` and requests 0.1.0 once. Only the library participates. The [manifest](../.release-please-manifest.json) now records 0.1.0. Remove the fixed version and review the history boundary before the next cycle. The packaged changelog omits the prospective tag comparison because the tags do not exist.
 
 ## Hosted draft review
 

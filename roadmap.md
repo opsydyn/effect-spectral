@@ -156,13 +156,22 @@ Raw frame fragmentation, masking, negotiated extensions and application-specific
 
 ## P16 · Public onboarding and first stable release
 
-- [x] P16.1 · [Install the public candidate](README.md#try-it) with npm and Bun. Run the first endpoint independently on both runtimes. Pin both commands in the packed guide.
+[0.1.0 on npm](https://www.npmjs.com/package/@opsydyn/effect-spectral/v/0.1.0) shipped on 16 December 2026. [Publication evidence](docs/p16-stable.md#publication-evidence) covers the public tarball, provenance and default installation.
+
+- [x] P16.1 · [Test the RC.3 install](docs/p16-stable.md#p162-results--16-december-2026) with npm and Bun. Run the first endpoint independently on both runtimes. Pin both commands in the packed guide.
 - [x] P16.2 · [Rehearse 0.1.0 locally](docs/p16-stable.md) and compare the archive with published RC.3. Preserve the RC-only live policy. [Evidence](docs/evidence/p16.json).
 - [x] P16.3 · [Align with native Effect Problem Details](docs/problem-details.md#verify-before-decoding). Preserve strict RFC 9457 findings and verify native responses before decoding.
 - [x] P16.3 follow-up · [Review API and tooling compatibility](docs/p16-stable.md#compatibility-review--16-december-2026) and replay consumer and keyboard checks. [Evidence](docs/evidence/p16-compatibility.json).
 - [x] [Record the 0.1.0 preparation decision](docs/p16-stable.md#maintainer-decision). Retain `effect@^4.2.1`, plan staging under `next` and accept the consumer and accessibility limitations without waivers.
 - [x] P16.4 · Prepare the [local stable proposal](docs/p16-stable.md#p164--local-proposal), release notes and protected publisher checks for 0.1.0 under `next`.
-- [ ] P16.4 · Resolve the merged RC.3 pending label and review the hosted five-file draft. Qualify the final bytes and provenance before npm approval. Decide separately on promotion to `latest`.
+- [x] P16.4 · Clear the RC.3 pending label and review the five-file [release PR #2](https://github.com/opsydyn/effect-spectral/pull/2). Match the hosted rehearsal to the local archive.
+- [x] P16.5 · Merge and [qualify main](https://github.com/opsydyn/effect-spectral/actions/runs/49921736668). [Stage 0.1.0](https://github.com/opsydyn/effect-spectral/actions/runs/49923666665) through GitHub OIDC under `next` and verify the signed provenance.
+- [x] P16.6 · Publish under `next`, verify clean npm and Bun installs and compare public bytes and provenance. Promote to `latest` and test the unversioned npm install. [Public release record](docs/evidence/p16-publication.json).
+
+## P17 · Proposed follow-up
+
+- [ ] Prepare the next patch cycle. Retire the one-time 0.1.0 configuration, start release history after the stable merge and update the version checks. Rehearse a 0.1.1 draft locally and prove that unexpected versions and mismatched digests still fail before clearing the pending label on PR #2.
+- [ ] Record a manual Safari and VoiceOver review of the quality dashboard. Track the five Postcodes.io findings separately and rerun the comparison against reviewed snapshots without waivers.
 
 ## Assurance work alongside each milestone
 

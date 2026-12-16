@@ -1,0 +1,74 @@
+{
+  "package": "@opsydyn/effect-spectral",
+  "version": "0.1.0",
+  "publishedAt": "2026-12-16T22:59:57.090Z",
+  "registry": "https://registry.npmjs.org/@opsydyn%2feffect-spectral/0.1.0",
+  "releasePR": "https://github.com/opsydyn/effect-spectral/pull/2",
+  "commit": "e2aefa5fddf34d0871487083fdd67031c528bed9",
+  "qualification": {
+    "mainRun": "https://github.com/opsydyn/effect-spectral/actions/runs/49921736668",
+    "rehearsal": "https://github.com/opsydyn/effect-spectral/actions/runs/49921771802",
+    "viableMutants": 46,
+    "caught": 46
+  },
+  "archive": {
+    "tarball": "https://registry.npmjs.org/@opsydyn/effect-spectral/-/effect-spectral-0.1.0.tgz",
+    "files": 90,
+    "sha256": "98b260d43cf676e929bee52b39acb0775099e8e71fc8d849a4314329bfe365a2",
+    "integrity": "sha512-7pr3GwQUlp1F37lO/O3LXxvD2ifqDpKh5VzMc0LTecGhikhEonrnGFVFh4tRVb4l/IN7917phudMXxTeiOtqUA==",
+    "matchesStagedDownload": true
+  },
+  "provenance": {
+    "publisher": "GitHub Actions",
+    "workflow": {
+      "ref": "refs/heads/main",
+      "repository": "https://github.com/opsydyn/effect-spectral",
+      "path": ".github/workflows/npm-stage.yml"
+    },
+    "invocation": "https://github.com/opsydyn/effect-spectral/actions/runs/49923666665/attempts/1",
+    "attestations": "https://registry.npmjs.org/-/npm/v1/attestations/@opsydyn%2feffect-spectral@0.1.0",
+    "transparencyLog": "https://search.sigstore.dev/?logIndex=4442802421",
+    "predicateType": "https://slsa.dev/provenance/v1",
+    "subject": {
+      "name": "pkg:npm/%40opsydyn/effect-spectral@0.1.0",
+      "digest": {
+        "sha512": "ee9af71b0414969d45dfb94efcedcb5f1bc3da27ea0e92a1e55ccc7342d379c1a18a4844a27ae7185545878b5155be25fc837bf75ee986e74c5f14de88eb6a50"
+      }
+    },
+    "verified": [
+      "GitHub Actions workflow certificate on main",
+      "Sigstore signature and transparency log",
+      "Public statement matches staged statement"
+    ]
+  },
+  "publication": {
+    "initialTag": "next",
+    "promotedAfterVerification": true,
+    "tagsAtVerification": {
+      "latest": "0.1.0",
+      "next": "0.1.0"
+    }
+  },
+  "consumers": {
+    "node": "24.15.0",
+    "bun": "1.4.4",
+    "npm": "11.21.3",
+    "effect": "4.2.1",
+    "peerRange": "^4.2.1",
+    "beforePromotion": [
+      "npm install @opsydyn/effect-spectral@next effect@4.2.1",
+      "bun add @opsydyn/effect-spectral@0.1.0 effect@4.2.1"
+    ],
+    "afterPromotion": ["npm install @opsydyn/effect-spectral effect@4.2.1"],
+    "passedForEach": [
+      "Installed package matches public archive",
+      "First endpoint on Node and Bun",
+      "CLI version 0.1.0",
+      "CLI checks on Node and Bun"
+    ]
+  },
+  "limitations": [
+    "Manual Safari and VoiceOver checks outstanding",
+    "Five blocking Postcodes.io findings retained without waivers"
+  ]
+}

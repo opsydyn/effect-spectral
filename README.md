@@ -6,13 +6,15 @@ Run documentation checks against an Effect 4 HTTP contract before starting a ser
 
 ## Try it
 
-Install the [public release candidate](https://www.npmjs.com/package/@opsydyn/effect-spectral/v/0.1.0-rc.3) with either command. Use `@next` while the default tag points to the holding version. To reproduce [the reviewed release](docs/p15-rc3.md), replace `@next` with `@0.1.0-rc.3`.
+[Effect Spectral 0.1.0](https://www.npmjs.com/package/@opsydyn/effect-spectral/v/0.1.0) is the first stable release. Install it with npm or Bun. Effect is a peer dependency. We tested these examples with Effect 4.2.1.
 
 ```sh
-npm install @opsydyn/effect-spectral@next effect@4.2.1
+npm install @opsydyn/effect-spectral effect@4.2.1
 # or
-bun add @opsydyn/effect-spectral@next effect@4.2.1
+bun add @opsydyn/effect-spectral effect@4.2.1
 ```
+
+For the exact 0.1.0 build, use the [pinned install commands](packages/effect-spectral/README.md#install). See the [release notes](packages/effect-spectral/CHANGELOG.md) and [publication checks](docs/p16-stable.md#publication-evidence).
 
 Save this as `check.mts`. You can lint the API before writing a handler or starting a server.
 

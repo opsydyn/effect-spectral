@@ -20,7 +20,7 @@ The offline npm staging dry run checks the version and SHA-512. Only the isolate
 
 See the [rehearsal and registry results](evidence/p15-stage.json). The [private review digest](p15-review.md) cannot authorise the public tarball. Record the commit, version and **public tarball SHA-256** shown in the Actions summary. Download the artifact and hash the extracted tarball, not the Actions zip.
 
-For the [local stable rehearsal](p16-stable.md), run `bun moon run root:rehearse-stable`. The task writes a separate archive under `reports/stable-rehearsal/`. The live staging policy continues to reject stable versions.
+For the [local stable rehearsal](p16-stable.md), run `bun moon run root:rehearse-stable`. The task writes a separate archive under `reports/stable-rehearsal/`. The offline dry run uses a fresh npm cache so a previous registry lookup cannot change the result. It does not check version availability. [0.1.0 is already public](p16-stable.md#publication-evidence). Do not stage it again.
 
 ## First registration and trusted publishing
 
@@ -38,7 +38,7 @@ The [trusted publisher](https://docs.npmjs.com/trusted-publishers/) settings wer
 
 The [protected validation run](https://github.com/opsydyn/effect-spectral/actions/runs/49878397097) staged RC.1 through GitHub OIDC. npm identified the actor as trusted automation. The downloaded tarball matched the reviewed digest. The [Sigstore entry](https://search.sigstore.dev/?logIndex=4440631507) identifies the workflow on main, the commit and the run. This provenance applies only to RC.1.
 
-**RC.1 is a validation upload only. Leave it unapproved.** RC.2 remains the maintainer upload. The [RC.3 review](p15-rc3.md) covers the new candidate staged from main with its own GitHub provenance. Never enter an npm token into a workflow input.
+**RC.1 is a validation upload only. Leave it unapproved.** RC.2 remains the maintainer upload. The [RC.3 review](p15-rc3.md) covers the candidate staged from main with its own GitHub provenance. Never enter an npm token into a workflow input.
 
 ## Request staging
 

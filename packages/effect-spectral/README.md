@@ -9,11 +9,11 @@ Check the documentation generated from an Effect HTTP API before starting a serv
 Choose one command in your application directory. Effect is a peer dependency. These examples use Effect 4.2.1, Node 24.15.0 and Bun 1.4.4. The package exports ESM and TypeScript declarations.
 
 ```sh
-npm install @opsydyn/effect-spectral@next effect@4.2.1
+npm install @opsydyn/effect-spectral@0.1.0 effect@4.2.1
 ```
 
 ```sh
-bun add @opsydyn/effect-spectral@next effect@4.2.1
+bun add @opsydyn/effect-spectral@0.1.0 effect@4.2.1
 ```
 
 ## Check your first endpoint
