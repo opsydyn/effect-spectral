@@ -5,7 +5,8 @@ cd "$root"
 node_bin=$(node -p process.execPath)
 bun_bin=$(bun -e 'console.log(process.execPath)')
 export PATH="$(dirname "$bun_bin"):$(dirname "$node_bin"):$PATH"
-work=$(mktemp -d "${TMPDIR:-/tmp}/effect-spectral-consumer.XXXXXXXX")
+source "$root/qualification/fixture.sh"
+start_fixture consumer
 stage="$work/consumer"
 echo "Isolated consumer $stage"
 mkdir -p "$stage/cli"

@@ -15,7 +15,8 @@ fi
 if ! git cat-file -e "$revision^{commit}" 2>/dev/null; then
   git fetch --no-tags origin "$revision"
 fi
-work=$(mktemp -d "${TMPDIR:-/tmp}/effect-spectral-review.XXXXXXXX")
+source qualification/fixture.sh
+start_fixture review
 echo "Review directory $work"
 mkdir -p "$work/source" "$work/site"
 git archive "$revision" | tar -xf - -C "$work/source"
@@ -55,4 +56,14 @@ export PING_REPORT=test/fixtures/ping.json POSTCODES_PAIR=test/fixtures/invalid-
 export POSTCODES_REPORT=test/fixtures/consumer.json TRUST_REPORT=test/fixtures/blocked.json
 export EXPLORATION_REPORT=test/fixtures/exploration.json
 echo "Review http://127.0.0.1:$PORT/docs/quality with synthetic blocked evidence"
-exec bun src/server.ts
+bun src/server.ts &
+server=$!
+stop_dashboard() {
+  kill -TERM "$server" 2>/dev/null || true
+  wait "$server" 2>/dev/null || true
+  exit "$1"
+}
+trap 'stop_dashboard 130' INT
+trap 'stop_dashboard 143' TERM
+trap 'stop_dashboard 129' HUP
+wait "$server"

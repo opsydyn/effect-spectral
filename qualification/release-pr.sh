@@ -2,7 +2,8 @@
 # Local single-package rehearsal. No GitHub client, remote writes or tags.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-work=$(mktemp -d "${TMPDIR:-/tmp}/effect-spectral-pr.XXXXXXXX")
+source qualification/fixture.sh
+start_fixture pr
 echo "Release PR rehearsal $work"
 mkdir "$work/repo"
 git ls-files --cached --others --exclude-standard -z | tar -cf - --null -T - | tar -xf - -C "$work/repo"

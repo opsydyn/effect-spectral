@@ -1,5 +1,11 @@
 # Consumer qualification
 
+## Temporary files
+
+Consumer checks, release PR rehearsals and dashboard reviews use separate temporary directories. On exit, including failed checks, the scripts remove their generated dependency directories and isolated Bun caches. Stop the dashboard with Ctrl+C. Archives, manifests, lockfiles, sources and reports remain available in the printed directory until the operating system clears temporary files.
+
+To rerun an installed example, change to the retained consumer directory and run `bun install --frozen-lockfile --ignore-scripts`. For a fresh isolated qualification, rerun the original Moon task. The cleanup never targets the shared Bun cache or the installed dependencies in a sibling checkout.
+
 ## In-repo status API
 
 Use the pinned toolchains and [workspace setup](../README.md#verification). Run from the workspace root.
