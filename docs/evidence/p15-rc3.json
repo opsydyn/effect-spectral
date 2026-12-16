@@ -59,6 +59,48 @@
     "certificateContainsCommitAndRun": true,
     "payloadSha256": "2ea445d073f70473c61188302bca69853ba8cd610a847f18f4f19f838bf4b3fb"
   },
+  "stagedArchiveReview": {
+    "date": "2026-12-16",
+    "reviewMaterialsRun": 49889292645,
+    "reconstructedSigstoreBundleVerified": true,
+    "rejectedControls": ["altered version", "wrong signing workflow"],
+    "cleanInstalls": ["npm 11.21.3", "Bun 1.4.4"],
+    "effect": "4.2.1",
+    "librarySmoke": ["Node 24.15.0", "Bun 1.4.4"],
+    "cliSmoke": ["--version", "lint --help"],
+    "browser": {
+      "playwright": "1.66.0",
+      "axeCore": "4.14.1",
+      "widths": [320, 1440],
+      "axeScans": 32,
+      "violations": 0,
+      "chromium": { "tabFirst": "Skip to findings", "visits": 160 },
+      "webkit": {
+        "tabFirst": "Service",
+        "optionTabFirst": "Skip to findings",
+        "optionTabVisits": 80
+      },
+      "focusAfterRerunOrPreviewChange": "BODY",
+      "partiallyClippedVisits": 9,
+      "maxOverflowCssPx": 0.109375
+    },
+    "independentAgentReview": {
+      "scope": "Pinned fixtures only, no live provider",
+      "packageBlockersFound": [],
+      "baseline": "baa23fa22141b4de8aeb884e4bd955a87d4a3da0:apps/compat-api/baseline/status-v1.json",
+      "baselineSha256": "662df8fd98b3ce23964098798eb20e2b9db5da97b8a5db948d9ab733d1f10f9d",
+      "removedReadiness503": "blocked",
+      "elysiaParity": "passed",
+      "openSubsonicStrictFindings": 175,
+      "openSubsonicNullabilityChanges": 2,
+      "postcodesRevision": "08d72d198c1f31c83d5b8b01a1896fa57ca91996",
+      "postcodesComparison": "blocked",
+      "postcodesFindings": 5,
+      "withoutBounds": 0,
+      "withoutExamples": 5,
+      "ownerReview": ["safe integer limits", "bulk handler discards extra fields"]
+    }
+  },
   "humanReview": {
     "voiceOver": "pending",
     "independentConsumer": "pending",
