@@ -52,7 +52,7 @@
     },
     "packages/effect-spectral": {
       "name": "@opsydyn/effect-spectral",
-      "version": "0.1.0-rc.3",
+      "version": "0.1.0",
       "bin": {
         "effect-spectral": "./bin/effect-spectral.js",
       },
