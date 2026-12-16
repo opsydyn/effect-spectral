@@ -145,7 +145,7 @@ bun moon run effect-spectral:test-mutation-effect
 
 The aggregate check covers strict Oxlint, Oxfmt, Fallow, TypeScript, build, Vitest, XState and Playwright. Use `bun run trust` for [the CI regression gates and consolidated Triangle of Trust report](docs/ci-evidence.md), including scoped mutation testing. Caching is disabled during qualification.
 
-Use `bun run format` to apply semicolons, group imports and separate blocks with blank lines. Oxfmt handles the layout and import order. A formatting-only Oxlint pass sorts named imports and adds spacing between blocks. Keep imports above re-exports. Side-effect imports retain their order. Run `bun run format:check` to verify without writing. The strict Effect lint check runs separately.
+Run `bun run format` to apply Oxfmt or `bun run format:check` to check without writing. Oxfmt adds semicolons, groups imports and preserves side-effect import order. Leave a blank line after imports and between functions, classes and distinct blocks of logic. Run `bun run lint` to check named import order, imports before re-exports and the strict Effect rules.
 
 The [initial P1 snapshot](docs/evidence/p1.json) records 12 examples and two properties. The pointer property found a regression on a literal `~0` in a route. The fixed version passes the same seed. The [original P2 snapshot](docs/evidence/p2.json) records the earlier v5 run.
 

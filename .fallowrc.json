@@ -1,6 +1,5 @@
 {
   "entry": [
-    "tools/spacing.js",
     "packages/effect-spectral/reporter/main.ts",
     "apps/dev-app/src/trust/main.ts",
     "apps/dev-app/src/postcodes/main.ts",

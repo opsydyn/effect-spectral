@@ -10,8 +10,8 @@
     "trust": "bash qualification/trust.sh",
     "check": "moon run root:check",
     "lint": "oxlint --deny-warnings .",
-    "format": "oxfmt --write . && oxlint -c oxlint.format.json --fix . && oxfmt --write .",
-    "format:check": "oxfmt --check . && oxlint -c oxlint.format.json .",
+    "format": "oxfmt --write .",
+    "format:check": "oxfmt --check .",
     "quality": "fallow --fail-on-issues --fail-on-parse-error"
   },
   "devDependencies": {
