@@ -7,6 +7,14 @@
 - Install with `npm install @opsydyn/effect-spectral@0.1.0 effect@4.2.1` or `bun add @opsydyn/effect-spectral@0.1.0 effect@4.2.1`. The peer range is `^4.2.1`. Qualification covered Effect 4.2.1 on Node 24.15.0 and Bun 1.4.4.
 - Safari and VoiceOver have not been manually tested. The Postcodes.io fixture retains five blocking compatibility findings with no waivers. See the [stable review](https://github.com/opsydyn/effect-spectral/blob/main/docs/p16-stable.md).
 
+## [0.1.0](https://github.com/opsydyn/effect-spectral/compare/v0.1.0-rc.3...v0.1.0) (2026-12-16)
+
+
+### Documentation
+
+* align native Effect Problem Details guidance and verify raw RFC 9457 diagnostics ([b1ae4c3](https://github.com/opsydyn/effect-spectral/commit/b1ae4c3fb89f29853859ffb21e93221d16053f01))
+* qualify public onboarding and rehearse the first stable archive ([6a740a9](https://github.com/opsydyn/effect-spectral/commit/6a740a91b7f5f0440be1fb2eac8b94ab4b5d9bd2))
+
 ## [0.1.0-rc.3](https://github.com/opsydyn/effect-spectral/compare/v0.1.0-rc.1...v0.1.0-rc.3) (2026-12-16)
 
 ### Highlights
