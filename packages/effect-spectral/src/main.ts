@@ -1,3 +1,4 @@
+import { capture, verify } from "./registry-snapshot.js"
 import { readRegistry } from "./registry-reader.js"
 import * as NodeChildProcessSpawner from "@effect/platform-node-shared/NodeChildProcessSpawner"
 import * as NodeFileSystem from "@effect/platform-node-shared/NodeFileSystem"
@@ -208,6 +209,49 @@ type CompareInput = {
   readonly candidate: string
   readonly review: string
 }
+function integrityCommands(hash: (bytes: Uint8Array) => string) {
+  const file = Argument.String("services.json")
+  const fail = Effect.mapError(
+    (cause) =>
+      new InvalidInput({
+        cause,
+        message:
+          "Invalid registry snapshot or input. Check pins, profiles and full evidence revisions.",
+      }),
+  )
+  const take = Effect.fnUntraced(
+    function* ({ file: path }: { readonly file: string }) {
+      return yield* capture(path, hash)
+    },
+    fail,
+    Effect.flatMap(output),
+  )
+  const check = Effect.fnUntraced(
+    function* (args: Parameters<typeof verify>[0]) {
+      return yield* verify(args, hash)
+    },
+    fail,
+    Effect.flatMap(output),
+  )
+  return [
+    Command.make("registry-snapshot", { file }, take).pipe(
+      Command.withDescription("Record exact registry artifact digests and revisions for review."),
+    ),
+    Command.make(
+      "registry-verify",
+      {
+        file,
+        approved: Argument.String("approved.json"),
+        previous: Argument.String("previous.json").pipe(Argument.optional),
+      },
+      check,
+    ).pipe(
+      Command.withDescription(
+        "Verify approved bytes and compare optional previous service outcomes.",
+      ),
+    ),
+  ] as const
+}
 function commands(digest: (bytes: Uint8Array) => string) {
   function* compareInput({ baseline, candidate, review }: CompareInput) {
     const before = yield* read(baseline)
@@ -245,6 +289,7 @@ function commands(digest: (bytes: Uint8Array) => string) {
       schemaCommand,
       serviceCommand,
       registryCommand,
+      ...integrityCommands(digest),
     ]),
     Command.withExamples([
       {

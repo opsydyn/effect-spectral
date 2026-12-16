@@ -136,6 +136,7 @@ Raw frame fragmentation, masking, negotiated extensions and application-specific
 - [x] Exercise both profiles from the private tarball and verify an increased property minimum blocks the same candidate.
 - [x] P14.1 · [Discover services from a local manifest](docs/consumer-adoption.md#discover-services-from-a-registry) and filter by service, verdict and evidence age. [Local checks](docs/evidence/p14-registry.json).
 - [x] P14.2 · [Enforce registry policies in CI](docs/consumer-adoption.md#enforce-the-registry-in-ci), opt into freshness gates and emit a consolidated regression report. [Local results](docs/evidence/p14-registry-gate.json).
+- [x] P14.3 · [Pin registry revisions and verify artifacts](docs/consumer-adoption.md#verify-registry-integrity), compare service outcomes and block removals. [Local results](docs/evidence/p14-integrity.json).
 - [ ] Verify independently produced reports and reviewed policies against the exact revisions of a hosted pull request.
 
 ## Assurance work alongside each milestone

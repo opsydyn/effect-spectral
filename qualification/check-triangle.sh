@@ -58,6 +58,13 @@ fs.writeFileSync("old.json",JSON.stringify(old))
 fs.writeFileSync("stale.json",JSON.stringify({version:1,services:[{...ping,report:"old.json"}]}))
 fs.writeFileSync("mixed.json",JSON.stringify({version:1,services:[ping,{...ping,id:"mismatch"}]}))
 fs.writeFileSync("empty.json",JSON.stringify({version:1,services:[]}))
+// Synthetic revision pins exercise the installed CLI independently of CI metadata.
+const pinned = {...old,triangle:{...old.triangle,revision:"a".repeat(40)}}
+const row = {id:"ping",profile:"profile.json",report:"pinned.json"}
+fs.writeFileSync("pinned.json",JSON.stringify(pinned))
+fs.writeFileSync("one.json",JSON.stringify({version:1,services:[row]}))
+fs.writeFileSync("second.json",JSON.stringify({...require("./profile.json"),id:"second"}))
+fs.writeFileSync("two.json",JSON.stringify({version:1,services:[{...row,id:"second",profile:"second.json"},row]}))
 const observed = report.checks[0]
 assert.equal(observed.outcome, "failed")
 assert.deepEqual(observed.trace.events, ["GET /ping", "200"])
@@ -66,6 +73,23 @@ fs.writeFileSync("extra.json", JSON.stringify(report))
 JS
 printf '%s' '{"version":99,"secret":"must-never-appear"}' >invalid.json
 for runtime in node bun; do
+  "$runtime" "$bin" registry-snapshot two.json >previous.json
+  "$runtime" "$bin" registry-snapshot one.json >approved.json
+  "$runtime" "$bin" registry-verify one.json approved.json >verified.json
+  code=0
+  "$runtime" "$bin" registry-verify one.json approved.json previous.json >history.json || code=$?
+  [[ $code == 1 ]]
+  node -e '
+    const assert=require("node:assert/strict")
+    const digest=file=>require("node:crypto").createHash("sha256").update(require("node:fs").readFileSync(file)).digest("hex")
+    const pins=require("./approved.json")
+    assert.equal(pins.manifestSha256,digest("one.json"))
+    assert.equal(pins.services[0].profileSha256,digest("profile.json"))
+    assert.equal(pins.services[0].evidenceSha256,digest("pinned.json"))
+    assert.deepEqual(require("./history.json").changes.map(r=>[r.id,r.status]),[["second","removed"],["ping","unchanged"]])'
+  code=0
+  "$runtime" "$bin" registry-verify one.json invalid.json >bad.out 2>error.txt || code=$?
+  [[ $code == 2 && ! -s bad.out && -s error.txt ]]
   "$runtime" "$bin" registry-gate services.json >registry-pass.json
   for manifest in stale mixed empty; do
     code=0

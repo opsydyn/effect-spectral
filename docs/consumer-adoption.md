@@ -409,3 +409,37 @@ For the library API, provide Effect FileSystem and Path, call
 `HttpApiSpectral.evaluateRegistry`. A malformed manifest yields a typed
 validation failure. A valid registry with policy failures yields a report
 with `passed` set to false.
+
+## Verify registry integrity
+
+Keep the manifest, profiles and reports together as one immutable bundle.
+Collect from the intended checkout with a full 40 or 64 character lowercase
+Git revision for every candidate and baseline. The Ping example reads
+`GITHUB_SHA`. Local reports marked `unknown` still work with `registry-gate`.
+
+```sh
+bun run effect-spectral registry-snapshot services.json > proposed.json
+# In a separate verification job, restore the original bundle and reviewed pins.
+bun run effect-spectral registry-verify services.json approved.json previous.json > verification.json
+```
+
+1. Review the proposed service IDs and revisions against producer records.
+   Compare the manifest and profile policies and inspect the gate reasons with
+   `registry-gate`. Protect the accepted snapshot independently from the bundle.
+2. Verify the original files against that copy. SHA-256 covers the exact bytes
+   decoded by the bounded reader, including whitespace. A pair has a single
+   digest covering both reports. Recollecting changes timestamps and requires
+   fresh review. The verification clock still enforces current freshness.
+3. Optionally supply the previous run's snapshot for history. Select it from
+   protected storage in the intended order. The CLI compares service outcomes
+   by ID and reports added, removed, unchanged, regressed and recovered services
+   with before and after candidate revisions. Unchanged describes pass or block
+   status only. Use paired evidence for individual lost checks and mutation
+   changes. Retain blocked snapshots for recovery comparisons.
+
+Both commands return 0 on success and 1 with JSON for a gate block.
+Verification also blocks on changed pins or removal from history. Exit 2
+means unusable inputs, including empty registries, missing files, malformed
+pins and unknown revisions. Never promote a failed job's output automatically.
+No signatures, Git ancestry checks or producer authentication are implied.
+This opt-in check is separate from the default CI gate.

@@ -336,3 +336,23 @@ the age window. The dashboard uses the same decision. The standalone service
 gate has no registry policy. For programmatic use, provide Effect FileSystem
 and Path to `HttpApiSpectral.readRegistry(file)`, then pass its result to
 `HttpApiSpectral.evaluateRegistry`. The supplied Bun reader provides both services.
+
+## Pin a registry for review
+
+```sh
+bun run effect-spectral registry-snapshot services.json > proposed.json
+# After independent review, use the protected copy with the same evidence files.
+bun run effect-spectral registry-verify services.json approved.json previous.json
+```
+
+The version 1 snapshot records SHA-256 over the exact manifest, profile and
+report or pair bytes. Every report needs a full Git revision. Keep snapshots
+outside the input files. Verification recalculates the gate, including freshness,
+and checks the pins. The optional previous snapshot compares pass or block
+outcomes by service ID. Removing a service blocks verification.
+
+Exit 1 retains JSON for blocked services, digest or revision mismatches, or
+removals. Exit 2 means unusable input, including unknown revisions. Use
+`registry-gate` to diagnose incomplete evidence. Protect approved and historical
+snapshots separately from proposed changes. Digests alone cannot establish
+who produced evidence or which code ran.

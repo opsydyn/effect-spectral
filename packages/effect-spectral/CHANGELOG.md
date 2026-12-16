@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Pin exact registry artifacts and Git revisions, verify reviewed snapshots and compare service outcomes across runs.
+
 - Evaluate a whole registry with optional freshness enforcement, per-service regression evidence and a shared Node and Bun CLI.
 
 - Discover service profiles through a local JSON manifest. Filter dashboard cards by service, gate and evidence freshness. Ship a reusable Bun registry reader.

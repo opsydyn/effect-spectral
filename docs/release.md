@@ -37,3 +37,19 @@ Review [the P9.5 results](p9-parity.md) alongside the [machine-readable evidence
 - Require human release approval. Publishing requires a separate decision and a new review of the private flag and archive checks.
 
 When any packed byte changes, follow the [lockfile refresh instructions](consumer-qualification.md#refresh-a-reviewed-build). For a new version, update the package manifest, archive check, tarball reference in qualification/consumer.json, changelog, installation instructions and both lockfiles. Rerun the checks before sharing the new digest.
+
+## Comparison with Elysia Spectral
+
+At Elysia Spectral revision `116fbf8`, Release Please manages a package
+changelog and tags without a component prefix. On release creation, its
+[workflow](https://github.com/opsydyn/elysia-spectral/blob/116fbf8/.github/workflows/release-please.yml)
+checks the released SHA and runs `npm publish --access public --provenance`
+when `NPM_TOKEN` is configured. A separate
+[manual workflow](https://github.com/opsydyn/elysia-spectral/blob/116fbf8/.github/workflows/publish.yml)
+accepts a Git ref.
+
+Effect Spectral has no automated version PR, tag or npm publication workflow.
+The current qualification script explicitly requires a private package.
+A first step toward parity would be a release PR rehearsal that refreshes
+the versioned archive checks and consumer lock together, then qualifies the
+exact tarball from that revision. Keep npm writes disabled during rehearsal.

@@ -1,0 +1,59 @@
+{
+  "phase": "P14.3",
+  "base": "2d85ab2",
+  "workspace": "dirty",
+  "tarballSha256": "e28c17c39efe070e190a14055f38e4ba2f3bd1dc8236b585a3c757f78a1953e4",
+  "scope": "Local Node snapshot and Bun verification. Ping source archived from HEAD with workspace dependencies. Existing Postcodes.io pair copied into scratch registry.",
+  "verification": {
+    "version": 1,
+    "passed": true,
+    "mismatches": [],
+    "changes": [],
+    "current": {
+      "version": 1,
+      "assessedAt": "2026-12-16T12:05:02.857Z",
+      "manifestSha256": "0f783451cc9981c4f31fd2fa29d0ac124a1224915fe71d72372ba138575def7e",
+      "passed": true,
+      "services": [
+        {
+          "id": "ping",
+          "profileSha256": "81d010935b096ed0a28eda29ae4f1dfbdfe04c2f3d54ab1f7328a4e483b60181",
+          "evidenceSha256": "75bce291dead06344d248eb95b87cd0f6b8f15771b615e35cd0fb28a8f3927d2",
+          "baseline": null,
+          "candidate": "2d85ab29a883cda21edaa588c80cfe7553847f87",
+          "passed": true
+        },
+        {
+          "id": "postcodes",
+          "profileSha256": "3a4fd361dcb373fc1279330a90613a3fdee863e1efa5246df16196e765488a3a",
+          "evidenceSha256": "ff8a295fbd2df5988d78f490ab7250dce9c9ba68981d73ce41a17ecf9ebc76f3",
+          "baseline": "b63c0453cc0c9743f87fc92859f6d416c9839611",
+          "candidate": "08d72d198c1f31c83d5b8b01a1896fa57ca91996",
+          "passed": true
+        }
+      ]
+    }
+  },
+  "appendedNewline": {
+    "exit": 1,
+    "mismatches": ["postcodes.evidenceSha256"]
+  },
+  "syntheticPreviousFailedPingOnly": [
+    {
+      "id": "ping",
+      "status": "recovered",
+      "before": "2d85ab29a883cda21edaa588c80cfe7553847f87",
+      "after": "2d85ab29a883cda21edaa588c80cfe7553847f87"
+    },
+    {
+      "id": "postcodes",
+      "status": "added",
+      "before": null,
+      "after": "08d72d198c1f31c83d5b8b01a1896fa57ca91996"
+    }
+  ],
+  "gaps": [
+    "Local round trip only. No independently approved snapshot or producer attestation.",
+    "No hosted CI, npm publication or new mutation campaign."
+  ]
+}
