@@ -171,7 +171,7 @@ Raw frame fragmentation, masking, negotiated extensions and application-specific
 ## P17 · Release sustainability and adoption
 
 - [x] P17.1 · [Rehearse the next patch](docs/release.md#rehearse-a-draft-release-pr) from the verified stable merge. Reject skipped patches and digest mismatches. Verify the [local 0.1.1 proposal](docs/evidence/p17-patch.json) and clear the pending label on merged PR #2. The patch remains unpublished.
-- [ ] P17.2 · Update the GitHub Actions using deprecated Node 20 runtimes. Verify workspace checks, Pages and draft qualification on hosted CI.
+- [x] P17.2 · Use the Node 24 checkout and setup-node revisions pinned by the protected npm workflow for workspace checks, Pages, exploration and draft qualification. Keep Node 24.15.0 and Bun 1.4.4 as the project toolchain.
 - [ ] P17.3 · Record a manual Safari and VoiceOver review of the quality dashboard.
 - [ ] P17.4 · Investigate the five Postcodes.io findings, rerun the comparison without waivers and qualify another Effect HTTP consumer.
 
