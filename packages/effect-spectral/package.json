@@ -1,6 +1,6 @@
 {
   "name": "@opsydyn/effect-spectral",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "description": "Lint Effect HTTP API documentation, serve a private quality dashboard and compare OpenAPI snapshots.",
   "keywords": [
