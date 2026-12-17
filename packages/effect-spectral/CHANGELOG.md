@@ -1,11 +1,10 @@
 # Changelog
 
-## [0.1.1](https://github.com/opsydyn/effect-spectral/compare/v0.1.0...v0.1.1) (2026-12-17)
-
+## 0.1.1 (2026-12-17)
 
 ### Documentation
 
-* record stable 0.1.0 publication and verify reproducible installs ([17defd7](https://github.com/opsydyn/effect-spectral/commit/17defd73f3180b84cef0497efc0028374d0bf1f1))
+- record stable 0.1.0 publication and verify reproducible installs ([17defd7](https://github.com/opsydyn/effect-spectral/commit/17defd73f3180b84cef0497efc0028374d0bf1f1))
 
 ## 0.1.0 (2026-12-16)
 
