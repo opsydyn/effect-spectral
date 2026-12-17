@@ -168,10 +168,12 @@ Raw frame fragmentation, masking, negotiated extensions and application-specific
 - [x] P16.5 · Merge and [qualify main](https://github.com/opsydyn/effect-spectral/actions/runs/49921736668). [Stage 0.1.0](https://github.com/opsydyn/effect-spectral/actions/runs/49923666665) through GitHub OIDC under `next` and verify the signed provenance.
 - [x] P16.6 · Publish under `next`, verify clean npm and Bun installs and compare public bytes and provenance. Promote to `latest` and test the unversioned npm install. [Public release record](docs/evidence/p16-publication.json).
 
-## P17 · Proposed follow-up
+## P17 · Release sustainability and adoption
 
-- [ ] Prepare the next patch cycle. Retire the one-time 0.1.0 configuration, start release history after the stable merge and update the version checks. Rehearse a 0.1.1 draft locally and prove that unexpected versions and mismatched digests still fail before clearing the pending label on PR #2.
-- [ ] Record a manual Safari and VoiceOver review of the quality dashboard. Track the five Postcodes.io findings separately and rerun the comparison against reviewed snapshots without waivers.
+- [x] P17.1 · [Rehearse the next patch](docs/release.md#rehearse-a-draft-release-pr) from the verified stable merge. Reject skipped patches and digest mismatches. Verify the [local 0.1.1 proposal](docs/evidence/p17-patch.json) and clear the pending label on merged PR #2. The patch remains unpublished.
+- [ ] P17.2 · Update the GitHub Actions using deprecated Node 20 runtimes. Verify workspace checks, Pages and draft qualification on hosted CI.
+- [ ] P17.3 · Record a manual Safari and VoiceOver review of the quality dashboard.
+- [ ] P17.4 · Investigate the five Postcodes.io findings, rerun the comparison without waivers and qualify another Effect HTTP consumer.
 
 ## Assurance work alongside each milestone
 

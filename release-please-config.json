@@ -2,11 +2,10 @@
   "$schema": "https://raw.githubusercontent.com/googleapis/release-please/main/schemas/config.json",
   "release-type": "node",
   "include-component-in-tag": false,
-  "bootstrap-sha": "cca93a7b55089b76998d7e87ff1537c5a70d2e17",
+  "bootstrap-sha": "e2aefa5fddf34d0871487083fdd67031c528bed9",
   "draft-pull-request": true,
   "always-update": true,
   "skip-github-release": true,
-  "release-as": "0.1.0",
   "changelog-sections": [
     { "type": "feat", "section": "Features" },
     { "type": "fix", "section": "Bug Fixes" },

@@ -40,7 +40,7 @@ When any packed byte changes, follow the [lockfile refresh instructions](consume
 
 ## First stable release
 
-See the [0.1.0 publication evidence](p16-stable.md#publication-evidence). Keep the private and publishable digests separate. The [staging workflow](../.github/workflows/npm-stage.yml) targets RCs and the first stable version under `next`. The [draft workflow](../.github/workflows/release-please.yml) skips GitHub releases and cannot stage a package. Approval in npm makes the selected version public.
+See the [0.1.0 publication evidence](p16-stable.md#publication-evidence). Keep the private and publishable digests separate. The [staging workflow](../.github/workflows/npm-stage.yml) targets numeric RCs and stable 0.1.x versions under `next`. The [draft workflow](../.github/workflows/release-please.yml) skips GitHub releases and cannot stage a package. Approval in npm makes the selected version public.
 
 ## Comparison with Elysia Spectral
 
@@ -59,7 +59,7 @@ step, tag creation or GitHub release step. Treat the source, draft PR and workfl
 
 ## Rehearse a draft release PR
 
-The 0.1.0 rehearsal expects the pre-merge RC.3 manifest. To replay it, use a full checkout at [87898b8](https://github.com/opsydyn/effect-spectral/commit/87898b858291d1e27b1454c093c85f440ca53d08) with the pinned tools.
+Use a full checkout with the pinned tools. The local rehearsal reads committed package history and copies the current working tree into a temporary repository. Review the working tree first.
 
 ```sh
 bun install --frozen-lockfile
@@ -71,11 +71,13 @@ Please library version locked by [action v5.0.3](https://github.com/googleapis/r
 It reads the local first-parent history, assumes no prior hosted tags or releases
 and prepares a temporary Git repository. Its GitHub adapter supplies local commit
 messages, paths and file contents. The real manifest builder generates the draft.
-The task checks both upstream schemas, rejects an unexpected README change and
-qualifies the staged private package twice, including a fresh frozen install.
-The P16.4 rehearsal also checks the exact five-file diff and runs the staging dry run. Inspect the patch, changelog and archive under `reports/stable-proposal.*/`. Never upload a local rehearsal.
+The [configuration](../release-please-config.json) starts after the stable merge `e2aefa5`. Release Please infers the version from package commits. The [draft check](../qualification/prepare-release.sh) requires exactly the next 0.1.x patch. A feature or breaking change that calls for another release line needs separate review. Do not force it into a patch.
 
-The [configuration](../release-please-config.json) starts after the published RC.3 revision `cca93a7` and requests 0.1.0 once. Only the library participates. The [manifest](../.release-please-manifest.json) now records 0.1.0. Remove the fixed version and review the history boundary before the next cycle. The packaged changelog omits the prospective tag comparison because the tags do not exist.
+The rehearsal validates both schemas and rejects a draft containing an unexpected README or a skipped patch. It checks that prior changelog entries are intact, retains optional Unreleased highlights and removes the new comparison link because this repository has no release tags. It qualifies an isolated installation, checks the exact five-file diff and runs an offline staging preview. Inspect the patch, changelog and archive under `reports/stable-proposal.*/`. Never upload a local rehearsal. See the [0.1.1 rehearsal](evidence/p17-patch.json).
+
+### After publishing a patch
+
+Before the next proposal, verify the published package and provenance. Set `bootstrap-sha` to the verified merge that updated the [manifest](../.release-please-manifest.json). The local rehearsal and hosted qualification compare this boundary with the last first-parent manifest change. Without a Git tag, this step keeps earlier release notes out of future drafts. Clear the merged PR’s `autorelease: pending` label only after publication verification and a successful local rehearsal. Keep `release-as` unset.
 
 ## Hosted draft review
 

@@ -1,0 +1,50 @@
+{
+  "date": "2026-12-17",
+  "scope": "Local working tree and first-parent history at 17defd7. No hosted patch draft, staging or publication.",
+  "historyHead": "17defd73f3180b84cef0497efc0028374d0bf1f1",
+  "publishedBase": "e2aefa5fddf34d0871487083fdd67031c528bed9",
+  "previousVersion": "0.1.0",
+  "proposedVersion": "0.1.1",
+  "releasePlease": "17.12.0",
+  "command": "bun moon run root:rehearse-release",
+  "proposal": {
+    "sha256": "2294b9757ac40b52cc30432ae83923109cd7e9ef86adf1fcec884b7d965214fc",
+    "paths": [
+      ".release-please-manifest.json",
+      "bun.lock",
+      "packages/effect-spectral/CHANGELOG.md",
+      "packages/effect-spectral/package.json",
+      "qualification/bun.lock"
+    ],
+    "rejected": ["unexpected root README", "skipped patch 0.1.2"]
+  },
+  "archive": {
+    "sha256": "6ce9a20735362cc5d4c830750607eb8fbff60f7fe7a24deebe2dd45216a0592e",
+    "files": 90,
+    "changedFromPublic": ["package/CHANGELOG.md", "package/README.md", "package/package.json"],
+    "previousChangelogPreserved": true,
+    "installation": "Isolated Bun consumer with endpoint and CLI checks on Node and Bun",
+    "npmStage": "offline dry run under next"
+  },
+  "policy": {
+    "accepted": "Proposed manifest and exact digest with main-only environment snapshot",
+    "rejected": [
+      "0.1.0 manifest",
+      "0.1.2 request",
+      "wrong SHA-256",
+      "modified bytes",
+      "wrong ref",
+      "reviewer or protection drift"
+    ]
+  },
+  "workspaceTasksPassed": 21,
+  "previousRelease": {
+    "pr": "https://github.com/opsydyn/effect-spectral/pull/2",
+    "publicProvenanceReverified": true,
+    "pendingLabelRemoved": true
+  },
+  "limitations": [
+    "The dated changelog and consumer lock can change the digest on replay.",
+    "The updated GitHub workflow has not run on hosted CI."
+  ]
+}

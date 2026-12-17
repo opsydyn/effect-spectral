@@ -46,6 +46,9 @@ jobs:
           DRAFT_JSON: ${{ steps.release.outputs.pr }}
         run: |
           set -euo pipefail
+          boundary=$(git log -1 --first-parent --format=%H -- .release-please-manifest.json)
+          test -n "$boundary"
+          test "$boundary" = "$(jq -er '."bootstrap-sha"' release-please-config.json)"
           NUMBER=$(jq -er .number <<<"$DRAFT_JSON")
           [[ "$NUMBER" =~ ^[0-9]+$ ]]
           pr=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$NUMBER")

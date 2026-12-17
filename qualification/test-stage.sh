@@ -9,25 +9,34 @@ cat > "$work/environment.json" <<'JSON'
 {"name":"npm-stage","can_admins_bypass":false,"protection_rules":[{"type":"required_reviewers","reviewers":[{"type":"User","reviewer":{"login":"opsydyn"}}]}],"deployment_branch_policy":{"protected_branches":false,"custom_branch_policies":true}}
 JSON
 echo '{"total_count":1,"branch_policies":[{"name":"main","type":"branch"}]}' > "$work/branches.json"
+
 check() {
   bash qualification/stage-policy.sh "$work/package.tgz" "$1" "$2" "$3" "$work/environment.json" "$work/branches.json" "$work/manifest.json"
 }
+
 reject() {
   if check "$@" >/dev/null 2>&1; then
     echo "Unsafe request accepted: $*" >&2
     exit 1
   fi
 }
-for invalid in 0.1.1 1.0.0 0.1.0-beta.1 0.1.0-rc.01 0.1.0+build; do
+
+# A future patch cannot be staged against the current release manifest.
+echo '{"packages/effect-spectral":"0.1.0"}' > "$work/manifest.json"
+reject "$digest" 0.1.1 refs/heads/main
+
+for invalid in 0.1.01 0.2.0 1.0.0 0.1.0-beta.1 0.1.0-rc.01 0.1.0+build; do
   printf '{"packages/effect-spectral":"%s"}\n' "$invalid" > "$work/manifest.json"
   reject "$digest" "$invalid" refs/heads/main
 done
-for version in 0.1.0-rc.2 0.1.0; do
+
+for version in 0.1.0-rc.2 0.1.0 0.1.1; do
   printf 'reviewed bytes' > "$work/package.tgz"
   echo '{"packages/effect-spectral":"0.1.0-rc.3"}' > "$work/manifest.json"
   reject "$digest" "$version" refs/heads/main
   printf '{"packages/effect-spectral":"%s"}\n' "$version" > "$work/manifest.json"
   check "$digest" "$version" refs/heads/main
+  reject "$(printf '%064d' 0)" "$version" refs/heads/main
   reject "" "$version" refs/heads/main
   reject "$digest" "$version" refs/tags/main
   reject "$digest" "$version" refs/heads/topic

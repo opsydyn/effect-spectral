@@ -4,7 +4,7 @@ The [workflow](../.github/workflows/npm-stage.yml) has two operations. Pull requ
 
 ## Version checks
 
-The [policy](../qualification/stage-policy.sh) accepts a numeric RC or exactly `0.1.0`. The requested version must match both the manifest on main and the archive. For 0.1.0 the package must also have a dated release heading and no Unreleased section. Run `bash qualification/test-stage.sh` to exercise the policy locally. A rehearsal from the RC branch cannot authorise a stable upload.
+The [policy](../qualification/stage-policy.sh) accepts a numeric RC or a stable `0.1.x` patch. The requested version must match both the manifest on main and the archive. For stable versions the first changelog entry must have the matching version and date and no Unreleased section. Run `bash qualification/test-stage.sh` to exercise the policy locally. A rehearsal from the RC branch cannot authorise a stable upload.
 
 ## Rehearse without registry writes
 

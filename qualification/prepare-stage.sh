@@ -7,12 +7,14 @@ work=$(mktemp -d)
 cd "$work"
 tar -xzf "$archive"
 version=$(jq -er 'select(.private == true and .name == "@opsydyn/effect-spectral") | .version' package/package.json)
-[[ "$version" == 0.1.0 || "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+-rc\.[0-9]+$ ]] || exit 1
-if [[ "$version" == 0.1.0 ]]; then
-  grep -Eq '^## 0\.1\.0 ' package/CHANGELOG.md
+[[ "$version" =~ ^0\.1\.(0|[1-9][0-9]*)$ || "$version" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)-rc\.(0|[1-9][0-9]*)$ ]] || exit 1
+if [[ "$version" != *-rc.* ]]; then
+  heading=$(awk '/^## / { print; exit }' package/CHANGELOG.md)
+  [[ "$heading" == "## $version "* && "${heading#* * }" =~ ^\([0-9]{4}-[0-9]{2}-[0-9]{2}\)$ ]] || exit 1
   if grep -q '^## Unreleased' package/CHANGELOG.md; then exit 1; fi
 fi
-[[ "$version" == "$(jq -er '."packages/effect-spectral"' "$root/.release-please-manifest.json")" ]] || exit 1
+jq -e --arg version "$version" '. == {"packages/effect-spectral": $version}' "$root/.release-please-manifest.json" >/dev/null
+
 node --input-type=module - "$3" <<'JS'
 import assert from "node:assert/strict";
 import { readFileSync, writeFileSync } from "node:fs";
